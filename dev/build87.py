@@ -11,8 +11,8 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.6', 'Daily Practice — V8.7')
-rep('Daily Practice V8.6', 'Daily Practice V8.7')
+rep('Daily Practice — V8.6', 'Daily Practice — V8.8')
+rep('Daily Practice V8.6', 'Daily Practice V8.8')
 
 # sheets a day, per subject
 rep("const perDay = () => me.perDay || defaultDailySheets(me.age);",
@@ -77,6 +77,10 @@ rep("gun:'The toy gun is in the box.'", "gun:'Gum and a gun both start with g.'"
 rep("din:'The room was full of din.'", "din:'The loud din made me cover my ears.'")
 rep("ban:'They ban the game.'", "ban:'A ban means no one may do it.'")
 
+# age 5 and under: adding and taking away need 4 good days over at least 3, like early numbers
+rep("const isEarlyNumber = sheet.subject === 'math' && ['9A','8A','7A','6A','5A'].includes(band(sheet.level));",
+    "const isEarlyNumber = sheet.subject === 'math' && ['9A','8A','7A','6A','5A','4A','3A','2A'].includes(band(sheet.level));")
+
 # mastery: judged on this level's own questions
 rep("const accuracyMastered = pct >= (earlyLearner ? 0.90 : 0.90);",
     "const accuracyMastered = (!sheet.isTest && typeof v87AccuracyOK === 'function') ? v87AccuracyOK(score, total) : pct >= 0.90;")
@@ -92,7 +96,7 @@ rep("function tryView(it){\n  const box = document.createElement('div'); box.cla
 rep("['math','seq','count','choice','pic','spell','tiles','bond','tens','story'].includes(it.kind)",
     "['math','seq','count','choice','pic','spell','tiles','bond','tens','story','story2','trade','money'].includes(it.kind)")
 
-tail = '<style>\n' + (d / 'v87.css').read_text() + (d / 'v87-work.css').read_text() + (d / 'v87-content.css').read_text() + '</style>\n<script>\n' + (d / 'v87.js').read_text() + '\n' + (d / 'v87-content.js').read_text() + '\n' + (d / 'v87-work.js').read_text() + '\n</script>\n'
+tail = '<style>\n' + (d / 'v87.css').read_text() + (d / 'v87-work.css').read_text() + (d / 'v87-content.css').read_text() + (d / 'v87-young.css').read_text() + '</style>\n<script>\n' + (d / 'v87.js').read_text() + '\n' + (d / 'v87-content.js').read_text() + '\n' + (d / 'v87-work.js').read_text() + '\n' + (d / 'v87-young.js').read_text() + '\n</script>\n'
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 import sys

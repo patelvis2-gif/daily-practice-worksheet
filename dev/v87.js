@@ -451,12 +451,12 @@ window.buildSheet = buildSheet = function(subject){
 };
 
 /* mastery is judged on this level's own questions — review never blocks moving up.
-   One slip is allowed when there are at least 6 of them; fewer must all be right. */
+   One slip is allowed when there are at least 8 of them; fewer must all be right. */
 window.v87AccuracyOK = function(score, total){
   const l = live().filter(i => !i.review && !i.retention && !i.mixed);
   if(!l.length) return total ? score / total >= 0.9 : false;
   const miss = l.filter(i => i.firstWrong).length;
-  return l.length >= 6 ? miss <= Math.max(1, Math.floor(l.length / 10)) : miss === 0;
+  return l.length >= 8 ? miss <= Math.max(1, Math.floor(l.length / 10)) : miss === 0;
 };
 
 /* =====================================================================

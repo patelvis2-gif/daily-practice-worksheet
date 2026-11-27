@@ -150,7 +150,7 @@ if(!MATH.some(l => l.id === 'C-0a')){
   ins(MATH, 'after', '5A-4', [NEWM.quick, NEWM.more]);
   /* number bonds to 5 alongside counting, not only after counting to 100 */
   const b1 = MATH.find(l => l.id === '4A-B1');
-  if(b1) ins(MATH, 'after', '5A-4m', [Object.assign({}, b1, {id:'5A-4b', skill:'Number bonds: parts of 3, 4 and 5'})]);
+  if(b1) ins(MATH, 'after', '5A-4m', [Object.assign({}, b1, {id:'5A-4p', skill:'Number bonds: parts of 3, 4 and 5'})]);
 }
 
 /* =====================================================================
