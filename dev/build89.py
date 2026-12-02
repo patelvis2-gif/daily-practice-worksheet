@@ -24,7 +24,7 @@ rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const sp
 
 # progress report: grade estimate and pace come from her level sheets, not Read & prove
 rep("  const hist = (me.history||[]).filter(h=>h.subject===subject);\n  const ladderList = ladder(subject);",
-    "  const hist = (me.history||[]).filter(h=>h.subject===subject && !h.reading);\n  const ladderList = ladder(subject);")
+    "  const hist = (me.history||[]).filter(h=>h.subject===subject && !h.reading && !h.v90old);\n  const ladderList = ladder(subject);")
 
 # last 20 sheets: label Read & prove sheets plainly
 rep("(h.subject==='math'?'Math ':'Read ')+h.level+'</td><td>'+h.score+'/'+h.total+'</td><td>'+\n      mmss(h.secs)+'</td><td><span class=\"pill '+(h.mastered?'y':'n')+'\">'+(h.mastered?'✓':'repeat')+'</span></td></tr>');",

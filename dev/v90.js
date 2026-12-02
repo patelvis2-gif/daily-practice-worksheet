@@ -24,9 +24,9 @@ const FR = window.V90_FRAG, KN = window.V90_KERNEL, EX = window.V90_EXPAND, AD =
 
 const frame = (model, cap) => '<div class="sentenceFrame"><div class="model">' + model + '</div><div class="cap">' + cap + '</div></div>';
 const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/___/g, 'blank').replace(/[\u201C\u201D]/g, '');
-const ch = (q, opts, right, key, shuffleOpts) => {
-  const o = shuffleOpts === false ? opts.slice() : shuffle(opts.slice());
-  return {kind:'choice', q, opts:o.map(H), a:o.indexOf(right), key, v90:1, spkLabel:'Hear it', say:plain(q) + ' Is it: ' + o.join('? Or ') + '?'};
+const ch = (q, opts, right, key, why) => {
+  const o = shuffle(opts.slice());
+  return {kind:'choice', q, opts:o.map(H), a:o.indexOf(right), key, why, v90:1, spkLabel:'Hear it', say:plain(q) + ' Is it: ' + o.join('? Or ') + '?'};
 };
 const withSay = it => { if(it.kind === 'choice' && !it.say){ it.say = plain(it.q) + ' Is it: ' + it.opts.map(plain).join('? Or ') + '?'; it.spkLabel = 'Hear it'; it.v90 = 1; } return it; };
 const words = s => String(s).trim().split(/\s+/).filter(Boolean);
@@ -45,8 +45,11 @@ function paraTiles(p, key){
           q:'Put the sentences in order: the big idea, a detail, then the ending.'};
 }
 const SENT_OPTS = ['Yes, a whole sentence','No, it needs a WHO','No, it needs a DID-WHAT'];
+const lc = t => t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '');
+const FRWHY = {s:() => 'It has a WHO and a DID-WHAT, so it is a whole sentence.', who:t => 'It has no WHO. Who ' + lc(t) + '? Add a who, like "The dog".', did:t => 'It has no DID-WHAT. What did ' + lc(t) + ' do?'};
 const TYPE_IX = {s:0, who:1, did:2};
 const ASK = {when:'WHEN', where:'WHERE', why:'WHY'};
+const WHY = {when:'WHEN words tell a time.', where:'WHERE words tell a place.', why:'WHY words tell the reason, often starting with because.'};
 
 const LEVELS = [
  {id:'C-3', audio:1, skill:'Sentence or not? Who + did what', n:8, sct:420,
@@ -54,7 +57,7 @@ const LEVELS = [
    demo:frame('<b>The dog</b> <u>ran</u>. ✓', 'WHO: the dog. DID WHAT: ran. "ran to the park." is not a sentence — who ran?'),
    steps:['Find the WHO — the person, animal or thing.','Find the DID-WHAT — what they did.','If one is missing, it is not a whole sentence yet.'],
    tip:'This is the first step in The Writing Revolution approach many schools use: before writing more, she learns to hear when a thought is complete. Say a few out loud at dinner — "ate all the cookies" — and let her ask "who?"'},
-  build(n){ return sample(FR, n).map(r => withSay({kind:'choice', q:'Is this a whole sentence?<br><b>“' + H(r[0]) + '”</b>', opts:SENT_OPTS.slice(), a:TYPE_IX[r[1]], key:'v90fr:' + r[0]})); }},
+  build(n){ return sample(FR, n).map(r => withSay({why:FRWHY[r[1]](r[0]), kind:'choice', q:'Is this a whole sentence?<br><b>“' + H(r[0]) + '”</b>', opts:SENT_OPTS.slice(), a:TYPE_IX[r[1]], key:'v90fr:' + r[0]})); }},
  {id:'C-3b', audio:1, skill:'Build the sentence', n:8, sct:540,
   lesson:{title:'Build a sentence', sub:'Capital at the start, period at the end',
    demo:frame('The &nbsp;cat &nbsp;sat &nbsp;on &nbsp;the &nbsp;mat.', 'Tap the word with the capital letter first. The word with the period goes last.'),
@@ -69,7 +72,7 @@ const LEVELS = [
    demo:frame('<b>The baby</b> ____.', 'The WHO is there. Add a DID-WHAT: <b>laughed</b>.'),
    steps:['Read the sentence. Is the WHO missing, or the DID-WHAT?','Pick the words that fill that part.','Read the whole sentence again. Does it make sense?'],
    tip:'Every sentence she writes from now on is built on this: a who and a did-what. Later steps just add to it.'},
-  build(n){ return sample(KN, n).map(r => ch('Which words finish the sentence?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90kn:' + r[0])); }},
+  build(n){ return sample(KN, n).map(r => ch('Which words finish the sentence?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90kn:' + r[0], r[4] === 'who' ? 'The sentence needs a WHO: a person, animal or thing. ' + r[1] + '.' : 'The sentence needs a DID-WHAT: what happened. ' + r[1] + '.')); }},
  {id:'C-4b', audio:1, skill:'Make it bigger: when, where, why', n:8, sct:480,
   lesson:{title:'Make it bigger', sub:'Add when, where or why',
    demo:frame('The dog ran <b>to the park</b> <u>after breakfast</u>.', 'WHERE: to the park. WHEN: after breakfast. Now the sentence tells more.'),
@@ -81,9 +84,9 @@ const LEVELS = [
       if(i % 3 === 2){
         const right = e.k + ' ' + e[t] + '.';
         const others = ['when','where','why'].filter(x => x !== t);
-        return ch('Make it bigger! Which sentence tells <b>' + ASK[t] + '</b>?', [right, e.k + '.', e.k + ' ' + e[others[0]] + '.'], right, 'v90ex2:' + e.k + t);
+        return ch('Make it bigger! Which sentence tells <b>' + ASK[t] + '</b>?', [right, e.k + '.', e.k + ' ' + e[others[0]] + '.'], right, 'v90ex2:' + e.k + t, WHY[t] + ' ' + right);
       }
-      return ch('Which words tell <b>' + ASK[t] + '</b>?<br><b>' + H(e.k) + ' ___.</b>', [e.when, e.where, e.why], e[t], 'v90ex:' + e.k + t);
+      return ch('Which words tell <b>' + ASK[t] + '</b>?<br><b>' + H(e.k) + ' ___.</b>', [e.when, e.where, e.why], e[t], 'v90ex:' + e.k + t, WHY[t] + ' ' + e.k + ' ' + e[t] + '.');
     });
   }},
  {id:'C-4c', audio:1, skill:'Describing words', n:8, sct:420,
@@ -91,26 +94,26 @@ const LEVELS = [
    demo:frame('The <b>tiny</b> kitten slept.', '"tiny" tells what the kitten is like.'),
    steps:['Find the thing in the sentence.','Pick a word that tells what it is like: size, color, how it feels.','Read it again. Can you picture it better?'],
    tip:'Ask "what kind?" when she writes a noun: a dog → what kind of dog? A fluffy brown dog.'},
-  build(n){ return sample(AD, n).map(r => ch('Which word tells more about it?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90ad:' + r[0])); }},
+  build(n){ return sample(AD, n).map(r => ch('Which word tells more about it?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90ad:' + r[0], 'A describing word tells what something is like. ' + r[0].replace('___', r[1]))); }},
  {id:'C-5', audio:1, skill:'because, but, so', n:9, sct:480,
   lesson:{title:'because, but, so', sub:'Three words that grow a sentence',
    demo:frame('I put on my coat <b>because</b> it was cold.<br>It was cold, <b>so</b> I put on my coat.<br>I put on my coat, <b>but</b> I was still cold.', 'because = why. so = what happened next. but = a surprise.'),
    steps:['because tells WHY.','so tells WHAT HAPPENED because of it.','but tells something DIFFERENT or surprising.'],
    tip:'because-but-so is one of the strongest early writing exercises there is. Give her a start — "Dogs are good pets" — and ask her to finish it all three ways out loud.'},
-  build(n){ return sample(CJ, n).map(r => withSay({kind:'choice', q:'Which word fits?<br><b>' + H(r[0]) + '</b>', opts:['because','but','so'], a:['because','but','so'].indexOf(r[1]), key:'v90cj:' + r[0]})); }},
+  build(n){ return sample(CJ, n).map(r => withSay({why:({because:'because tells WHY.', so:'so tells what happened next.', but:'but tells a surprise or something different.'})[r[1]] + ' ' + r[0].replace('___', r[1]), kind:'choice', q:'Which word fits?<br><b>' + H(r[0]) + '</b>', opts:['because','but','so'], a:['because','but','so'].indexOf(r[1]), key:'v90cj:' + r[0]})); }},
  {id:'C-5b', audio:1, skill:'Join two sentences', n:6, sct:480,
   lesson:{title:'Join two sentences into one', sub:'Use and, but or so',
    demo:frame('The cat is black. The cat is soft.<br>→ <b>The cat is black and soft.</b>', 'One smooth sentence instead of two choppy ones.'),
    steps:['Read both short sentences.','Find what is the same, and what is new.','Join them with and, but or so — keep the capital and the period.'],
    tip:'Sentence combining is how writers stop sounding choppy. When she writes "I have a dog. My dog is brown.", ask her how to say it in one sentence.'},
-  build(n){ return sample(CB, n).map(r => ch('Join them into one good sentence:<br><b>' + H(r[0]) + ' ' + H(r[1]) + '</b>', [r[2], r[3], r[4]], r[2], 'v90cb:' + r[0])); }},
+  build(n){ return sample(CB, n).map(r => ch('Join them into one good sentence:<br><b>' + H(r[0]) + ' ' + H(r[1]) + '</b>', [r[2], r[3], r[4]], r[2], 'v90cb:' + r[0], 'One smooth sentence, joined with and, but or so: ' + r[2])); }},
  {id:'C-6', audio:1, skill:'Sentences that belong together', n:6, sct:600,
   lesson:{title:'Sentences that belong together', sub:'A big idea and a detail',
    demo:frame('Dogs make great pets. <b>They love to play and go on walks.</b>', 'The second sentence tells more about the first.'),
    steps:['Read the first sentence. What is it about?','Pick the sentence that tells more about the same thing.','Then put 3 sentences in order: big idea, detail, ending.'],
    tip:'This is the bridge to paragraphs. Keep it small: one idea and one detail that belongs. Write together is where she writes her own.'},
   build(n){
-    const out = sample(BL, Math.max(1, n - 2)).map(r => ch('Which sentence belongs with this one?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90bl:' + r[0]));
+    const out = sample(BL, Math.max(1, n - 2)).map(r => ch('Which sentence belongs with this one?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90bl:' + r[0], 'It tells more about the same idea: ' + r[1]));
     sample(PARAS, Math.min(2, n - out.length)).forEach(p => out.push(paraTiles(p, 'v90pa:' + p[0].slice(0, 16))));
     return out;
   }}
@@ -137,14 +140,32 @@ const OLD = new Set(['C-3','C-4','C-5','C-6']);
 const migrate10 = migrate;
 window.migrate = migrate = function(){
   migrate10();
+  if(DB.v90) return;
+  DB.v90 = dayKey();
   DB.students.forEach(s => {
-    if(s.v90) return;
-    s.v90 = dayKey();
+    /* sheets on the old free-writing levels share these ids: keep them, but under their own name,
+       so they never count toward (or step her back from) the new steps */
+    (s.history || []).forEach(h => { if(h.subject === 'english' && OLD.has(h.level)){ h.level = h.level + ' (old)'; h.v90old = true; } });
+    s.misses = (s.misses || []).filter(m => !(m.subject === 'english' && OLD.has(m.level)));
+    s.seen = (s.seen || []).filter(t => !['e:C-3','e:C-4','e:C-5','e:C-6'].includes(t));
     if(OLD.has(s.english)){
       s.v90moved = s.english; s.english = 'C-3';
       if(s.testDue) delete s.testDue.english;
-      s.seen = (s.seen || []).filter(t => t !== 'e:C-3');   /* show the new first lesson */
     }
   });
 };
+/* explanations for "try two with me" on the sentence steps */
+window.V87 = window.V87 || {};
+const explain9 = window.V87.explain;
+window.V87.explain = function(it, L, subject){
+  if(it && it.why && it.kind === 'choice'){
+    const right = it.opts[it.a];
+    return [{html:'<div class="q" style="font-size:1.2rem">' + it.q + '</div>', say:plain(it.q)},
+            {html:'<div class="q" style="font-size:1.2rem">' + it.q + '</div><div class="sentenceFrame"><div class="model"><b class="ok">' + right + '</b></div><div class="cap">' + H(it.why) + '</div></div>', say:it.why}];
+  }
+  return explain9 ? explain9(it, L, subject) : null;
+};
+/* never read underscores aloud */
+const say10 = say;
+window.say = say = function(text, rate){ return say10(text == null ? text : String(text).replace(/_{2,}/g, 'blank'), rate); };
 })();

@@ -2,22 +2,22 @@
 
 /* ---- 1. Sentence or not? [text, type]  type: 's' whole sentence, 'who' needs a who, 'did' needs a did-what ---- */
 window.V90_FRAG = [
- ['The dog barked.','s'],['ran to the park.','who'],['The big red ball.','did'],['My sister laughed.','s'],
- ['jumped over the log.','who'],['The little bird.','did'],['We ate pizza.','s'],['ate all the cookies.','who'],
- ['A tall giraffe.','did'],['The baby slept.','s'],['swam in the pond.','who'],['My best friend.','did'],
- ['The bus stopped.','s'],['sang a happy song.','who'],['The green frog.','did'],['Dad cooked dinner.','s'],
- ['flew over the trees.','who'],['The shiny new bike.','did'],['The cat hid.','s'],['kicked the ball hard.','who']
+ ['The dog barked.','s'],['Ran to the park.','who'],['The big red ball.','did'],['My sister laughed.','s'],
+ ['Jumped over the log.','who'],['The little bird.','did'],['We ate pizza.','s'],['Ate all the cookies.','who'],
+ ['A tall giraffe.','did'],['The baby slept.','s'],['Swam in the pond.','who'],['My best friend.','did'],
+ ['The bus stopped.','s'],['Sang a happy song.','who'],['The green frog.','did'],['Dad cooked dinner.','s'],
+ ['Flew over the trees.','who'],['The shiny new bike.','did'],['The cat hid.','s'],['Kicked the ball hard.','who']
 ];
 
 /* ---- 3. Who + did what: [sentence with ___, right, wrong, wrong, part] part: 'who' or 'did' ---- */
 window.V90_KERNEL = [
  ['___ barked at the mail truck.','The dog','Under the bed','Very loud','who'],
  ['The baby ___.','laughed','the blanket','in the crib','did'],
- ['___ flew to the nest.','The bird','Up high','A green leaf','who'],
+ ['___ flew to the nest.','The bird','Up high','Very fast','who'],
  ['My mom ___.','drove to work','a red car','at the store','did'],
  ['___ swam in the lake.','The fish','Wet and cold','Under the dock','who'],
  ['The children ___.','played tag','the playground','after school','did'],
- ['___ rang loudly.','The bell','At noon','A tall tower','who'],
+ ['___ rang loudly.','The bell','At noon','Very high','who'],
  ['The puppy ___.','chewed a shoe','a soft bed','very little','did'],
  ['___ fell from the tree.','An apple','Very red','In the fall','who'],
  ['Grandpa ___.','told a story','his old chair','by the fire','did'],
@@ -25,7 +25,7 @@ window.V90_KERNEL = [
  ['The frog ___.','hopped away','a lily pad','green and wet','did'],
  ['___ honked its horn.','The truck','On the road','Big and loud','who'],
  ['My brother ___.','built a tower','the blocks','in his room','did'],
- ['___ buzzed around the flowers.','A bee','Yellow petals','In the garden','who'],
+ ['___ buzzed around the flowers.','A bee','Very busy','In the garden','who'],
  ['The teacher ___.','read a book','the classroom','every morning','did']
 ];
 
@@ -58,7 +58,7 @@ window.V90_ADJ = [
  ['He found a ___ shell.','smooth','gently','dig'],
  ['The ___ cookie smelled good.','warm','neatly','bake'],
  ['We climbed a ___ hill.','steep','sadly','climb'],
- ['A ___ owl hooted.','sleepy','fast','fly'],
+ ['A ___ owl hooted.','sleepy','quickly','fly'],
  ['I have a ___ blanket.','soft','often','sleep'],
  ['The ___ car zoomed past.','shiny','very','drive'],
  ['My ___ boots are wet.','muddy','always','splash'],
@@ -70,9 +70,9 @@ window.V90_CONJ = [
  ['I put on my coat ___ it was cold.','because'],['It was cold, ___ I put on my coat.','so'],['I put on my coat, ___ I was still cold.','but'],
  ['The dog barked ___ it heard a noise.','because'],['The dog heard a noise, ___ it barked.','so'],['The dog heard a noise, ___ it did not bark.','but'],
  ['We stayed inside ___ it was raining.','because'],['It was raining, ___ we stayed inside.','so'],['It was raining, ___ we played outside anyway.','but'],
- ['Sam ate a snack ___ he was hungry.','because'],['Sam was hungry, ___ he ate a snack.','so'],['Sam was hungry, ___ there was no food.','but'],
+ ['Sam ate a snack ___ his tummy was rumbling.','because'],['Sam was hungry, ___ he ate a snack.','so'],['Sam was hungry, ___ there was no food.','but'],
  ['The plant grew ___ we watered it.','because'],['We watered the plant, ___ it grew.','so'],['We watered the plant, ___ it did not grow.','but'],
- ['Mia was tired ___ she stayed up late.','because'],['Mia stayed up late, ___ she was tired.','so'],['Mia stayed up late, ___ she was not tired.','but'],
+ ['Mia yawned all morning ___ she stayed up late.','because'],['Mia stayed up late, ___ she was tired.','so'],['Mia stayed up late, ___ she was not tired.','but'],
  ['I wore sunscreen ___ it was sunny.','because'],['It was sunny, ___ I wore sunscreen.','so'],['It was sunny, ___ it was not hot.','but']
 ];
 
@@ -128,7 +128,7 @@ window.V90_WORDS = {
  'Owls':[['hunt','look for animals to eat'],['without','not having']],
  'A Cake for Dad':[['flour','white powder used to bake'],['oven','a hot box for baking food']],
  'Rain':[['cloud','a big white or gray puff in the sky made of tiny drops'],['heavy','hard to lift']],
- 'Mark and Star':[['chase','run after'],['instead','in place of something else']],
+ 'Mark and Star':[['chase','run after'],['threw','tossed through the air']],
  'Teeth':[['chew','bite food again and again'],['brush','clean with a small brush']],
  'The Sleepover':[['tent','a small house made of cloth'],['flashlight','a small light you hold in your hand']],
  'Penguins':[['layer','one sheet of something on top of another'],['slide','move smoothly across something slippery']],
@@ -144,7 +144,7 @@ window.V90_WORDS = {
  'Sea Turtles':[['hatch','come out of an egg'],['confuse','mix someone up']],
  'The Missing Library Book':[['due','when something has to be given back'],['squished','pressed flat']],
  'Camels':[['desert','a hot, dry place with lots of sand'],['energy','what your body uses to move and grow']],
- 'The Puppet Show':[['curtain','cloth that hangs in front of a stage'],['embarrassed','feeling silly when people look at you']],
+ 'The Puppet Show':[['curtain','cloth that hangs in front of a stage'],['whispered','said very quietly']],
  'Why Recycle?':[['recycle','make old things into new things'],['rinse','wash quickly with water']],
  'Snow Day Surprise':[['elderly','old'],['driveway','the path where a car parks by a house']],
  'Your Heart':[['muscle','a body part that helps you move'],['oxygen','the part of air your body needs']]
@@ -158,13 +158,13 @@ R1: [
  {t:'Jen and the Cab', s:['Jen got in a cab.','The cab was red.','It ran up and up.','Then it got to the top.','Nan was at the top.','She had a big hug for Nan.'],
   q:[['What did Jen get in?','a cab','a bus','a box',0],['What color was the cab?','red','tan','pink',1],['Who was at the top?','Nan','Dad','a dog',4],['Who did Jen hug?','Nan','Dad','the cab man',5]]},
  {t:'Dogs', nf:1, s:['A dog can run and dig.','Dogs can sit and beg.','A dog can get hot in the sun.','A dog can nap on a rug.','Dogs can be a lot of fun.'],
-  q:[['What can a dog do?','run and dig','fly','swim',0],['What can dogs sit and do?','beg','sing','cut',1],['Where can a dog nap?','on a rug','in a cup','on a bus',3],['What can dogs be?','a lot of fun','a bug','a hat',4]]},
+  q:[['What can a dog do?','run and dig','fly a kite','read',0],['What can dogs sit and do?','beg','sing','cut',1],['Where can a dog nap?','on a rug','in a cup','on a bus',3],['What can dogs be?','a lot of fun','a bug','a hat',4]]},
  {t:'Ben Has a Cut', s:['Ben ran and ran.','Then Ben hit a log.','He got a cut on his leg.','It was red.','Mom put a pad on the cut.','Ben was not sad.'],
   q:[['What did Ben hit?','a log','a cat','a box',1],['What did Ben get on his leg?','a cut','a bug','mud',2],['What did Mom put on the cut?','a pad','a hat','a cup',4],['Was Ben sad at the end?','no','yes','he was mad',5]]},
  {t:'Pip and the Cap', s:['Pip is a cat.','Pip got a red cap.','Pip ran and ran with it.','The cap went under the bed.','Mom got it for Pip.'],
   q:[['Who is Pip?','a cat','a dog','a pig',0],['What did Pip get?','a red cap','a bun','a box',1],['Where did the cap go?','under the bed','in the tub','on the bus',3],['Who got the cap for Pip?','Mom','Dad','Pip',4]]},
  {t:'Bugs', nf:1, s:['A bug has six legs.','Lots of bugs can hop.','Some bugs can dig in the mud.','A bug can be as little as a dot.','Bugs are fun to see.'],
-  q:[['How many legs does a bug have?','six','ten','two',0],['What can lots of bugs do?','hop','swim','sing',1],['Where can some bugs dig?','in the mud','in a box','in a bed',2],['How little can a bug be?','as little as a dot','as little as a cat','as little as a bed',3]]},
+  q:[['How many legs does a bug have?','six','ten','two',0],['What can lots of bugs do?','hop','read','bake',1],['Where can some bugs dig?','in the mud','in a box','in a bed',2],['How little can a bug be?','as little as a dot','as little as a cat','as little as a bed',3]]},
  {t:'Dad and the Big Fish', s:['Dad and Tim sat on a big log.','Dad had a rod.','Then the rod went tug, tug, tug!','Dad got a big fish.','Tim and Dad let it go.'],
   q:[['Where did Dad and Tim sit?','on a big log','on a bus','in a van',0],['What did Dad have?','a rod','a bat','a map',1],['What did Dad get?','a big fish','a big hat','a bug',3],['What did they do with the fish?','let it go','had it for lunch','put it in a box',4]]},
  {t:'The Wet Pup', s:['It was hot.','The pup got in a big tub.','The pup got wet.','Then the pup ran to Kim.','It got Kim wet!','Kim did not get mad.'],
@@ -173,7 +173,7 @@ R1: [
 R2: [
  {t:'The Treehouse', w:[['plank','a long flat piece of wood'],['ladder','steps you climb to go up high']], s:['Nate and his dad built a treehouse.','They used planks, nails, and a big hammer.','It took them three weekends.','Nate painted the door bright green.','A rope ladder hangs down to the grass.','Now Nate reads his books up in the tree.'],
   q:[['Who built the treehouse?','Nate and his dad','Nate and his mom','Nate’s friends',0],['How long did it take?','three weekends','one day','a year',2],['What color is the door?','bright green','red','blue',3],['What does Nate do in the treehouse?','reads books','sleeps','eats lunch',5]]},
- {t:'Sharks', nf:1, w:[['fin','a flat part that helps a fish swim'],['shed','lose something so a new one can grow']], s:['Sharks are fish that live in the sea.','Most sharks have a fin on their back.','A shark can lose a tooth and grow a new one.','Some sharks grow thousands of teeth in their lives.','Sharks can smell food from far away.','Most sharks do not hurt people.'],
+ {t:'Sharks', nf:1, w:[['fin','a flat part that helps a fish swim'],['thousands','a very big number']], s:['Sharks are fish that live in the sea.','Most sharks have a fin on their back.','A shark can lose a tooth and grow a new one.','Some sharks grow thousands of teeth in their lives.','Sharks can smell food from far away.','Most sharks do not hurt people.'],
   q:[['Where do sharks live?','in the sea','in ponds','in trees',0],['What happens when a shark loses a tooth?','it grows a new one','it can not eat','it gets a fake one',2],['What can sharks smell from far away?','food','flowers','rain',4],['Do most sharks hurt people?','no','yes','only on land',5]]},
  {t:'The Spelling Bee', w:[['nervous','worried and a little scared'],['spell','say or write the letters of a word']], s:['Ella was in the class spelling bee.','Her hands were shaky, and she felt nervous.','Her first word was "train."','She took a deep breath and spelled it right.','She made it to the last round.','Ella came in second, and she was proud of herself.'],
   q:[['How did Ella feel at first?','nervous','sleepy','angry',1],['What was her first word?','train','tree','rain',2],['What did she do before she spelled it?','took a deep breath','cried','ran away',3],['How did Ella feel at the end?','proud','sad','mad',5]]},
@@ -185,7 +185,7 @@ R2: [
   q:[['What are ladybugs?','small beetles','birds','spiders',0],['What color are many ladybugs?','red with black spots','green','blue with white spots',1],['Why do gardeners like ladybugs?','they eat aphids','they are pretty','they make honey',3],['What do aphids do?','hurt plants','help plants','make honey',4]]},
  {t:'Lost Tooth', w:[['wiggle','move a little back and forth'],['pillow','a soft thing for your head in bed']], s:['Zoe’s front tooth was wiggly.','She wiggled it at breakfast and at lunch.','At dinner, she bit into an apple.','Pop! The tooth came out.','Zoe put it under her pillow that night.','In the morning, she found a shiny coin.'],
   q:[['Which tooth was wiggly?','her front tooth','a back tooth','her top tooth on the side',0],['What made the tooth come out?','biting an apple','brushing','a pillow fight',2],['Where did Zoe put the tooth?','under her pillow','in a box','in her pocket',4],['What did she find in the morning?','a shiny coin','a toy','a note',5]]},
- {t:'The Sun', nf:1, w:[['star','a giant ball of hot gas in space'],['planet','a big round world that goes around a star']], s:['The Sun is a star.','It looks small because it is very far away.','It is much bigger than Earth.','The Sun gives us light and heat.','Plants need sunlight to grow.','Earth goes around the Sun once a year.'],
+ {t:'The Sun', nf:1, w:[['star','a giant ball of hot gas in space'],['heat','the warm feeling from something hot']], s:['The Sun is a star.','It looks small because it is very far away.','It is much bigger than Earth.','The Sun gives us light and heat.','Plants need sunlight to grow.','Earth goes around the Sun once a year.'],
   q:[['What is the Sun?','a star','a planet','a moon',0],['Why does the Sun look small?','it is very far away','it is tiny','it is behind clouds',1],['What does the Sun give us?','light and heat','rain','snow',3],['How long does Earth take to go around the Sun?','a year','a day','a week',5]]}
 ],
 R3: [
@@ -201,9 +201,9 @@ R3: [
   q:[['Why did the class have a bake sale?','to buy new books','to buy a pet','for a party',0],['What was wrong with the cookies?','they had no label','they were burned','they were too small',1],['Why did Jamal make a sign?','to keep Theo safe from peanuts','to sell more cookies','for fun',[2,3]],['What does "allergy" mean?','when a food makes your body sick','a kind of cookie','a sign',2]]},
  {t:'Hurricanes', nf:1, w:[['hurricane','a huge storm with very strong winds and heavy rain'],['forecast','what scientists think the weather will do']], s:['A hurricane is a giant spinning storm that forms over warm ocean water.','Its winds can blow faster than a car on the highway.','In the very middle is a calm spot called the eye.','Scientists watch hurricanes from space and make forecasts.','The forecasts give families time to get ready or move to a safer place.','Hurricanes get weaker when they move over land.'],
   q:[['Where do hurricanes form?','over warm ocean water','in the desert','on top of mountains',0],['What is the eye of a hurricane?','a calm spot in the middle','the strongest wind','the first rain',2],['Why are forecasts helpful?','they give families time to get ready','they stop the storm','they make it rain less',4],['What happens when a hurricane moves over land?','it gets weaker','it gets stronger','it turns into snow',5]]},
- {t:'The Garden Thief', w:[['clue','something that helps solve a mystery'],['nibbled','took small bites']], s:['Every morning, more of Kai’s lettuce had been nibbled.','He looked for clues around the garden.','He found small round droppings and a hole under the fence.','Kai guessed it was a rabbit, not a deer, because deer could jump the fence.','He and his mom put chicken wire along the bottom of the fence.','The next week, the lettuce grew back, and the mystery was solved.'],
-  q:[['What was happening to the lettuce?','it was being nibbled','it was turning blue','it was growing too fast',0],['What clues did Kai find?','droppings and a hole under the fence','footprints in the snow','a feather',2],['Why did Kai think it was a rabbit?','deer could jump the fence','he saw a rabbit','rabbits are brown',3],['How did they fix the problem?','put chicken wire at the bottom of the fence','built a taller house','moved the garden',4]]},
- {t:'Bridges', nf:1, w:[['engineer','a person who designs and builds things'],['support','hold something up']], s:['Bridges help people cross rivers, valleys, and busy roads.','Engineers design bridges to hold a lot of weight.','A beam bridge is a simple flat road resting on posts.','An arch bridge uses a curved shape to push the weight out to the sides.','A suspension bridge hangs from strong cables tied to tall towers.','Each kind is chosen to fit the place where it is built.'],
+ {t:'The Garden Thief', w:[['clue','something that helps solve a mystery'],['nibbled','took small bites']], s:['Every morning, more of Kai’s lettuce had been nibbled.','He looked for clues around the garden.','He found small round droppings and a hole under the fence.','Kai guessed it was a rabbit, not a deer, because the droppings were small and the hole was under the fence.','He and his mom put chicken wire along the bottom of the fence.','The next week, the lettuce grew back, and the mystery was solved.'],
+  q:[['What was happening to the lettuce?','it was being nibbled','it was turning blue','it was growing too fast',0],['What clues did Kai find?','droppings and a hole under the fence','footprints in the snow','a feather',2],['Why did Kai think it was a rabbit?','the droppings were small and the hole was under the fence','he saw a rabbit','rabbits are brown',3],['How did they fix the problem?','put chicken wire at the bottom of the fence','built a taller house','moved the garden',4]]},
+ {t:'Bridges', nf:1, w:[['engineer','a person who designs and builds things'],['cable','a thick, strong rope made of wire']], s:['Bridges help people cross rivers, valleys, and busy roads.','Engineers design bridges to hold a lot of weight.','A beam bridge is a simple flat road resting on posts.','An arch bridge uses a curved shape to push the weight out to the sides.','A suspension bridge hangs from strong cables tied to tall towers.','Each kind is chosen to fit the place where it is built.'],
   q:[['What do bridges help people do?','cross rivers, valleys, and roads','climb mountains','swim',0],['What is a beam bridge?','a flat road resting on posts','a bridge hanging from cables','a curved bridge',2],['What holds up a suspension bridge?','cables tied to tall towers','posts in the water','a curved shape',4],['What does "engineer" mean?','a person who designs and builds things','a bridge','a kind of road',1]]}
 ]
 };

@@ -47,7 +47,7 @@ function adaptBand(b, pct){
   me.v90log = (me.v90log || []).filter(x => x.b === b).concat([{b, p:Math.round(pct * 100)}]).slice(-2);
   const L = me.v90log, top = ladderBand();
   let next = b;
-  if(L.length >= 2 && L.every(x => x.p >= 90) && BANDS.indexOf(b) < BANDS.indexOf(top)) next = BANDS[BANDS.indexOf(b) + 1];
+  if(L.length >= 2 && L.every(x => x.p >= 85) && BANDS.indexOf(b) < BANDS.indexOf(top)) next = BANDS[BANDS.indexOf(b) + 1];
   else if(L.length >= 2 && L.every(x => x.p < 60) && BANDS.indexOf(b) > 0) next = BANDS[BANDS.indexOf(b) - 1];
   if(next !== b){ me.v90band = next; me.v90log = []; }
   else if(!me.v90band) me.v90band = b;
@@ -114,7 +114,8 @@ function wordsItem(story, b, i){
 }
 const STOP = new Set(['the','and','was','were','that','this','with','from','they','them','then','there','their','have','has','had','what','when','where','who','into','for','but','not','can','could','would','she','her','his','him','you','your','our','are','its','one','all','out','got','did','said','very','some','each','many','much','will','just','like','also','than','too','been','about','after','before','over','under','because','every','other','only','even','most','more']);
 const cw = w => w.replace(/[^A-Za-z\u2019']/g, '');
-const contentWord = w => { const c = cw(w); return c.length >= 3 && /^[a-z]+$/.test(c) && !STOP.has(c); };
+const contentWord = w => { const c = cw(w); return /^[a-z]+[.,!?]?$/.test(w) && c.length >= 3 && !STOP.has(c); };
+const kin = (a, b) => { const r = x => x.replace(/(es|s|ed|d)$/, ''); return r(a) === r(b) || a.startsWith(b) || b.startsWith(a); };
 function clozeItem(story, b, i, avoid){
   const S = story.s;
   const pool = [];
@@ -129,11 +130,11 @@ function clozeItem(story, b, i, avoid){
     const t = pick(pool);
     const inSent = new Set(words(S[t.k]).map(x => cw(x).toLowerCase()));
     const others = [];
-    S.forEach((sent, k) => { if(k !== t.k) words(sent).forEach(x => { const c = cw(x); if(contentWord(x) && !inSent.has(c) && c !== t.w && !others.includes(c)) others.push(c); }); });
+    S.forEach((sent, k) => { if(k !== t.k) words(sent).forEach(x => { const c = cw(x); if(contentWord(x) && !inSent.has(c) && !kin(c, t.w) && !others.includes(c)) others.push(c); }); });
     if(others.length < 2) continue;
     const opts = shuffle([t.w].concat(sample(others, 2)));
     const blanked = words(S[t.k]).map((x, j) => j === t.j ? x.replace(/[A-Za-z\u2019']+/, '___') : x).join(' ');
-    return {kind:'read', cloze:true, title:story.t, sents:S.slice(), q:'Which word goes in the blank? \u201C' + blanked + '\u201D', opts, a:opts.indexOf(t.w), ev:[t.k],
+    return {kind:'read', cloze:true, blanked, title:story.t, sents:S.slice(), q:'Which word goes in the blank? \u201C' + blanked + '\u201D', opts, a:opts.indexOf(t.w), ev:[t.k],
             pick:null, evPick:null, given:'', key:'cz:' + b + ':' + i + ':' + t.k + ':' + t.j};
   }
   return null;
@@ -321,7 +322,7 @@ function readCell(it, i, single, n){
     if(proving && !locked) cls += ' tap';
     if(it.evPick === k) cls += ' pick';
     if(it.reveal && it.ev.includes(k)) cls += ' proof';
-    sp.className = cls; sp.textContent = s;
+    sp.className = cls; sp.textContent = (it.cloze && it.ev.includes(k) && !it.reveal && phase !== 'mark') ? it.blanked : s;
     sp.onclick = e => {
       e.stopPropagation();
       if(locked || !proving) return;
@@ -444,7 +445,7 @@ let ECHO = null;
 function stopEcho(){ if(ECHO){ ECHO.stop = true; ECHO = null; try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.v89s.reading').forEach(x => x.classList.remove('reading')); } }
 function echoPlay(it, i){
   stopEcho();
-  const run = {stop:false}; ECHO = run;
+  const run = {stop:false, it}; ECHO = run;
   const S = it.sents;
   const mark = k => { document.querySelectorAll('#paper .v90echo .v89s').forEach((x, n) => x.classList.toggle('reading', n === k)); };
   const done = () => { if(run.stop) return; ECHO = null; mark(-1); it.played = true; render(); };
@@ -459,7 +460,7 @@ function echoPlay(it, i){
       if(!voice) pickVoice();
       if(voice && /^en/i.test(voice.lang || '')) u.voice = voice;
       let moved = false;
-      const go = () => { if(moved) return; moved = true; setTimeout(() => one(k + 1), 350); };
+      const go = () => { if(moved || ECHO !== run) return; moved = true; setTimeout(() => { if(ECHO === run) one(k + 1); }, 350); };
       u.onend = go; u.onerror = go;
       activeUtterances = [u];
       if(k === 0) speakAfterCancel(u); else speechSynthesis.speak(u);
@@ -469,6 +470,7 @@ function echoPlay(it, i){
   one(0);
 }
 function echoCell(it, i, single, n){
+  if(ECHO && ECHO.it !== it) stopEcho();
   const d = shell(it, i, single, n);
   const locked = lockedNow(it);
   d.insertAdjacentHTML('beforeend', '<div class="v89q">🎧 Read it with me</div><div class="v89hint" style="margin:0 0 10px">' +
@@ -621,6 +623,7 @@ function retellCell(it, i, single, n){
 /* ---------------- hooks into the worksheet engine ---------------- */
 const cell9 = cell;
 window.cell = cell = function(it, i, single, n){
+  if(ECHO && single && !(it && it.kind === 'echo')) stopEcho();
   if(it && it.kind === 'read') return readCell(it, i, single, n);
   if(it && it.kind === 'order') return orderCell(it, i, single, n);
   if(it && it.kind === 'retell') return retellCell(it, i, single, n);
@@ -671,7 +674,7 @@ window.markFix = markFix = function(){
 const recordMisses9 = recordMisses;
 window.recordMisses = recordMisses = function(l){ if(isV89(sheet)) return; return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
 
-const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','list','cloze','played','say','v89dict','recSecs','saved'];
+const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','list','cloze','blanked','played','say','v89dict','recSecs','saved'];
 const snap9 = snapshotSheet;
 window.snapshotSheet = snapshotSheet = function(){
   const s = snap9();
@@ -1002,7 +1005,7 @@ function paintV89Parent(){
   const note = [];
   if(!readOn()) note.push('Reading sheets are off.');
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
-  else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 sheets in a row at 90% or better.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
+  else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 strong sheets in a row (6 of 7 or better on the first try).' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
   note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
   note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');

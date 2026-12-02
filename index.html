@@ -2964,7 +2964,7 @@ function standing(diff){
 function daysBack(n){ const d = new Date(); d.setDate(d.getDate()-n); return dayKey(d); }
 
 function subjectReport(subject){
-  const hist = (me.history||[]).filter(h=>h.subject===subject && !h.reading);
+  const hist = (me.history||[]).filter(h=>h.subject===subject && !h.reading && !h.v90old);
   const ladderList = ladder(subject);
   const now = me[subject];
   const g = subject === 'math' ? MATH_GRADE[now] : ENG_GRADE[now];
@@ -8882,22 +8882,22 @@ window.V89_PARAS = [
 
 /* ---- 1. Sentence or not? [text, type]  type: 's' whole sentence, 'who' needs a who, 'did' needs a did-what ---- */
 window.V90_FRAG = [
- ['The dog barked.','s'],['ran to the park.','who'],['The big red ball.','did'],['My sister laughed.','s'],
- ['jumped over the log.','who'],['The little bird.','did'],['We ate pizza.','s'],['ate all the cookies.','who'],
- ['A tall giraffe.','did'],['The baby slept.','s'],['swam in the pond.','who'],['My best friend.','did'],
- ['The bus stopped.','s'],['sang a happy song.','who'],['The green frog.','did'],['Dad cooked dinner.','s'],
- ['flew over the trees.','who'],['The shiny new bike.','did'],['The cat hid.','s'],['kicked the ball hard.','who']
+ ['The dog barked.','s'],['Ran to the park.','who'],['The big red ball.','did'],['My sister laughed.','s'],
+ ['Jumped over the log.','who'],['The little bird.','did'],['We ate pizza.','s'],['Ate all the cookies.','who'],
+ ['A tall giraffe.','did'],['The baby slept.','s'],['Swam in the pond.','who'],['My best friend.','did'],
+ ['The bus stopped.','s'],['Sang a happy song.','who'],['The green frog.','did'],['Dad cooked dinner.','s'],
+ ['Flew over the trees.','who'],['The shiny new bike.','did'],['The cat hid.','s'],['Kicked the ball hard.','who']
 ];
 
 /* ---- 3. Who + did what: [sentence with ___, right, wrong, wrong, part] part: 'who' or 'did' ---- */
 window.V90_KERNEL = [
  ['___ barked at the mail truck.','The dog','Under the bed','Very loud','who'],
  ['The baby ___.','laughed','the blanket','in the crib','did'],
- ['___ flew to the nest.','The bird','Up high','A green leaf','who'],
+ ['___ flew to the nest.','The bird','Up high','Very fast','who'],
  ['My mom ___.','drove to work','a red car','at the store','did'],
  ['___ swam in the lake.','The fish','Wet and cold','Under the dock','who'],
  ['The children ___.','played tag','the playground','after school','did'],
- ['___ rang loudly.','The bell','At noon','A tall tower','who'],
+ ['___ rang loudly.','The bell','At noon','Very high','who'],
  ['The puppy ___.','chewed a shoe','a soft bed','very little','did'],
  ['___ fell from the tree.','An apple','Very red','In the fall','who'],
  ['Grandpa ___.','told a story','his old chair','by the fire','did'],
@@ -8905,7 +8905,7 @@ window.V90_KERNEL = [
  ['The frog ___.','hopped away','a lily pad','green and wet','did'],
  ['___ honked its horn.','The truck','On the road','Big and loud','who'],
  ['My brother ___.','built a tower','the blocks','in his room','did'],
- ['___ buzzed around the flowers.','A bee','Yellow petals','In the garden','who'],
+ ['___ buzzed around the flowers.','A bee','Very busy','In the garden','who'],
  ['The teacher ___.','read a book','the classroom','every morning','did']
 ];
 
@@ -8938,7 +8938,7 @@ window.V90_ADJ = [
  ['He found a ___ shell.','smooth','gently','dig'],
  ['The ___ cookie smelled good.','warm','neatly','bake'],
  ['We climbed a ___ hill.','steep','sadly','climb'],
- ['A ___ owl hooted.','sleepy','fast','fly'],
+ ['A ___ owl hooted.','sleepy','quickly','fly'],
  ['I have a ___ blanket.','soft','often','sleep'],
  ['The ___ car zoomed past.','shiny','very','drive'],
  ['My ___ boots are wet.','muddy','always','splash'],
@@ -8950,9 +8950,9 @@ window.V90_CONJ = [
  ['I put on my coat ___ it was cold.','because'],['It was cold, ___ I put on my coat.','so'],['I put on my coat, ___ I was still cold.','but'],
  ['The dog barked ___ it heard a noise.','because'],['The dog heard a noise, ___ it barked.','so'],['The dog heard a noise, ___ it did not bark.','but'],
  ['We stayed inside ___ it was raining.','because'],['It was raining, ___ we stayed inside.','so'],['It was raining, ___ we played outside anyway.','but'],
- ['Sam ate a snack ___ he was hungry.','because'],['Sam was hungry, ___ he ate a snack.','so'],['Sam was hungry, ___ there was no food.','but'],
+ ['Sam ate a snack ___ his tummy was rumbling.','because'],['Sam was hungry, ___ he ate a snack.','so'],['Sam was hungry, ___ there was no food.','but'],
  ['The plant grew ___ we watered it.','because'],['We watered the plant, ___ it grew.','so'],['We watered the plant, ___ it did not grow.','but'],
- ['Mia was tired ___ she stayed up late.','because'],['Mia stayed up late, ___ she was tired.','so'],['Mia stayed up late, ___ she was not tired.','but'],
+ ['Mia yawned all morning ___ she stayed up late.','because'],['Mia stayed up late, ___ she was tired.','so'],['Mia stayed up late, ___ she was not tired.','but'],
  ['I wore sunscreen ___ it was sunny.','because'],['It was sunny, ___ I wore sunscreen.','so'],['It was sunny, ___ it was not hot.','but']
 ];
 
@@ -9008,7 +9008,7 @@ window.V90_WORDS = {
  'Owls':[['hunt','look for animals to eat'],['without','not having']],
  'A Cake for Dad':[['flour','white powder used to bake'],['oven','a hot box for baking food']],
  'Rain':[['cloud','a big white or gray puff in the sky made of tiny drops'],['heavy','hard to lift']],
- 'Mark and Star':[['chase','run after'],['instead','in place of something else']],
+ 'Mark and Star':[['chase','run after'],['threw','tossed through the air']],
  'Teeth':[['chew','bite food again and again'],['brush','clean with a small brush']],
  'The Sleepover':[['tent','a small house made of cloth'],['flashlight','a small light you hold in your hand']],
  'Penguins':[['layer','one sheet of something on top of another'],['slide','move smoothly across something slippery']],
@@ -9024,7 +9024,7 @@ window.V90_WORDS = {
  'Sea Turtles':[['hatch','come out of an egg'],['confuse','mix someone up']],
  'The Missing Library Book':[['due','when something has to be given back'],['squished','pressed flat']],
  'Camels':[['desert','a hot, dry place with lots of sand'],['energy','what your body uses to move and grow']],
- 'The Puppet Show':[['curtain','cloth that hangs in front of a stage'],['embarrassed','feeling silly when people look at you']],
+ 'The Puppet Show':[['curtain','cloth that hangs in front of a stage'],['whispered','said very quietly']],
  'Why Recycle?':[['recycle','make old things into new things'],['rinse','wash quickly with water']],
  'Snow Day Surprise':[['elderly','old'],['driveway','the path where a car parks by a house']],
  'Your Heart':[['muscle','a body part that helps you move'],['oxygen','the part of air your body needs']]
@@ -9038,13 +9038,13 @@ R1: [
  {t:'Jen and the Cab', s:['Jen got in a cab.','The cab was red.','It ran up and up.','Then it got to the top.','Nan was at the top.','She had a big hug for Nan.'],
   q:[['What did Jen get in?','a cab','a bus','a box',0],['What color was the cab?','red','tan','pink',1],['Who was at the top?','Nan','Dad','a dog',4],['Who did Jen hug?','Nan','Dad','the cab man',5]]},
  {t:'Dogs', nf:1, s:['A dog can run and dig.','Dogs can sit and beg.','A dog can get hot in the sun.','A dog can nap on a rug.','Dogs can be a lot of fun.'],
-  q:[['What can a dog do?','run and dig','fly','swim',0],['What can dogs sit and do?','beg','sing','cut',1],['Where can a dog nap?','on a rug','in a cup','on a bus',3],['What can dogs be?','a lot of fun','a bug','a hat',4]]},
+  q:[['What can a dog do?','run and dig','fly a kite','read',0],['What can dogs sit and do?','beg','sing','cut',1],['Where can a dog nap?','on a rug','in a cup','on a bus',3],['What can dogs be?','a lot of fun','a bug','a hat',4]]},
  {t:'Ben Has a Cut', s:['Ben ran and ran.','Then Ben hit a log.','He got a cut on his leg.','It was red.','Mom put a pad on the cut.','Ben was not sad.'],
   q:[['What did Ben hit?','a log','a cat','a box',1],['What did Ben get on his leg?','a cut','a bug','mud',2],['What did Mom put on the cut?','a pad','a hat','a cup',4],['Was Ben sad at the end?','no','yes','he was mad',5]]},
  {t:'Pip and the Cap', s:['Pip is a cat.','Pip got a red cap.','Pip ran and ran with it.','The cap went under the bed.','Mom got it for Pip.'],
   q:[['Who is Pip?','a cat','a dog','a pig',0],['What did Pip get?','a red cap','a bun','a box',1],['Where did the cap go?','under the bed','in the tub','on the bus',3],['Who got the cap for Pip?','Mom','Dad','Pip',4]]},
  {t:'Bugs', nf:1, s:['A bug has six legs.','Lots of bugs can hop.','Some bugs can dig in the mud.','A bug can be as little as a dot.','Bugs are fun to see.'],
-  q:[['How many legs does a bug have?','six','ten','two',0],['What can lots of bugs do?','hop','swim','sing',1],['Where can some bugs dig?','in the mud','in a box','in a bed',2],['How little can a bug be?','as little as a dot','as little as a cat','as little as a bed',3]]},
+  q:[['How many legs does a bug have?','six','ten','two',0],['What can lots of bugs do?','hop','read','bake',1],['Where can some bugs dig?','in the mud','in a box','in a bed',2],['How little can a bug be?','as little as a dot','as little as a cat','as little as a bed',3]]},
  {t:'Dad and the Big Fish', s:['Dad and Tim sat on a big log.','Dad had a rod.','Then the rod went tug, tug, tug!','Dad got a big fish.','Tim and Dad let it go.'],
   q:[['Where did Dad and Tim sit?','on a big log','on a bus','in a van',0],['What did Dad have?','a rod','a bat','a map',1],['What did Dad get?','a big fish','a big hat','a bug',3],['What did they do with the fish?','let it go','had it for lunch','put it in a box',4]]},
  {t:'The Wet Pup', s:['It was hot.','The pup got in a big tub.','The pup got wet.','Then the pup ran to Kim.','It got Kim wet!','Kim did not get mad.'],
@@ -9053,7 +9053,7 @@ R1: [
 R2: [
  {t:'The Treehouse', w:[['plank','a long flat piece of wood'],['ladder','steps you climb to go up high']], s:['Nate and his dad built a treehouse.','They used planks, nails, and a big hammer.','It took them three weekends.','Nate painted the door bright green.','A rope ladder hangs down to the grass.','Now Nate reads his books up in the tree.'],
   q:[['Who built the treehouse?','Nate and his dad','Nate and his mom','Nate’s friends',0],['How long did it take?','three weekends','one day','a year',2],['What color is the door?','bright green','red','blue',3],['What does Nate do in the treehouse?','reads books','sleeps','eats lunch',5]]},
- {t:'Sharks', nf:1, w:[['fin','a flat part that helps a fish swim'],['shed','lose something so a new one can grow']], s:['Sharks are fish that live in the sea.','Most sharks have a fin on their back.','A shark can lose a tooth and grow a new one.','Some sharks grow thousands of teeth in their lives.','Sharks can smell food from far away.','Most sharks do not hurt people.'],
+ {t:'Sharks', nf:1, w:[['fin','a flat part that helps a fish swim'],['thousands','a very big number']], s:['Sharks are fish that live in the sea.','Most sharks have a fin on their back.','A shark can lose a tooth and grow a new one.','Some sharks grow thousands of teeth in their lives.','Sharks can smell food from far away.','Most sharks do not hurt people.'],
   q:[['Where do sharks live?','in the sea','in ponds','in trees',0],['What happens when a shark loses a tooth?','it grows a new one','it can not eat','it gets a fake one',2],['What can sharks smell from far away?','food','flowers','rain',4],['Do most sharks hurt people?','no','yes','only on land',5]]},
  {t:'The Spelling Bee', w:[['nervous','worried and a little scared'],['spell','say or write the letters of a word']], s:['Ella was in the class spelling bee.','Her hands were shaky, and she felt nervous.','Her first word was "train."','She took a deep breath and spelled it right.','She made it to the last round.','Ella came in second, and she was proud of herself.'],
   q:[['How did Ella feel at first?','nervous','sleepy','angry',1],['What was her first word?','train','tree','rain',2],['What did she do before she spelled it?','took a deep breath','cried','ran away',3],['How did Ella feel at the end?','proud','sad','mad',5]]},
@@ -9065,7 +9065,7 @@ R2: [
   q:[['What are ladybugs?','small beetles','birds','spiders',0],['What color are many ladybugs?','red with black spots','green','blue with white spots',1],['Why do gardeners like ladybugs?','they eat aphids','they are pretty','they make honey',3],['What do aphids do?','hurt plants','help plants','make honey',4]]},
  {t:'Lost Tooth', w:[['wiggle','move a little back and forth'],['pillow','a soft thing for your head in bed']], s:['Zoe’s front tooth was wiggly.','She wiggled it at breakfast and at lunch.','At dinner, she bit into an apple.','Pop! The tooth came out.','Zoe put it under her pillow that night.','In the morning, she found a shiny coin.'],
   q:[['Which tooth was wiggly?','her front tooth','a back tooth','her top tooth on the side',0],['What made the tooth come out?','biting an apple','brushing','a pillow fight',2],['Where did Zoe put the tooth?','under her pillow','in a box','in her pocket',4],['What did she find in the morning?','a shiny coin','a toy','a note',5]]},
- {t:'The Sun', nf:1, w:[['star','a giant ball of hot gas in space'],['planet','a big round world that goes around a star']], s:['The Sun is a star.','It looks small because it is very far away.','It is much bigger than Earth.','The Sun gives us light and heat.','Plants need sunlight to grow.','Earth goes around the Sun once a year.'],
+ {t:'The Sun', nf:1, w:[['star','a giant ball of hot gas in space'],['heat','the warm feeling from something hot']], s:['The Sun is a star.','It looks small because it is very far away.','It is much bigger than Earth.','The Sun gives us light and heat.','Plants need sunlight to grow.','Earth goes around the Sun once a year.'],
   q:[['What is the Sun?','a star','a planet','a moon',0],['Why does the Sun look small?','it is very far away','it is tiny','it is behind clouds',1],['What does the Sun give us?','light and heat','rain','snow',3],['How long does Earth take to go around the Sun?','a year','a day','a week',5]]}
 ],
 R3: [
@@ -9081,9 +9081,9 @@ R3: [
   q:[['Why did the class have a bake sale?','to buy new books','to buy a pet','for a party',0],['What was wrong with the cookies?','they had no label','they were burned','they were too small',1],['Why did Jamal make a sign?','to keep Theo safe from peanuts','to sell more cookies','for fun',[2,3]],['What does "allergy" mean?','when a food makes your body sick','a kind of cookie','a sign',2]]},
  {t:'Hurricanes', nf:1, w:[['hurricane','a huge storm with very strong winds and heavy rain'],['forecast','what scientists think the weather will do']], s:['A hurricane is a giant spinning storm that forms over warm ocean water.','Its winds can blow faster than a car on the highway.','In the very middle is a calm spot called the eye.','Scientists watch hurricanes from space and make forecasts.','The forecasts give families time to get ready or move to a safer place.','Hurricanes get weaker when they move over land.'],
   q:[['Where do hurricanes form?','over warm ocean water','in the desert','on top of mountains',0],['What is the eye of a hurricane?','a calm spot in the middle','the strongest wind','the first rain',2],['Why are forecasts helpful?','they give families time to get ready','they stop the storm','they make it rain less',4],['What happens when a hurricane moves over land?','it gets weaker','it gets stronger','it turns into snow',5]]},
- {t:'The Garden Thief', w:[['clue','something that helps solve a mystery'],['nibbled','took small bites']], s:['Every morning, more of Kai’s lettuce had been nibbled.','He looked for clues around the garden.','He found small round droppings and a hole under the fence.','Kai guessed it was a rabbit, not a deer, because deer could jump the fence.','He and his mom put chicken wire along the bottom of the fence.','The next week, the lettuce grew back, and the mystery was solved.'],
-  q:[['What was happening to the lettuce?','it was being nibbled','it was turning blue','it was growing too fast',0],['What clues did Kai find?','droppings and a hole under the fence','footprints in the snow','a feather',2],['Why did Kai think it was a rabbit?','deer could jump the fence','he saw a rabbit','rabbits are brown',3],['How did they fix the problem?','put chicken wire at the bottom of the fence','built a taller house','moved the garden',4]]},
- {t:'Bridges', nf:1, w:[['engineer','a person who designs and builds things'],['support','hold something up']], s:['Bridges help people cross rivers, valleys, and busy roads.','Engineers design bridges to hold a lot of weight.','A beam bridge is a simple flat road resting on posts.','An arch bridge uses a curved shape to push the weight out to the sides.','A suspension bridge hangs from strong cables tied to tall towers.','Each kind is chosen to fit the place where it is built.'],
+ {t:'The Garden Thief', w:[['clue','something that helps solve a mystery'],['nibbled','took small bites']], s:['Every morning, more of Kai’s lettuce had been nibbled.','He looked for clues around the garden.','He found small round droppings and a hole under the fence.','Kai guessed it was a rabbit, not a deer, because the droppings were small and the hole was under the fence.','He and his mom put chicken wire along the bottom of the fence.','The next week, the lettuce grew back, and the mystery was solved.'],
+  q:[['What was happening to the lettuce?','it was being nibbled','it was turning blue','it was growing too fast',0],['What clues did Kai find?','droppings and a hole under the fence','footprints in the snow','a feather',2],['Why did Kai think it was a rabbit?','the droppings were small and the hole was under the fence','he saw a rabbit','rabbits are brown',3],['How did they fix the problem?','put chicken wire at the bottom of the fence','built a taller house','moved the garden',4]]},
+ {t:'Bridges', nf:1, w:[['engineer','a person who designs and builds things'],['cable','a thick, strong rope made of wire']], s:['Bridges help people cross rivers, valleys, and busy roads.','Engineers design bridges to hold a lot of weight.','A beam bridge is a simple flat road resting on posts.','An arch bridge uses a curved shape to push the weight out to the sides.','A suspension bridge hangs from strong cables tied to tall towers.','Each kind is chosen to fit the place where it is built.'],
   q:[['What do bridges help people do?','cross rivers, valleys, and roads','climb mountains','swim',0],['What is a beam bridge?','a flat road resting on posts','a bridge hanging from cables','a curved bridge',2],['What holds up a suspension bridge?','cables tied to tall towers','posts in the water','a curved shape',4],['What does "engineer" mean?','a person who designs and builds things','a bridge','a kind of road',1]]}
 ]
 };
@@ -9137,7 +9137,7 @@ function adaptBand(b, pct){
   me.v90log = (me.v90log || []).filter(x => x.b === b).concat([{b, p:Math.round(pct * 100)}]).slice(-2);
   const L = me.v90log, top = ladderBand();
   let next = b;
-  if(L.length >= 2 && L.every(x => x.p >= 90) && BANDS.indexOf(b) < BANDS.indexOf(top)) next = BANDS[BANDS.indexOf(b) + 1];
+  if(L.length >= 2 && L.every(x => x.p >= 85) && BANDS.indexOf(b) < BANDS.indexOf(top)) next = BANDS[BANDS.indexOf(b) + 1];
   else if(L.length >= 2 && L.every(x => x.p < 60) && BANDS.indexOf(b) > 0) next = BANDS[BANDS.indexOf(b) - 1];
   if(next !== b){ me.v90band = next; me.v90log = []; }
   else if(!me.v90band) me.v90band = b;
@@ -9204,7 +9204,8 @@ function wordsItem(story, b, i){
 }
 const STOP = new Set(['the','and','was','were','that','this','with','from','they','them','then','there','their','have','has','had','what','when','where','who','into','for','but','not','can','could','would','she','her','his','him','you','your','our','are','its','one','all','out','got','did','said','very','some','each','many','much','will','just','like','also','than','too','been','about','after','before','over','under','because','every','other','only','even','most','more']);
 const cw = w => w.replace(/[^A-Za-z\u2019']/g, '');
-const contentWord = w => { const c = cw(w); return c.length >= 3 && /^[a-z]+$/.test(c) && !STOP.has(c); };
+const contentWord = w => { const c = cw(w); return /^[a-z]+[.,!?]?$/.test(w) && c.length >= 3 && !STOP.has(c); };
+const kin = (a, b) => { const r = x => x.replace(/(es|s|ed|d)$/, ''); return r(a) === r(b) || a.startsWith(b) || b.startsWith(a); };
 function clozeItem(story, b, i, avoid){
   const S = story.s;
   const pool = [];
@@ -9219,11 +9220,11 @@ function clozeItem(story, b, i, avoid){
     const t = pick(pool);
     const inSent = new Set(words(S[t.k]).map(x => cw(x).toLowerCase()));
     const others = [];
-    S.forEach((sent, k) => { if(k !== t.k) words(sent).forEach(x => { const c = cw(x); if(contentWord(x) && !inSent.has(c) && c !== t.w && !others.includes(c)) others.push(c); }); });
+    S.forEach((sent, k) => { if(k !== t.k) words(sent).forEach(x => { const c = cw(x); if(contentWord(x) && !inSent.has(c) && !kin(c, t.w) && !others.includes(c)) others.push(c); }); });
     if(others.length < 2) continue;
     const opts = shuffle([t.w].concat(sample(others, 2)));
     const blanked = words(S[t.k]).map((x, j) => j === t.j ? x.replace(/[A-Za-z\u2019']+/, '___') : x).join(' ');
-    return {kind:'read', cloze:true, title:story.t, sents:S.slice(), q:'Which word goes in the blank? \u201C' + blanked + '\u201D', opts, a:opts.indexOf(t.w), ev:[t.k],
+    return {kind:'read', cloze:true, blanked, title:story.t, sents:S.slice(), q:'Which word goes in the blank? \u201C' + blanked + '\u201D', opts, a:opts.indexOf(t.w), ev:[t.k],
             pick:null, evPick:null, given:'', key:'cz:' + b + ':' + i + ':' + t.k + ':' + t.j};
   }
   return null;
@@ -9411,7 +9412,7 @@ function readCell(it, i, single, n){
     if(proving && !locked) cls += ' tap';
     if(it.evPick === k) cls += ' pick';
     if(it.reveal && it.ev.includes(k)) cls += ' proof';
-    sp.className = cls; sp.textContent = s;
+    sp.className = cls; sp.textContent = (it.cloze && it.ev.includes(k) && !it.reveal && phase !== 'mark') ? it.blanked : s;
     sp.onclick = e => {
       e.stopPropagation();
       if(locked || !proving) return;
@@ -9534,7 +9535,7 @@ let ECHO = null;
 function stopEcho(){ if(ECHO){ ECHO.stop = true; ECHO = null; try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.v89s.reading').forEach(x => x.classList.remove('reading')); } }
 function echoPlay(it, i){
   stopEcho();
-  const run = {stop:false}; ECHO = run;
+  const run = {stop:false, it}; ECHO = run;
   const S = it.sents;
   const mark = k => { document.querySelectorAll('#paper .v90echo .v89s').forEach((x, n) => x.classList.toggle('reading', n === k)); };
   const done = () => { if(run.stop) return; ECHO = null; mark(-1); it.played = true; render(); };
@@ -9549,7 +9550,7 @@ function echoPlay(it, i){
       if(!voice) pickVoice();
       if(voice && /^en/i.test(voice.lang || '')) u.voice = voice;
       let moved = false;
-      const go = () => { if(moved) return; moved = true; setTimeout(() => one(k + 1), 350); };
+      const go = () => { if(moved || ECHO !== run) return; moved = true; setTimeout(() => { if(ECHO === run) one(k + 1); }, 350); };
       u.onend = go; u.onerror = go;
       activeUtterances = [u];
       if(k === 0) speakAfterCancel(u); else speechSynthesis.speak(u);
@@ -9559,6 +9560,7 @@ function echoPlay(it, i){
   one(0);
 }
 function echoCell(it, i, single, n){
+  if(ECHO && ECHO.it !== it) stopEcho();
   const d = shell(it, i, single, n);
   const locked = lockedNow(it);
   d.insertAdjacentHTML('beforeend', '<div class="v89q">🎧 Read it with me</div><div class="v89hint" style="margin:0 0 10px">' +
@@ -9711,6 +9713,7 @@ function retellCell(it, i, single, n){
 /* ---------------- hooks into the worksheet engine ---------------- */
 const cell9 = cell;
 window.cell = cell = function(it, i, single, n){
+  if(ECHO && single && !(it && it.kind === 'echo')) stopEcho();
   if(it && it.kind === 'read') return readCell(it, i, single, n);
   if(it && it.kind === 'order') return orderCell(it, i, single, n);
   if(it && it.kind === 'retell') return retellCell(it, i, single, n);
@@ -9761,7 +9764,7 @@ window.markFix = markFix = function(){
 const recordMisses9 = recordMisses;
 window.recordMisses = recordMisses = function(l){ if(isV89(sheet)) return; return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
 
-const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','list','cloze','played','say','v89dict','recSecs','saved'];
+const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','list','cloze','blanked','played','say','v89dict','recSecs','saved'];
 const snap9 = snapshotSheet;
 window.snapshotSheet = snapshotSheet = function(){
   const s = snap9();
@@ -10092,7 +10095,7 @@ function paintV89Parent(){
   const note = [];
   if(!readOn()) note.push('Reading sheets are off.');
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
-  else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 sheets in a row at 90% or better.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
+  else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 strong sheets in a row (6 of 7 or better on the first try).' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
   note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
   note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');
@@ -10149,9 +10152,9 @@ const FR = window.V90_FRAG, KN = window.V90_KERNEL, EX = window.V90_EXPAND, AD =
 
 const frame = (model, cap) => '<div class="sentenceFrame"><div class="model">' + model + '</div><div class="cap">' + cap + '</div></div>';
 const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/___/g, 'blank').replace(/[\u201C\u201D]/g, '');
-const ch = (q, opts, right, key, shuffleOpts) => {
-  const o = shuffleOpts === false ? opts.slice() : shuffle(opts.slice());
-  return {kind:'choice', q, opts:o.map(H), a:o.indexOf(right), key, v90:1, spkLabel:'Hear it', say:plain(q) + ' Is it: ' + o.join('? Or ') + '?'};
+const ch = (q, opts, right, key, why) => {
+  const o = shuffle(opts.slice());
+  return {kind:'choice', q, opts:o.map(H), a:o.indexOf(right), key, why, v90:1, spkLabel:'Hear it', say:plain(q) + ' Is it: ' + o.join('? Or ') + '?'};
 };
 const withSay = it => { if(it.kind === 'choice' && !it.say){ it.say = plain(it.q) + ' Is it: ' + it.opts.map(plain).join('? Or ') + '?'; it.spkLabel = 'Hear it'; it.v90 = 1; } return it; };
 const words = s => String(s).trim().split(/\s+/).filter(Boolean);
@@ -10170,8 +10173,11 @@ function paraTiles(p, key){
           q:'Put the sentences in order: the big idea, a detail, then the ending.'};
 }
 const SENT_OPTS = ['Yes, a whole sentence','No, it needs a WHO','No, it needs a DID-WHAT'];
+const lc = t => t.charAt(0).toLowerCase() + t.slice(1).replace(/\.$/, '');
+const FRWHY = {s:() => 'It has a WHO and a DID-WHAT, so it is a whole sentence.', who:t => 'It has no WHO. Who ' + lc(t) + '? Add a who, like "The dog".', did:t => 'It has no DID-WHAT. What did ' + lc(t) + ' do?'};
 const TYPE_IX = {s:0, who:1, did:2};
 const ASK = {when:'WHEN', where:'WHERE', why:'WHY'};
+const WHY = {when:'WHEN words tell a time.', where:'WHERE words tell a place.', why:'WHY words tell the reason, often starting with because.'};
 
 const LEVELS = [
  {id:'C-3', audio:1, skill:'Sentence or not? Who + did what', n:8, sct:420,
@@ -10179,7 +10185,7 @@ const LEVELS = [
    demo:frame('<b>The dog</b> <u>ran</u>. ✓', 'WHO: the dog. DID WHAT: ran. "ran to the park." is not a sentence — who ran?'),
    steps:['Find the WHO — the person, animal or thing.','Find the DID-WHAT — what they did.','If one is missing, it is not a whole sentence yet.'],
    tip:'This is the first step in The Writing Revolution approach many schools use: before writing more, she learns to hear when a thought is complete. Say a few out loud at dinner — "ate all the cookies" — and let her ask "who?"'},
-  build(n){ return sample(FR, n).map(r => withSay({kind:'choice', q:'Is this a whole sentence?<br><b>“' + H(r[0]) + '”</b>', opts:SENT_OPTS.slice(), a:TYPE_IX[r[1]], key:'v90fr:' + r[0]})); }},
+  build(n){ return sample(FR, n).map(r => withSay({why:FRWHY[r[1]](r[0]), kind:'choice', q:'Is this a whole sentence?<br><b>“' + H(r[0]) + '”</b>', opts:SENT_OPTS.slice(), a:TYPE_IX[r[1]], key:'v90fr:' + r[0]})); }},
  {id:'C-3b', audio:1, skill:'Build the sentence', n:8, sct:540,
   lesson:{title:'Build a sentence', sub:'Capital at the start, period at the end',
    demo:frame('The &nbsp;cat &nbsp;sat &nbsp;on &nbsp;the &nbsp;mat.', 'Tap the word with the capital letter first. The word with the period goes last.'),
@@ -10194,7 +10200,7 @@ const LEVELS = [
    demo:frame('<b>The baby</b> ____.', 'The WHO is there. Add a DID-WHAT: <b>laughed</b>.'),
    steps:['Read the sentence. Is the WHO missing, or the DID-WHAT?','Pick the words that fill that part.','Read the whole sentence again. Does it make sense?'],
    tip:'Every sentence she writes from now on is built on this: a who and a did-what. Later steps just add to it.'},
-  build(n){ return sample(KN, n).map(r => ch('Which words finish the sentence?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90kn:' + r[0])); }},
+  build(n){ return sample(KN, n).map(r => ch('Which words finish the sentence?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90kn:' + r[0], r[4] === 'who' ? 'The sentence needs a WHO: a person, animal or thing. ' + r[1] + '.' : 'The sentence needs a DID-WHAT: what happened. ' + r[1] + '.')); }},
  {id:'C-4b', audio:1, skill:'Make it bigger: when, where, why', n:8, sct:480,
   lesson:{title:'Make it bigger', sub:'Add when, where or why',
    demo:frame('The dog ran <b>to the park</b> <u>after breakfast</u>.', 'WHERE: to the park. WHEN: after breakfast. Now the sentence tells more.'),
@@ -10206,9 +10212,9 @@ const LEVELS = [
       if(i % 3 === 2){
         const right = e.k + ' ' + e[t] + '.';
         const others = ['when','where','why'].filter(x => x !== t);
-        return ch('Make it bigger! Which sentence tells <b>' + ASK[t] + '</b>?', [right, e.k + '.', e.k + ' ' + e[others[0]] + '.'], right, 'v90ex2:' + e.k + t);
+        return ch('Make it bigger! Which sentence tells <b>' + ASK[t] + '</b>?', [right, e.k + '.', e.k + ' ' + e[others[0]] + '.'], right, 'v90ex2:' + e.k + t, WHY[t] + ' ' + right);
       }
-      return ch('Which words tell <b>' + ASK[t] + '</b>?<br><b>' + H(e.k) + ' ___.</b>', [e.when, e.where, e.why], e[t], 'v90ex:' + e.k + t);
+      return ch('Which words tell <b>' + ASK[t] + '</b>?<br><b>' + H(e.k) + ' ___.</b>', [e.when, e.where, e.why], e[t], 'v90ex:' + e.k + t, WHY[t] + ' ' + e.k + ' ' + e[t] + '.');
     });
   }},
  {id:'C-4c', audio:1, skill:'Describing words', n:8, sct:420,
@@ -10216,26 +10222,26 @@ const LEVELS = [
    demo:frame('The <b>tiny</b> kitten slept.', '"tiny" tells what the kitten is like.'),
    steps:['Find the thing in the sentence.','Pick a word that tells what it is like: size, color, how it feels.','Read it again. Can you picture it better?'],
    tip:'Ask "what kind?" when she writes a noun: a dog → what kind of dog? A fluffy brown dog.'},
-  build(n){ return sample(AD, n).map(r => ch('Which word tells more about it?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90ad:' + r[0])); }},
+  build(n){ return sample(AD, n).map(r => ch('Which word tells more about it?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90ad:' + r[0], 'A describing word tells what something is like. ' + r[0].replace('___', r[1]))); }},
  {id:'C-5', audio:1, skill:'because, but, so', n:9, sct:480,
   lesson:{title:'because, but, so', sub:'Three words that grow a sentence',
    demo:frame('I put on my coat <b>because</b> it was cold.<br>It was cold, <b>so</b> I put on my coat.<br>I put on my coat, <b>but</b> I was still cold.', 'because = why. so = what happened next. but = a surprise.'),
    steps:['because tells WHY.','so tells WHAT HAPPENED because of it.','but tells something DIFFERENT or surprising.'],
    tip:'because-but-so is one of the strongest early writing exercises there is. Give her a start — "Dogs are good pets" — and ask her to finish it all three ways out loud.'},
-  build(n){ return sample(CJ, n).map(r => withSay({kind:'choice', q:'Which word fits?<br><b>' + H(r[0]) + '</b>', opts:['because','but','so'], a:['because','but','so'].indexOf(r[1]), key:'v90cj:' + r[0]})); }},
+  build(n){ return sample(CJ, n).map(r => withSay({why:({because:'because tells WHY.', so:'so tells what happened next.', but:'but tells a surprise or something different.'})[r[1]] + ' ' + r[0].replace('___', r[1]), kind:'choice', q:'Which word fits?<br><b>' + H(r[0]) + '</b>', opts:['because','but','so'], a:['because','but','so'].indexOf(r[1]), key:'v90cj:' + r[0]})); }},
  {id:'C-5b', audio:1, skill:'Join two sentences', n:6, sct:480,
   lesson:{title:'Join two sentences into one', sub:'Use and, but or so',
    demo:frame('The cat is black. The cat is soft.<br>→ <b>The cat is black and soft.</b>', 'One smooth sentence instead of two choppy ones.'),
    steps:['Read both short sentences.','Find what is the same, and what is new.','Join them with and, but or so — keep the capital and the period.'],
    tip:'Sentence combining is how writers stop sounding choppy. When she writes "I have a dog. My dog is brown.", ask her how to say it in one sentence.'},
-  build(n){ return sample(CB, n).map(r => ch('Join them into one good sentence:<br><b>' + H(r[0]) + ' ' + H(r[1]) + '</b>', [r[2], r[3], r[4]], r[2], 'v90cb:' + r[0])); }},
+  build(n){ return sample(CB, n).map(r => ch('Join them into one good sentence:<br><b>' + H(r[0]) + ' ' + H(r[1]) + '</b>', [r[2], r[3], r[4]], r[2], 'v90cb:' + r[0], 'One smooth sentence, joined with and, but or so: ' + r[2])); }},
  {id:'C-6', audio:1, skill:'Sentences that belong together', n:6, sct:600,
   lesson:{title:'Sentences that belong together', sub:'A big idea and a detail',
    demo:frame('Dogs make great pets. <b>They love to play and go on walks.</b>', 'The second sentence tells more about the first.'),
    steps:['Read the first sentence. What is it about?','Pick the sentence that tells more about the same thing.','Then put 3 sentences in order: big idea, detail, ending.'],
    tip:'This is the bridge to paragraphs. Keep it small: one idea and one detail that belongs. Write together is where she writes her own.'},
   build(n){
-    const out = sample(BL, Math.max(1, n - 2)).map(r => ch('Which sentence belongs with this one?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90bl:' + r[0]));
+    const out = sample(BL, Math.max(1, n - 2)).map(r => ch('Which sentence belongs with this one?<br><b>' + H(r[0]) + '</b>', [r[1], r[2], r[3]], r[1], 'v90bl:' + r[0], 'It tells more about the same idea: ' + r[1]));
     sample(PARAS, Math.min(2, n - out.length)).forEach(p => out.push(paraTiles(p, 'v90pa:' + p[0].slice(0, 16))));
     return out;
   }}
@@ -10262,16 +10268,34 @@ const OLD = new Set(['C-3','C-4','C-5','C-6']);
 const migrate10 = migrate;
 window.migrate = migrate = function(){
   migrate10();
+  if(DB.v90) return;
+  DB.v90 = dayKey();
   DB.students.forEach(s => {
-    if(s.v90) return;
-    s.v90 = dayKey();
+    /* sheets on the old free-writing levels share these ids: keep them, but under their own name,
+       so they never count toward (or step her back from) the new steps */
+    (s.history || []).forEach(h => { if(h.subject === 'english' && OLD.has(h.level)){ h.level = h.level + ' (old)'; h.v90old = true; } });
+    s.misses = (s.misses || []).filter(m => !(m.subject === 'english' && OLD.has(m.level)));
+    s.seen = (s.seen || []).filter(t => !['e:C-3','e:C-4','e:C-5','e:C-6'].includes(t));
     if(OLD.has(s.english)){
       s.v90moved = s.english; s.english = 'C-3';
       if(s.testDue) delete s.testDue.english;
-      s.seen = (s.seen || []).filter(t => t !== 'e:C-3');   /* show the new first lesson */
     }
   });
 };
+/* explanations for "try two with me" on the sentence steps */
+window.V87 = window.V87 || {};
+const explain9 = window.V87.explain;
+window.V87.explain = function(it, L, subject){
+  if(it && it.why && it.kind === 'choice'){
+    const right = it.opts[it.a];
+    return [{html:'<div class="q" style="font-size:1.2rem">' + it.q + '</div>', say:plain(it.q)},
+            {html:'<div class="q" style="font-size:1.2rem">' + it.q + '</div><div class="sentenceFrame"><div class="model"><b class="ok">' + right + '</b></div><div class="cap">' + H(it.why) + '</div></div>', say:it.why}];
+  }
+  return explain9 ? explain9(it, L, subject) : null;
+};
+/* never read underscores aloud */
+const say10 = say;
+window.say = say = function(text, rate){ return say10(text == null ? text : String(text).replace(/_{2,}/g, 'blank'), rate); };
 })();
 
 </script>
