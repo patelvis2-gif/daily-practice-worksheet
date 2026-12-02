@@ -12,7 +12,7 @@
 'use strict';
 const H = s => esc(String(s == null ? '' : s));
 const ST = window.V89_STORIES, SENTS = window.V89_SENTS, ENDS = window.V89_ENDINGS, PARAS = window.V89_PARAS;
-const KINDS = new Set(['read','order','retell']);
+const KINDS = new Set(['read','order','retell','words','echo']);
 window.V89_KINDS = KINDS;
 const idxOf = id => ENG.findIndex(l => l.id === id);
 const nowIdx = () => idxOf(me && me.english);
@@ -23,8 +23,8 @@ const together = () => !!me && (me.writeTogether !== undefined ? !!me.writeToget
 const steady   = () => !!me && (me.engPace ? me.engPace === 'steady' : ((me.age || 0) >= 6 && (me.age || 0) <= 7));
 window.v89steady = () => { try{ return steady(); }catch(e){ return false; } };
 
-/* reading band from her place on the English ladder; '' = no reading sheet yet */
-function readBand(){
+/* the highest story level her place on the English ladder allows; '' = no reading sheet yet */
+function ladderBand(){
   const i = nowIdx();
   if(i < 0 || i < idxOf('5A-6')) return '';
   if(i < idxOf('E-2')) return 'R1';
@@ -32,12 +32,36 @@ function readBand(){
   if(i <= idxOf('D-2')) return 'R3';
   return '';
 }
+const BANDS = ['R1','R2','R3'];
+/* V9.0: the story level adapts to her — it starts at R1 and moves up after 2 strong
+   Read & prove sheets in a row (90%+ first try), down after 2 weak ones (under 60%).
+   It never goes above what her ladder level allows. A parent can set it directly. */
+function readBand(){
+  const top = ladderBand();
+  if(!top) return '';
+  const cur = me.v90band && BANDS.includes(me.v90band) ? me.v90band : 'R1';
+  return BANDS.indexOf(cur) > BANDS.indexOf(top) ? top : cur;
+}
+window.v90readBand = () => { try{ return readBand(); }catch(e){ return ''; } };
+function adaptBand(b, pct){
+  me.v90log = (me.v90log || []).filter(x => x.b === b).concat([{b, p:Math.round(pct * 100)}]).slice(-2);
+  const L = me.v90log, top = ladderBand();
+  let next = b;
+  if(L.length >= 2 && L.every(x => x.p >= 90) && BANDS.indexOf(b) < BANDS.indexOf(top)) next = BANDS[BANDS.indexOf(b) + 1];
+  else if(L.length >= 2 && L.every(x => x.p < 60) && BANDS.indexOf(b) > 0) next = BANDS[BANDS.indexOf(b) - 1];
+  if(next !== b){ me.v90band = next; me.v90log = []; }
+  else if(!me.v90band) me.v90band = b;
+  return next;
+}
 const canWrite = () => nowIdx() >= idxOf('3A-1t');
 
 /* which of the day's English sheets are reading sheets: the 2nd, and the 4th when she does 4+ */
 function readingSlots(){
   const g = perDay('english');
-  return g <= 1 ? [] : g <= 3 ? [1] : [1, 3];
+  if(g <= 1) return [];
+  const want = me.v90reads === 1 ? 1 : 2;
+  const n = Math.min(want, g - 1);
+  return (g >= 4 ? [1, 3] : [1, 2]).slice(0, n);
 }
 function readingsOn(k){ return (me.history || []).filter(h => h.reading && (h.assignedFor || h.d) === k).length; }
 function readingDue(k){
@@ -77,21 +101,65 @@ function orderItem(units, key, opt){
           hear:opt.say || null, src:opt.src || ''};
 }
 const sentenceOrder = (s, key) => orderItem(words(s), key, {say:s, src:s});
+const TRICKY = ['said','was','have','what','they','could','look','some','come','here','there','were','where','you','your','one','two','who','put','into','like','little','went','with','from','when','then','this','that','for','under','of','do','to','are','she','he','we','my','no','go'];
+function wordsItem(story, b, i){
+  let list;
+  if(b === 'R1'){
+    const seen = new Set();
+    story.s.join(' ').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).forEach(w => { if(TRICKY.includes(w)) seen.add(w); });
+    list = TRICKY.filter(w => seen.has(w)).slice(0, 3).map(w => [w, '']);
+  } else list = (story.w || (window.V90_WORDS || {})[story.t] || []).slice(0, 3);
+  if(!list.length) return null;
+  return {kind:'words', title:story.t, list, r1: b === 'R1', given:'', key:'wk:' + b + ':' + i};
+}
+const STOP = new Set(['the','and','was','were','that','this','with','from','they','them','then','there','their','have','has','had','what','when','where','who','into','for','but','not','can','could','would','she','her','his','him','you','your','our','are','its','one','all','out','got','did','said','very','some','each','many','much','will','just','like','also','than','too','been','about','after','before','over','under','because','every','other','only','even','most','more']);
+const cw = w => w.replace(/[^A-Za-z\u2019']/g, '');
+const contentWord = w => { const c = cw(w); return c.length >= 3 && /^[a-z]+$/.test(c) && !STOP.has(c); };
+function clozeItem(story, b, i, avoid){
+  const S = story.s;
+  const pool = [];
+  S.forEach((sent, k) => {
+    if(avoid.includes(sent)) return;
+    const ws = words(sent);
+    if(ws.length < 4 || /["\u201C\u201D]/.test(sent)) return;
+    ws.forEach((w, j) => { if(j > 0 && contentWord(w)) pool.push({k, j, w:cw(w)}); });
+  });
+  if(!pool.length) return null;
+  for(let tries = 0; tries < 8; tries++){
+    const t = pick(pool);
+    const inSent = new Set(words(S[t.k]).map(x => cw(x).toLowerCase()));
+    const others = [];
+    S.forEach((sent, k) => { if(k !== t.k) words(sent).forEach(x => { const c = cw(x); if(contentWord(x) && !inSent.has(c) && c !== t.w && !others.includes(c)) others.push(c); }); });
+    if(others.length < 2) continue;
+    const opts = shuffle([t.w].concat(sample(others, 2)));
+    const blanked = words(S[t.k]).map((x, j) => j === t.j ? x.replace(/[A-Za-z\u2019']+/, '___') : x).join(' ');
+    return {kind:'read', cloze:true, title:story.t, sents:S.slice(), q:'Which word goes in the blank? \u201C' + blanked + '\u201D', opts, a:opts.indexOf(t.w), ev:[t.k],
+            pick:null, evPick:null, given:'', key:'cz:' + b + ':' + i + ':' + t.k + ':' + t.j};
+  }
+  return null;
+}
+function echoItem(story, b, i){
+  return {kind:'echo', title:story.t, sents:story.s.slice(), given:'', played:false, key:'ec:' + b + ':' + i + ':' + dayKey()};
+}
 function retellItem(story, b, i){
   return {kind:'retell', title:story.t, given:'', key:'rt:' + b + ':' + i + ':' + dayKey()};
 }
 function buildReading(k){
   const b = readBand() || 'R1';
   const {story, i} = pickStory(b);
-  const items = story.q.map((q, n) => readItem(story, b, i, q, n));
+  const items = [];
+  const wk = wordsItem(story, b, i); if(wk) items.push(wk);
+  story.q.forEach((q, n) => items.push(readItem(story, b, i, q, n)));
   const max = b === 'R3' ? 10 : 8;
   let cands = story.s.filter(s => buildable(s, max));
   if(cands.length < 2){
     const extra = (b === 'R1' ? SENTS.easy : SENTS.more).filter(s => !cands.includes(s) && buildable(s, 10));
     cands = cands.concat(shuffle(extra));
   }
-  sample(cands, 2).forEach((s, n) => items.push(sentenceOrder(s, 'ro:' + b + ':' + i + ':' + n)));
-  if(readingsOn(k) === 0) items.push(retellItem(story, b, i));
+  const tiles = sample(cands, 2);
+  const cz = clozeItem(story, b, i, tiles); if(cz) items.push(cz);
+  tiles.forEach((s, n) => items.push(sentenceOrder(s, 'ro:' + b + ':' + i + ':' + n)));
+  items.push(readingsOn(k) === 0 ? retellItem(story, b, i) : echoItem(story, b, i));
   return {subject:'english', level:'RD-' + b.slice(1), skill:'Read it, answer it, prove it', sct:900, single:true,
           items, assignedFor:k, v89:'read', story:story.t, firstScore:undefined, firstTime:undefined};
 }
@@ -125,14 +193,17 @@ function dictationSentence(){
 function buildTogether(){
   const items = togetherWords().map(w => ({kind:'spell', word:w, hint:'', hw:true, pad:'slots', slots:w.length,
     key:'wt:' + w, say:w, given:''}));
-  const s = dictationSentence();
-  items.push({kind:'write', hw:true, pad:'lines', rows:2, q:'Listen, then write the whole sentence.', answer:s,
-    accept:[s.toLowerCase().split(' ')[1] || 'a'], say:s, v89dict:true, key:'wtd:' + s.slice(0, 18), given:''});
-  if(nowIdx() >= idxOf('C-1')){
-    const p = pick(['Write a sentence about your favorite animal.','Write a sentence about something you did today.',
-      'Write a sentence about your family.','Write a sentence about a place you like to go.']);
-    items.push({kind:'write', hw:true, pad:'lines', rows:2, q:p, answer:'Any complete sentence: capital letter, period, makes sense.',
-      accept:['a'], key:'wtp:' + p.slice(6, 30), given:''});
+  const P = window.V90_WT_PROMPTS;
+  if(P && nowIdx() >= idxOf('C-1')){
+    /* sentence levels: write a sentence bigger, then finish one with because or but — by hand, with you */
+    items.splice(3);
+    const e = pick(window.V90_EXPAND), st = pick(P.stems), j = rnd(2) ? 'because' : 'but';
+    [P.expand(e), P[j](st)].forEach((x, n) => items.push({kind:'write', hw:true, pad:'lines', rows:2, q:x.q, answer:x.answer,
+      accept:['a'], key:'wtx:' + n + ':' + x.q.slice(0, 24), given:''}));
+  } else {
+    const s = dictationSentence();
+    items.push({kind:'write', hw:true, pad:'lines', rows:2, q:'Listen, then write the whole sentence.', answer:s,
+      accept:[s.toLowerCase().split(' ')[1] || 'a'], say:s, v89dict:true, key:'wtd:' + s.slice(0, 18), given:''});
   }
   return {subject:'english', level:'WT', skill:'Write together', sct:900, single:true, items,
           assignedFor:dayKey(), v89:'together', firstScore:undefined, firstTime:undefined};
@@ -348,6 +419,79 @@ function orderCell(it, i, single, n){
   return d;
 }
 
+function wordsCell(it, i, single, n){
+  const d = shell(it, i, single, n);
+  const locked = lockedNow(it);
+  d.insertAdjacentHTML('beforeend', '<div class="v89q">📖 Words to know</div><div class="v89hint" style="margin:0 0 10px">' +
+    (it.r1 ? 'Tap each word to hear it. Say it out loud. You will see these in the story.' : 'Tap each word to hear it and what it means. You will see these in the story.') + '</div>');
+  const box = document.createElement('div'); box.className = 'v90words';
+  it.list.forEach(([w, m]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'v90word';
+    b.innerHTML = '<b>' + H(w) + '</b>' + (m ? '<span>' + H(m) + '</span>' : '') + '<i>🔊</i>';
+    b.onclick = e => { e.stopPropagation(); say(m ? w + '. ' + w + ' means ' + m + '.' : w + '. ' + w + '.', 0.8); };
+    box.appendChild(b);
+  });
+  d.appendChild(box);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'v89btn go v90ready';
+  go.textContent = it.given ? '✓ Ready' : 'I\u2019m ready to read →';
+  go.disabled = locked;
+  go.onclick = e => { e.stopPropagation(); if(locked) return; it.given = 'ok'; next(i); };
+  d.appendChild(go);
+  d.insertAdjacentHTML('beforeend', markHTML(it));
+  return d;
+}
+let ECHO = null;
+function stopEcho(){ if(ECHO){ ECHO.stop = true; ECHO = null; try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.v89s.reading').forEach(x => x.classList.remove('reading')); } }
+function echoPlay(it, i){
+  stopEcho();
+  const run = {stop:false}; ECHO = run;
+  const S = it.sents;
+  const mark = k => { document.querySelectorAll('#paper .v90echo .v89s').forEach((x, n) => x.classList.toggle('reading', n === k)); };
+  const done = () => { if(run.stop) return; ECHO = null; mark(-1); it.played = true; render(); };
+  if(!canSpeak || (DB.settings && DB.settings.mute)){ it.played = true; render(); return; }
+  const one = k => {
+    if(run.stop) return;
+    if(k >= S.length) return done();
+    mark(k);
+    try{
+      const u = new SpeechSynthesisUtterance(S[k].replace(/[\u201C\u201D"]/g, ''));
+      u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1;
+      if(!voice) pickVoice();
+      if(voice && /^en/i.test(voice.lang || '')) u.voice = voice;
+      let moved = false;
+      const go = () => { if(moved) return; moved = true; setTimeout(() => one(k + 1), 350); };
+      u.onend = go; u.onerror = go;
+      activeUtterances = [u];
+      if(k === 0) speakAfterCancel(u); else speechSynthesis.speak(u);
+      setTimeout(go, 2500 + S[k].length * 140);   /* in case the voice never reports the end */
+    }catch(e){ done(); }
+  };
+  one(0);
+}
+function echoCell(it, i, single, n){
+  const d = shell(it, i, single, n);
+  const locked = lockedNow(it);
+  d.insertAdjacentHTML('beforeend', '<div class="v89q">🎧 Read it with me</div><div class="v89hint" style="margin:0 0 10px">' +
+    (it.played ? 'Now you read the whole story out loud, all by yourself. Read it like you are talking.' : 'Listen and follow each sentence with your finger.') + '</div>');
+  const box = document.createElement('div'); box.className = 'v89story v90echo';
+  box.innerHTML = '<div class="v89ttl">' + H(it.title) + '</div><div class="v89text">' + it.sents.map(s => '<span class="v89s">' + H(s) + '</span>').join(' ') + '</div>';
+  d.appendChild(box);
+  const row = document.createElement('div'); row.className = 'v89recrow';
+  const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'v89btn' + (it.played ? '' : ' go');
+  b1.textContent = it.played ? '↺ Hear it again' : '▶ Read it to me';
+  b1.disabled = locked;
+  b1.onclick = e => { e.stopPropagation(); if(!locked) echoPlay(it, i); };
+  row.appendChild(b1);
+  const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'v89btn' + (it.played ? ' go' : '');
+  b2.textContent = it.given ? '✓ I read it out loud' : '✓ I read it out loud';
+  b2.disabled = locked;
+  b2.onclick = e => { e.stopPropagation(); if(locked) return; stopEcho(); it.given = 'ok'; next(i); };
+  row.appendChild(b2);
+  d.appendChild(row);
+  d.insertAdjacentHTML('beforeend', markHTML(it));
+  return d;
+}
+
 /* ---------------- retell: record it for a grown-up ---------------- */
 const IDB = {
   db:null,
@@ -480,6 +624,8 @@ window.cell = cell = function(it, i, single, n){
   if(it && it.kind === 'read') return readCell(it, i, single, n);
   if(it && it.kind === 'order') return orderCell(it, i, single, n);
   if(it && it.kind === 'retell') return retellCell(it, i, single, n);
+  if(it && it.kind === 'words') return wordsCell(it, i, single, n);
+  if(it && it.kind === 'echo') return echoCell(it, i, single, n);
   const d = cell9(it, i, single, n);
   /* dictation in Write together: hear the sentence again */
   if(it && it.v89dict && d){
@@ -499,6 +645,7 @@ window.isRight = isRight = function(it){
   if(it && it.kind === 'read') return it.pick === it.a && (!it.ev.length || it.ev.includes(it.evPick));
   if(it && it.kind === 'order') return it.placed.length === it.units.length && it.placed.map(x => it.units[x]).join('\u0001') === it.units.join('\u0001');
   if(it && it.kind === 'retell') return it.given === 'rec' || it.given === 'told';
+  if(it && (it.kind === 'words' || it.kind === 'echo')) return it.given === 'ok';
   return isRight9(it);
 };
 /* wrong answers start fresh for the fix round */
@@ -524,7 +671,7 @@ window.markFix = markFix = function(){
 const recordMisses9 = recordMisses;
 window.recordMisses = recordMisses = function(l){ if(isV89(sheet)) return; return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
 
-const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','say','v89dict','recSecs','saved'];
+const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','list','cloze','played','say','v89dict','recSecs','saved'];
 const snap9 = snapshotSheet;
 window.snapshotSheet = snapshotSheet = function(){
   const s = snap9();
@@ -537,6 +684,8 @@ window.askedText = askedText = function(it){
   if(it && it.kind === 'read') return (it.title ? it.title + ': ' : '') + it.q;
   if(it && it.kind === 'order') return it.unit === 'sentence' ? 'Put the sentences in order' : 'Build the sentence';
   if(it && it.kind === 'retell') return 'Retell "' + (it.title || 'the story') + '" out loud';
+  if(it && it.kind === 'words') return 'Words to know: ' + (it.list || []).map(x => x[0]).join(', ');
+  if(it && it.kind === 'echo') return 'Read "' + (it.title || 'the story') + '" with me, then out loud';
   return asked9(it);
 };
 const proofOf = (it, k) => (k !== null && k !== undefined && it.sents && it.sents[k]) ? ' · proof: “' + it.sents[k] + '”' : '';
@@ -545,6 +694,7 @@ window.rightText = rightText = function(it){
   if(it && it.kind === 'read') return (it.opts ? it.opts[it.a] : '') + (it.ev && it.ev.length ? proofOf(it, it.ev[0]) : '');
   if(it && it.kind === 'order') return (it.units || []).join(it.unit === 'sentence' ? ' / ' : ' ');
   if(it && it.kind === 'retell') return '(her own words)';
+  if(it && (it.kind === 'words' || it.kind === 'echo')) return '—';
   if(it && it.v89dict) return it.answer;
   return right9(it);
 };
@@ -552,6 +702,7 @@ const her9 = herText;
 window.herText = herText = function(it){
   if(it && it.kind === 'read') return ((it.pick === null || it.pick === undefined) ? '—' : it.opts[it.pick]) + proofOf(it, it.evPick);
   if(it && it.kind === 'order') return (it.placed && it.placed.length) ? it.placed.map(x => it.units[x]).join(it.unit === 'sentence' ? ' / ' : ' ') : '—';
+  if(it && (it.kind === 'words' || it.kind === 'echo')) return it.given === 'ok' ? 'Done' : '—';
   if(it && it.kind === 'retell') return it.given === 'rec' ? 'Recorded (' + (it.recSecs || '?') + ' sec) — listen in Settings › Reading & writing' : it.given === 'told' ? 'Told a grown-up' : '—';
   return her9(it);
 };
@@ -633,6 +784,7 @@ window.startSubject = startSubject = function(subject){
 const show9 = show;
 window.show = show = function(id){
   if(REC && id !== 'work') stopRec(false);
+  if(id !== 'work') stopEcho();
   return show9(id);
 };
 
@@ -647,6 +799,15 @@ function v89finish(){
   const score = sheet.firstScore || 0, total = sheet.total || 0, secs = Math.round(sheet.firstTime || elapsed);
   const pct = total ? score / total : 1;
   const kind = sheet.v89 || (/^WT/.test(sheet.level) ? 'together' : 'read');
+  stopEcho();
+  let bandMsg = '';
+  if(kind === 'read' && !sheet.redo){
+    const graded = live().filter(it => it.kind === 'read' || it.kind === 'order');
+    const gp = graded.length ? graded.filter(it => !it.firstWrong).length / graded.length : 1;
+    const b = 'R' + String(sheet.level).slice(3);
+    const nb = adaptBand(b, gp);
+    if(nb !== b) bandMsg = BANDS.indexOf(nb) > BANDS.indexOf(b) ? ' 🎉 Great reading — your next stories will be a little harder.' : ' Your next stories will be a little easier, to build up speed.';
+  }
   me.sheets = me.sheets || [];
   me.sheets.unshift(snapshotSheet());
   me.sheets = me.sheets.slice(0, KEEP_SHEETS);
@@ -672,6 +833,7 @@ function v89finish(){
     const proved = reads.filter(it => it.ev.length && !it.firstWrong).length, withProof = reads.filter(it => it.ev.length).length;
     const rt = live().find(it => it.kind === 'retell');
     msg = 'You read “' + (sheet.story || 'the story') + '”' + (withProof ? ' and proved ' + proved + ' of ' + withProof + ' answers on the first try.' : '.');
+    msg += bandMsg;
     if(rt && rt.given === 'rec') msg += ' Your retelling is saved for your grown-up.';
     else if(rt && rt.given === 'told') msg += ' Great job telling the story.';
     if(sheet.redo){ msg += ' (Practice copy — not counted as a new sheet.)'; }
@@ -777,6 +939,8 @@ function panelHTML(){
   return '<h4>Reading &amp; writing</h4>' +
     '<label class="hint v89lab">Daily Read &amp; prove sheet</label><div class="ages v89seg" id="v89ReadRow"></div>' +
     '<label class="hint v89lab">Handwriting</label><div class="ages v89seg" id="v89TogRow"></div>' +
+    '<label class="hint v89lab">Read &amp; prove sheets a day</label><div class="ages v89seg" id="v90ReadsRow"></div>' +
+    '<label class="hint v89lab">Story level (moves up and down by itself)</label><div class="ages v89seg" id="v90BandRow"></div>' +
     '<label class="hint v89lab">Reading pace</label><div class="ages v89seg" id="v89PaceRow"></div>' +
     '<div class="hint v89note" id="v89Note"></div>' +
     '<h4 style="margin-top:16px">Her retellings</h4><div id="v89Retells" class="v89rlist"></div>';
@@ -829,13 +993,16 @@ function paintV89Parent(){
   }
   seg('v89ReadRow', [[true, 'On'], [false, 'Off']], readOn(), v => { me.v89read = v; });
   seg('v89TogRow', [[true, 'Only with me'], [false, 'On her own too']], together(), v => { me.writeTogether = v; });
+  seg('v90ReadsRow', [[1, '1'], [2, '2']], me.v90reads === 1 ? 1 : 2, v => { me.v90reads = v; });
+  const top = ladderBand();
+  seg('v90BandRow', BANDS.filter(x => !top || BANDS.indexOf(x) <= BANDS.indexOf(top)).map(x => [x, ({R1:'Short words', R2:'1st grade', R3:'2nd grade'})[x]]), readBand() || 'R1', v => { me.v90band = v; me.v90log = []; });
   seg('v89PaceRow', [['steady', 'Steady · 4 good days'], ['standard', 'Standard · 3']], steady() ? 'steady' : 'standard', v => { me.engPace = v; });
   const b = readBand();
   const slots = readingSlots().length;
   const note = [];
   if(!readOn()) note.push('Reading sheets are off.');
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
-  else note.push(slots ? (slots === 1 ? 'The 2nd reading sheet each day is a Read & prove story' : 'The 2nd and 4th reading sheets each day are Read & prove stories') + ' (' + ({R1:'short-vowel stories', R2:'first-grade phonics stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). They count toward her daily total and never change her level.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
+  else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 sheets in a row at 90% or better.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
   note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
   note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');

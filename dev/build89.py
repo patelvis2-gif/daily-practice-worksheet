@@ -1,4 +1,4 @@
-"""Build Daily Practice V8.9: the V8.8 page (dev/build87.py) plus the V8.9 reading layer.
+"""Build Daily Practice V9.0: the V8.8 page (dev/build87.py) plus the V8.9 reading layer and V9.0 writing ladder.
 Run from the repo root:  python3 dev/build89.py   (writes index.html)"""
 import pathlib, subprocess, sys, tempfile
 d = pathlib.Path(__file__).parent
@@ -13,8 +13,8 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V8.9')
-rep('Daily Practice V8.8', 'Daily Practice V8.9')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.0')
+rep('Daily Practice V8.8', 'Daily Practice V9.0')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
@@ -40,7 +40,8 @@ rep("advances only after strong first-try accuracy is repeated across 3 differen
 rep("if(d>new Date()) break;", "if(dayKey(d) > dayKey()) break;")
 
 tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
-        (d / 'v89-stories.js').read_text() + '\n' + (d / 'v89.js').read_text() + '\n</script>\n')
+        (d / 'v89-stories.js').read_text() + '\n' + (d / 'v90-content.js').read_text() + '\n' +
+        (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'
