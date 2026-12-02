@@ -4775,7 +4775,7 @@ function workedDayComplete(k){
 function weeklyPracticeDays(){
   if(!me) return 0; const start=weekStartDate(), days=new Set();
   for(let i=0;i<7;i++){
-    const d=new Date(start); d.setDate(start.getDate()+i); if(d>new Date()) break;
+    const d=new Date(start); d.setDate(start.getDate()+i); if(dayKey(d) > dayKey()) break;
     const key=dayKey(d);
     if(workedDayComplete(key)) days.add(key);
   }
@@ -8737,16 +8737,16 @@ window.migrate = migrate = function(){
    R3: second-grade texts (B-1 through D-2) */
 window.V89_STORIES = {
 R1: [
- {t:'Tip Gets Wet', s:['Ben and his dog Tip ran in the sun.','Tip got in the mud.','Then Tip ran at Ben.','Ben got mud on his leg.','Mom said Ben had to get in the tub.'],
-  q:[['Who got in the mud first?','Tip','Ben','Mom',1],['What did Ben get on his leg?','mud','a bug','a hat',3],['What did Tip do after he got in the mud?','ran at Ben','had a nap','sat on the bed',2],['Why did Ben have to get in the tub?','he had mud on him','he was hot','he was sad',3]]},
- {t:'The Big Box', s:['Kim got a big box.','What is in the box?','Kim did not know.','She cut the top of the box.','A little pup was in it!','Kim and the pup had fun.'],
-  q:[['What did Kim get?','a big box','a big bag','a red hat',0],['Did Kim know what was in the box?','no','yes','it was a hat',2],['What was in the box?','a little pup','a red bus','a hen',4],['How did Kim feel?','happy','sad','mad',5]]},
+ {t:'Tip and the Mud', s:['Ben and his dog Tip ran in the sun.','Tip got in the mud.','Then Tip ran at Ben.','Ben got mud on his leg.','Mom said Ben had to get in the tub.'],
+  q:[['Who got in the mud?','Tip','Ben','Mom',1],['What did Ben get on his leg?','mud','a bug','a hat',3],['What did Tip do after he got in the mud?','ran at Ben','had a nap','sat on the bed',2],['Why did Ben have to get in the tub?','he had mud on him','he was hot','he was sad',3]]},
+ {t:'The Big Box', s:['Kim got a big box.','What is in the box?','Kim had to look in it.','She cut the top of the box.','A little pup was in it!','Kim and the pup had fun.'],
+  q:[['What did Kim get?','a big box','a big bag','a red hat',0],['What did Kim cut?','the top of the box','her hat','the bed',3],['What was in the box?','a little pup','a red bus','a hen',4],['How did Kim feel?','glad','sad','mad',5]]},
  {t:'Sam on the Bus', s:['Sam got on the bus.','The bus had lots of kids on it.','Sam sat with his pal Gus.','Gus had a bag of nuts.','He let Sam have ten of them.','Sam had fun on the bus.'],
   q:[['Who did Sam sit with?','Gus','his mom','a dog',2],['What did Gus have?','a bag of nuts','a big hat','a red bug',3],['How many nuts did Sam get?','ten','six','one',4],['Who was on the bus?','lots of kids','a cat and a hen','no kids',1]]},
- {t:'The Fox and the Hen', s:['A red fox sat in his den.','He got up and ran at a hen.','The hen ran into a big pen.','The fox can not get in the pen.','The fox was sad.'],
-  q:[['Where did the fox sit?','in his den','in a pen','on a bus',0],['What did the fox run at?','a hen','a pig','a cat',1],['Where did the hen go?','into a pen','up a hill','into a box',2],['Why was the fox sad?','he can not get the hen','he lost his hat','it was wet',3]]},
+ {t:'The Fox and the Hen', s:['A red fox sat in his den.','He got up and ran at a hen.','The hen ran into a big pen.','The fox could not get in the pen.','The fox was sad.'],
+  q:[['Where did the fox sit?','in his den','in a pen','on a bus',0],['What did the fox run at?','a hen','a pig','a cat',1],['Where did the hen go?','into a pen','up a hill','into a box',2],['Why was the fox sad?','he could not get the hen','he lost his hat','it was wet',3]]},
  {t:'Pigs', nf:1, s:['A pig can get big.','Pigs dig in the mud.','A pig sits in the mud when it is hot.','The wet mud is on its legs.','A pig in the mud can not get hot.'],
-  q:[['What do pigs dig in?','mud','sand','a box',1],['When does a pig sit in the mud?','when it is hot','when it is wet','when it has a nap',2],['Why does a pig sit in the mud?','so it will not get hot','so it can nap','to get fed',4],['What is this story about?','pigs','a dog','the sun',-1]]},
+  q:[['What do pigs dig in?','mud','sand','a box',1],['When does a pig sit in the mud?','when it is hot','when it is wet','when it has a nap',2],['Why does a pig sit in the mud?','so it will not get hot','so it can nap','to get fed',4],['What is on the legs of a pig?','wet mud','a hat','a bug',3]]},
  {t:'Ants', nf:1, s:['An ant is a little bug.','Ants dig a den in the mud.','Lots of ants are in the den.','An ant can get a big bit of bun.','It can tug the bit to the den.'],
   q:[['What is an ant?','a little bug','a big cat','a hen',0],['Where do ants dig a den?','in the mud','on a bus','in a cup',1],['What can an ant get?','a bit of bun','a hat','a box',3],['What can an ant do with the bit of bun?','tug it to the den','sit on it','give it to a cat',4]]},
  {t:'The Red Rug', s:['Meg had a red rug.','The rug had a big rip in it.','Dad and Meg fix the rip.','Then the cat sat on the rug.','The cat had a nap on it.'],
@@ -8754,21 +8754,21 @@ R1: [
  {t:'Tim Has a Pet', s:['Tim has a pet.','It is not a dog.','It is not a cat.','It is a little red hen!','The hen sits on his lap.','Tim fed the hen a bit of bun.'],
   q:[['What pet does Tim have?','a hen','a dog','a cat',3],['Is the pet a dog?','no','yes','it is a pig',1],['Where does the hen sit?','on his lap','in a box','on the bus',4],['What did Tim give the hen?','a bit of bun','a nut','a cup of milk',5]]},
  {t:'The Hot Sun', s:['The sun was up and it was hot.','Max and Pam sat in the sun.','Max and Pam got hot.','They got in a big tub.','The tub was wet and fun.','Max and Pam did not get hot in the tub.'],
-  q:[['Who sat in the sun?','Max and Pam','Mom and Dad','Ben and Tip',1],['Why did they get hot?','the sun was up','they ran','they had a nap',0],['Where did they go to stop being hot?','in a tub','on a bus','in a den',3],['What is the best name for this story?','The Hot Sun','The Big Bus','The Red Hen',-1]]},
+  q:[['Who sat in the sun?','Max and Pam','Mom and Dad','Ben and Tip',1],['Why did they get hot?','the sun was up','they ran','they had a nap',[0,1]],['Where did they go?','in a tub','on a bus','in a den',3],['Was the tub fun?','yes','no','it was sad',4]]},
  {t:'Cats', nf:1, s:['A cat can nap a lot.','Cats like to nap in a box.','A cat can sit in the sun.','A cat can run and hop up on a bed.'],
-  q:[['What do cats like to nap in?','a box','a tub','a bag',1],['Where can a cat sit?','in the sun','in the mud','on a bus',2],['What can a cat hop up on?','a bed','a log','a van',3],['What is this story about?','cats','dogs','hens',-1]]},
+  q:[['What do cats like to nap in?','a box','a tub','a bag',1],['Where can a cat sit?','in the sun','in the mud','on a bus',2],['What can a cat hop up on?','a bed','a log','a van',3],['Can a cat hop?','yes','no','not at all',3]]},
  {t:'Gus and the Map', s:['Gus had a map.','The map had a red X on it.','Gus and his dad went to the red X.','They had to dig a pit.','In the pit was a tin box.','In the box was a big red pin.'],
   q:[['What did Gus have?','a map','a hat','a cup',0],['What was on the map?','a red X','a big dog','a bus',1],['What did they have to do at the X?','dig','run','nap',3],['What was in the tin box?','a red pin','a bug','a bun',5]]},
  {t:'The Sad Pup', s:['A little pup was sad.','It did not have its mom.','The pup ran and ran.','Then it got to a big red van.','Its mom was in the van!','The pup was not sad then.'],
-  q:[['Why was the pup sad?','it did not have its mom','it was wet','it was hot',1],['Where was the mom?','in the van','in the den','on the bed',4],['How did the pup feel at the end?','happy','sad','mad',5],['What did the pup do to find its mom?','ran and ran','had a nap','sat in the mud',2]]},
+  q:[['Why was the pup sad?','it did not have its mom','it was wet','it was hot',1],['Where was the mom?','in the van','in the den','on the bed',4],['How did the pup feel at the end?','glad','sad','mad',5],['What did the pup do to find its mom?','ran and ran','had a nap','sat in the mud',2]]},
  {t:'Dad Can Fix It', s:['The fan was not on.','Dad got his kit.','It was a big job.','Dad had to fix the fan.','Then the fan was on!','Mom said Dad did a top job.'],
   q:[['What was wrong?','the fan was not on','the van was wet','the cat ran off',0],['What did Dad get?','his kit','his hat','his bag',1],['What did Dad fix?','the fan','the bus','the bed',3],['What did Mom think of the job?','it was a top job','it was bad','it was not done',5]]},
  {t:'The Sun', nf:1, s:['The sun is big and hot.','The sun can get us hot.','If you get hot, go in.','Do not look at the sun.','It can be bad for you.'],
-  q:[['What is the sun like?','big and hot','little and wet','red and sad',0],['What can the sun do to us?','get us hot','get us wet','get us fed',1],['What should you not do?','look at the sun','go in','sit',3],['Why should you not look at the sun?','it can be bad for you','it is little','it is fun',4]]},
+  q:[['What is the sun like?','big and hot','little and wet','red and sad',0],['What can the sun do to us?','get us hot','get us wet','get us fed',1],['What is bad to do?','look at the sun','go in','sit',[3,4]],['Why should you not look at the sun?','it can be bad for you','it is little','it is fun',4]]},
  {t:'The Pig and the Wig', s:['A pig had a big red wig.','The pig ran to a log.','The wig got in the mud.','The pig had to get the wig.','It put the wig in a tub.'],
   q:[['What did the pig have?','a big red wig','a big red hat','a box',0],['Where did the wig go?','in the mud','on the bus','in a box',2],['What did the pig put the wig in?','a tub','a cup','a bag',4],['Why did the wig need the tub?','it had mud on it','it was hot','it was big',2]]},
  {t:'The Fun Run', s:['Kim and Gus ran in a fun run.','Gus ran and ran.','Kim got hot.','She did not sit.','Kim ran up to Gus.','Mom and Dad had a big hug for them.'],
-  q:[['What did Kim and Gus do?','ran in a fun run','had a nap','got on a bus',0],['What did Kim do when she got hot?','she did not sit','she sat in the sun','she went to bed',3],['Who had a hug for them?','Mom and Dad','Ben and Tip','the pup',5],['What does this story show about Kim?','she did not give up','she was sad','she was bad',3]]}
+  q:[['What did Kim and Gus do?','ran in a fun run','had a nap','got on a bus',0],['What did Kim do when she got hot?','she did not sit','she sat in the sun','she went to bed',3],['Who had a hug for them?','Mom and Dad','Ben and Tip','the pup',5],['Who did Kim run up to?','Gus','Mom','Dad',4]]}
 ],
 R2: [
  {t:'The Ship Trip', s:['Seth and his mom went on a ship.','The ship was big and white.','They could see the deep blue sea.','A fish jumped up next to the ship.','Then rain began to drip on the deck.','They ran inside to stay dry.'],
@@ -8777,16 +8777,16 @@ R2: [
   q:[['Where is the frog egg?','in a pond','in a tree','in a nest',1],['What comes out of the egg?','a tadpole','a frog with legs','a fish',2],['What happens to the tail?','it gets smaller','it gets longer','it turns green',5],['What does a tadpole grow before it is a frog?','legs','wings','a shell',4]]},
  {t:'Jake Makes a Kite', s:['Jake made a kite.','It had a long tail and a red stripe.','He went to the hill with his dad.','The wind was strong that day.','Jake let the string out bit by bit.','The kite went up, up, up!','Jake had a big grin on his face.'],
   q:[['What did Jake make?','a kite','a boat','a cake',0],['Where did Jake go?','to the hill','to the lake','to school',2],['Why could the kite go up so high?','the wind was strong','it was hot','Jake ran fast',3],['How did Jake feel?','happy','scared','bored',6]]},
- {t:'Bees', nf:1, s:['Bees live in a hive.','A hive can have lots of bees in it.','Bees fly from plant to plant.','They drink a sweet juice from each flower.','They use it to make honey.','Bees help plants grow fruit and seeds.'],
-  q:[['Where do bees live?','in a hive','in a pond','in a cave',0],['What do bees make?','honey','milk','jam',4],['How do bees help plants?','they help plants grow fruit','they eat bugs on plants','they dig holes',5],['What does "sweet" mean?','tastes like sugar','very loud','very cold',-1]]},
+ {t:'Bees', nf:1, s:['Honeybees live in a hive.','A hive can have lots of bees in it.','Bees fly from plant to plant.','They drink a sweet juice from each flower.','They use it to make honey.','Bees help plants grow fruit and seeds.'],
+  q:[['Where do honeybees live?','in a hive','in a pond','in a cave',0],['What do bees make?','honey','milk','jam',4],['How do bees help plants?','they help plants grow fruit','they eat bugs on plants','they dig holes',5],['What does "sweet" mean?','tastes like sugar','very loud','very cold',-1]]},
  {t:'The Lost Mitten', s:['Beth had a pair of red mittens.','She went out to play in the snow.','She made a snowman with a carrot nose.','When she got home, one mitten was gone!','Beth ran back to the snowman.','Her mitten was on the snowman’s hand.','Beth smiled and put it back on.'],
   q:[['What did Beth make in the snow?','a snowman','a fort','a sled',2],['What was wrong when she got home?','a mitten was gone','her hat was wet','she was hungry',3],['Where was the mitten?','on the snowman','in the house','under a tree',5],['How did Beth feel when she found it?','happy','angry','scared',6]]},
  {t:'Whales', nf:1, s:['A whale is not a fish.','It is a mammal, like a dog or a cat.','Whales must come up to the top of the sea to breathe.','They breathe out of a hole on top of the head.','Some whales sing songs to each other.','A blue whale is the biggest animal on Earth.'],
   q:[['Is a whale a fish?','no','yes','only small ones',0],['Why do whales come up to the top of the sea?','to breathe','to eat','to sleep',2],['Where is the hole a whale breathes from?','on top of its head','on its tail','on its side',3],['Which animal is the biggest on Earth?','the blue whale','the elephant','the shark',5]]},
  {t:'Chip Gets Lost', s:['Chip was a little chick.','One morning, Chip went for a walk.','He went past the barn and the pond.','Soon Chip did not know where he was.','He began to peep and peep.','His mother heard him and came running.','Chip stayed close to her after that.'],
   q:[['Who is Chip?','a little chick','a puppy','a boy',0],['Why did Chip begin to peep?','he was lost','he was hungry','he was happy',3],['Who came to get Chip?','his mother','the farmer','a duck',5],['What did Chip do after that?','stayed close to his mother','swam in the pond','slept in the barn',6]]},
- {t:'Seeds', nf:1, s:['A seed is a tiny plant waiting to grow.','It needs dirt, water, and sun.','First, a root grows down into the dirt.','Then a green shoot pushes up.','Leaves open up to catch the sunlight.','Soon the plant is big and strong.'],
-  q:[['What does a seed need?','dirt, water, and sun','milk and bread','snow and wind',1],['What grows first?','a root','a leaf','a flower',2],['Which way does the root grow?','down','up','sideways',2],['Why do the leaves open up?','to catch the sunlight','to drink rain','to keep warm',4]]},
+ {t:'Seeds', nf:1, s:['A seed is a tiny plant waiting to grow.','A plant needs dirt, water, and sun.','First, a root grows down into the dirt.','Then a green shoot pushes up.','Leaves open up to catch the sunlight.','Soon the plant is big and strong.'],
+  q:[['What does a plant need?','dirt, water, and sun','milk and bread','snow and wind',1],['What grows first?','a root','a leaf','a flower',2],['Which way does the root grow?','down','up','sideways',2],['Why do the leaves open up?','to catch the sunlight','to drink rain','to keep warm',4]]},
  {t:'The Snail and the Crab', s:['A snail and a crab had a race.','The crab ran fast and got far ahead.','He stopped to rest on a rock.','The sun was warm, and soon he fell asleep.','The snail kept going, slow and steady.','When the crab woke up, the snail had won!'],
   q:[['Who got ahead first?','the crab','the snail','a fish',1],['Why did the crab stop?','to rest','to eat','to swim',2],['Who won the race?','the snail','the crab','no one',5],['What is the lesson of this story?','keep going and do not stop','fast always wins','never race',-1]]},
  {t:'Owls', nf:1, s:['Owls are birds that hunt at night.','They have big eyes to see in the dark.','An owl can turn its head far around.','Owls fly without making a sound.','They catch mice and bugs to eat.','In the day, owls sleep in trees.'],
@@ -8801,8 +8801,8 @@ R2: [
   q:[['What do teeth help you do?','bite and chew food','see','hear',0],['What happens to baby teeth?','they fall out','they get smaller','they turn blue',2],['How many times a day should you brush?','two','one','five',4],['Why should you brush?','to keep teeth clean and strong','to make them fall out','to make them grow fast',5]]},
  {t:'The Sleepover', s:['Fern stayed at her friend Kate’s house.','They made a tent with sheets and chairs.','Kate’s mom made popcorn.','They read books with a flashlight.','Fern missed home a little, so she called her mom.','After that, she fell fast asleep.'],
   q:[['Where did Fern stay?','at Kate’s house','at a hotel','at Gran’s house',0],['What did they make the tent with?','sheets and chairs','sticks','boxes',1],['Why did Fern call her mom?','she missed home','she was sick','she was hungry',4],['What did they read with?','a flashlight','a candle','the TV',3]]},
- {t:'Penguins', nf:1, s:['Penguins are birds, but they can not fly.','They use their wings to swim.','Penguins live where it is very cold.','A thick layer of fat keeps them warm.','Penguin dads keep the egg warm on their feet.','Penguins slide on their bellies on the ice.'],
-  q:[['Can penguins fly?','no','yes','only at night',0],['What do penguins use their wings for?','to swim','to dig','to fly',1],['What keeps penguins warm?','a thick layer of fat','a coat','the sun',3],['Who keeps the egg warm?','penguin dads','penguin moms only','the sun',4]]}
+ {t:'Penguins', nf:1, s:['Penguins are birds, but they can not fly.','They use their wings to swim.','Most penguins live where it is very cold.','A thick layer of fat keeps them warm.','Emperor penguin dads keep the egg warm on their feet.','Penguins slide on their bellies on the ice.'],
+  q:[['Can penguins fly?','no','yes','only at night',0],['What do penguins use their wings for?','to swim','to dig','to fly',1],['What keeps penguins warm?','a thick layer of fat','a coat','the sun',3],['Who keeps the egg warm on their feet?','emperor penguin dads','baby penguins','the sun',4]]}
 ],
 R3: [
  {t:'The Rooftop Garden', s:['Maya wanted to grow tomatoes, but her yard was full of shade.','She noticed that the roof of her building got sun all day.','Maya asked the building manager if she could use a corner of the roof.','He agreed, as long as she kept it neat.','Maya carried up pots, soil, and tiny plants.','She watered them every morning before school.','By August, she had more tomatoes than she could eat, so she shared them with her neighbors.'],
@@ -8815,12 +8815,12 @@ R3: [
   q:[['What is magma?','melted rock underground','hot water','a kind of cloud',1],['What is magma called when it reaches the surface?','lava','ash','steam',3],['What happens when lava cools?','it hardens into rock','it turns to water','it disappears',4],['How can a volcano become a mountain?','eruptions build it up over many years','wind pushes it up','people pile up rocks',5]]},
  {t:'The Paper Towel Test', s:['Noah wanted to know which paper towel was the strongest.','He tested three brands by adding pennies to a wet sheet until it ripped.','The cheapest brand ripped after only twelve pennies.','The middle brand held forty pennies.','The most expensive brand held fifty-five pennies.','Noah made a chart to show his results.','He wanted to test more brands to see if the pattern stayed the same.'],
   q:[['What question was Noah trying to answer?','which paper towel was strongest','which towel was softest','how many pennies he had',0],['How did he test the towels?','added pennies to a wet sheet until it ripped','tore them by hand','soaked them in juice',1],['Which brand held the most pennies?','the most expensive brand','the cheapest brand','the middle brand',4],['What does "results" mean here?','what he found out','his prize','his plan',5]]},
- {t:'Bats Are Helpers', nf:1, s:['Many people think bats are scary, but bats are very helpful.','One small bat can eat over a thousand mosquitoes in an hour.','Some bats drink nectar from flowers and spread pollen, like bees do.','Bats find food in the dark using echolocation.','They make high squeaks and listen for the echoes that bounce back.','The echoes tell a bat where things are.'],
-  q:[['What does the author want you to know about bats?','they are helpful','they are scary','they are tiny birds',0],['How many mosquitoes can one bat eat in an hour?','over a thousand','ten','none',1],['How do bats find food in the dark?','by listening for echoes','by smell only','by using lights',[3,4,5]],['How are some bats like bees?','they spread pollen','they make honey','they live in hives',2]]},
+ {t:'Bats Are Helpers', nf:1, s:['Many people think bats are scary, but bats are very helpful.','One small bat can eat hundreds of mosquitoes in a night.','Some bats drink nectar from flowers and spread pollen, like bees do.','Bats find food in the dark using echolocation.','They make high squeaks and listen for the echoes that bounce back.','The echoes tell a bat where things are.'],
+  q:[['What does the author want you to know about bats?','they are helpful','they are scary','they are tiny birds',0],['How many mosquitoes can one bat eat in a night?','hundreds','ten','none',1],['How do bats find food in the dark?','by listening for echoes','by smell only','by using lights',[3,4,5]],['How are some bats like bees?','they spread pollen','they make honey','they live in hives',2]]},
  {t:'Grandpa’s Watch', s:['Grandpa’s old watch had stopped ticking.','Omar wanted to fix it before Grandpa’s birthday.','He took it to a repair shop on Pine Street.','The repairman said it needed a tiny part that would take two weeks to arrive.','Omar’s face fell, because the birthday was in five days.','Then he had an idea: he drew a card with a picture of the watch and wrote, "Coming soon, good as new!"','Grandpa said it was the most thoughtful gift he had ever gotten.'],
   q:[['What was wrong with the watch?','it stopped ticking','its strap broke','it was lost',0],['Why did Omar’s face fall?','the part would arrive after the birthday','the shop was closed','the watch cost too much',[3,4]],['What does "thoughtful" mean?','showing care for someone','very expensive','very old',-1],['What did Omar give Grandpa on his birthday?','a card about the watch','the fixed watch','a new watch',5]]},
- {t:'The Moon', nf:1, s:['The Moon is Earth’s closest neighbor in space.','It does not make its own light.','Instead, it reflects light from the Sun.','As the Moon travels around Earth, we see different amounts of its lit side.','That is why it seems to change shape during the month.','A full trip around Earth takes about 29 days.'],
-  q:[['Where does moonlight come from?','the Sun','the Moon itself','the stars',2],['Why does the Moon seem to change shape?','we see different amounts of its lit side','it shrinks','clouds cover it',[3,4]],['How long does the Moon take to go around Earth?','about 29 days','one day','one year',5],['What does "reflects" mean here?','bounces back','eats','hides',2]]},
+ {t:'The Moon', nf:1, s:['The Moon is Earth’s closest neighbor in space.','It does not make its own light.','Instead, it reflects light from the Sun.','As the Moon travels around Earth, we see different amounts of its lit side.','That is why it seems to change shape during the month.','Its shapes repeat about every 29 days.'],
+  q:[['Where does moonlight come from?','the Sun','the Moon itself','the stars',2],['Why does the Moon seem to change shape?','we see different amounts of its lit side','it shrinks','clouds cover it',[3,4]],['How often do the Moon\u2019s shapes repeat?','about every 29 days','every day','once a year',5],['What does "reflects" mean here?','bounces back','eats','hides',2]]},
  {t:'The Lemonade Stand', s:['Ava and Ben set up a lemonade stand to raise money for the animal shelter.','For the first hour, almost no one stopped.','Ben noticed that people were walking on the other side of the street, in the shade.','They moved their table under a big tree on that side.','Soon there was a line of thirsty customers.','By evening, they had earned forty dollars for the shelter.'],
   q:[['Why did they have the stand?','to raise money for the animal shelter','to buy toys','to meet friends',0],['Why did almost no one stop at first?','people were on the other side of the street','the lemonade was sour','it was raining',2],['What did they do to fix the problem?','moved the table to the shady side','lowered the price','made a bigger sign',3],['How much did they earn?','forty dollars','four dollars','a hundred dollars',5]]},
  {t:'Sea Turtles', nf:1, s:['Sea turtles spend almost their whole lives in the ocean.','A mother turtle crawls onto the beach to dig a nest and lay her eggs in the sand.','After about two months, the babies hatch at night.','They follow the bright moonlight on the water to find the sea.','Lights from buildings can confuse them, so some beach towns turn off lights during hatching season.','This simple step helps many more babies reach the ocean.'],
@@ -8847,7 +8847,7 @@ window.V89_SENTS = {
 };
 /* "Finish the sentence" — which ending makes sense? */
 window.V89_ENDINGS = [
- ['The cat likes to ____.','chase a ball.','the blue sky.','very happy.'],
+ ['The cat likes to ____.','chase a ball.','the blue sky.','very glad.'],
  ['After school, I ____.','play outside.','the green chair.','under a.'],
  ['When it rains, I ____.','wear my boots.','a big apple.','very fast.'],
  ['At the park, we ____.','go down the slide.','the yellow.','my book is.'],
@@ -8862,10 +8862,10 @@ window.V89_PARAS = [
  ['I had a fun day at the beach.','I built a sand castle and swam in the waves.','I hope we go back soon.'],
  ['Apples are a healthy snack.','They are crunchy, sweet, and full of good things.','I eat one every day.'],
  ['First, I put on my shoes.','Next, I tie the laces.','Last, I go outside to play.'],
- ['Owls are night birds.','They hunt for mice when it is dark.','In the day, they sleep in trees.'],
+ ['Owls are night birds.','They hunt for mice when it is dark.','That is why owls sleep all day.'],
  ['My family made pancakes.','Dad mixed the batter and I flipped them.','They were the best pancakes ever.'],
- ['Plants need sun and water.','The sun gives them energy to grow.','Without water, they dry up.'],
- ['Winter is my favorite season.','I love to sled and build snowmen.','Hot cocoa is the best part.']
+ ['Plants need sun and water.','The sun gives them energy, and water keeps them from drying up.','With both, a plant can grow big and strong.'],
+ ['Winter is my favorite season.','I love to sled and build snowmen.','That is why I wish it were winter all year.']
 ];
 
 /* =====================================================================
@@ -8935,7 +8935,8 @@ function readItem(story, b, i, q, k){
           pick:null, evPick:null, given:'', key:'rd:' + b + ':' + i + ':' + k};
 }
 const words = s => String(s).trim().split(/\s+/).filter(Boolean);
-const buildable = (s, max) => !/["“”:;()]/.test(s) && words(s).length >= 4 && words(s).length <= max;
+const buildable = (s, max) => !/["“”:;(),]/.test(s) && !/\b(and|or)\b/i.test(s) &&
+  !words(s).slice(1).some(w => /^[A-Z]/.test(w) && w !== 'I') && words(s).length >= 4 && words(s).length <= max;
 function orderItem(units, key, opt){
   opt = opt || {};
   const n = units.length;
@@ -8943,7 +8944,7 @@ function orderItem(units, key, opt){
   do { bank = shuffle(units.map((u, k) => k)); } while(g++ < 30 && n > 1 && bank.every((v, k) => v === k));
   return {kind:'order', units:units.slice(), bank, unit:opt.unit || 'word', placed:[], given:'', key,
           q:opt.q || (opt.unit === 'sentence' ? 'Put the sentences in order.' : 'Build the sentence.'),
-          say:opt.say || null, src:opt.src || ''};
+          hear:opt.say || null, src:opt.src || ''};
 }
 const sentenceOrder = (s, key) => orderItem(words(s), key, {say:s, src:s});
 function retellItem(story, b, i){
@@ -8956,7 +8957,7 @@ function buildReading(k){
   const max = b === 'R3' ? 10 : 8;
   let cands = story.s.filter(s => buildable(s, max));
   if(cands.length < 2){
-    const extra = (b === 'R1' ? SENTS.easy : SENTS.more).filter(s => !cands.includes(s));
+    const extra = (b === 'R1' ? SENTS.easy : SENTS.more).filter(s => !cands.includes(s) && buildable(s, 10));
     cands = cands.concat(shuffle(extra));
   }
   sample(cands, 2).forEach((s, n) => items.push(sentenceOrder(s, 'ro:' + b + ':' + i + ':' + n)));
@@ -8978,8 +8979,11 @@ function togetherWords(){
     }
   }catch(e){}
   if(out.length < 4){
-    const fam = FAMILIES.flatMap(f => f[1]).filter(w => !out.includes(w));
-    out = out.concat(shuffle(fam));
+    const i = nowIdx();
+    const list = i < idxOf('E-2') ? FAMILIES.flatMap(f => f[1])
+      : i < idxOf('B-1') ? ['ship','chop','frog','stop','cake','bike','rain','tree','boat','star','night','shell','lunch','smile']
+      : ['friend','because','again','school','water','every','could','would','people','animal','before','after','little','pretty'];
+    out = out.concat(shuffle(list.filter(w => !out.includes(w))));
   }
   return shuffle(out.slice(0, 8)).slice(0, 4);
 }
@@ -9015,7 +9019,7 @@ function soloWriting(items, level){
   const lvAt = it => it.lv || level;
   if(!items.some(it => it && it.kind === 'write' && (SOLO_LEVELS.has(lvAt(it)) || idxOf(lvAt(it)) <= idxOf('D-2')))) return items;
   const used = new Set();
-  const fresh = (list) => { const l = shuffle(list.filter(s => !used.has(s))); const s = l[0] || pick(list); used.add(s); return s; };
+  const fresh = (list) => { list = list.filter(s => buildable(s, 10)); const l = shuffle(list.filter(s => !used.has(s))); const s = l[0] || pick(list); used.add(s); return s; };
   let lastPassage = null, endN = 0, paraN = 0;
   const out = [];
   items.forEach(it => {
@@ -9055,18 +9059,30 @@ function withoutHandwriting(fn){
   try{ return fn(); }
   finally{ if(hw === undefined) delete me.handwrite; else me.handwrite = hw; }
 }
+/* old misses that need a pencil stay out of solo sheets; spelling misses come back typed */
+const penMiss = m => m && m.item && (m.item.kind === 'hw' || m.item.kind === 'write' || m.level === 'WT' || /^RD-/.test(String(m.level || '')));
+function plain(it){
+  if(it && it.kind === 'spell' && it.hw){ it = Object.assign({}, it); delete it.hw; delete it.pad; delete it.slots; }
+  return it;
+}
+function solo(fn){
+  const keep = me.misses;
+  me.misses = (keep || []).filter(m => !(m.subject === 'english' && penMiss(m)));
+  try{ return withoutHandwriting(fn); }
+  finally{ me.misses = keep; }
+}
 const build9 = buildSheet;
 window.buildSheet = buildSheet = function(subject){
   if(subject !== 'english' || !me || !together()) return build9(subject);
-  const sh = withoutHandwriting(() => build9(subject));
-  try{ sh.items = soloWriting(sh.items, sh.level); }catch(e){ console.error('v89 solo', e); }
+  const sh = solo(() => build9(subject));
+  try{ sh.items = soloWriting(sh.items.filter(it => it && it.kind !== 'hw').map(plain), sh.level); }catch(e){ console.error('v89 solo', e); }
   return sh;
 };
 const test9 = buildTest;
 window.buildTest = buildTest = function(subject){
   if(subject !== 'english' || !me || !together()) return test9(subject);
-  const sh = withoutHandwriting(() => test9(subject));
-  try{ sh.items = soloWriting(sh.items, sh.level); }catch(e){ console.error('v89 solo test', e); }
+  const sh = solo(() => test9(subject));
+  try{ sh.items = soloWriting(sh.items.filter(it => it && it.kind !== 'hw').map(plain), sh.level); }catch(e){ console.error('v89 solo test', e); }
   return sh;
 };
 
@@ -9158,7 +9174,7 @@ function orderCell(it, i, single, n){
   const sentences = it.unit === 'sentence';
   const top = document.createElement('div'); top.className = 'v89qrow';
   top.innerHTML = '<div class="v89q">' + (sentences ? '🧩 ' : '🧩 ') + H(it.q) + '</div>';
-  if(it.say) top.appendChild(speakBtn('Hear it', it.say, 0.8));
+  if(it.hear) top.appendChild(speakBtn('Hear it', it.hear, 0.8));
   d.appendChild(top);
   const line = document.createElement('div');
   line.className = 'v89line' + (sentences ? ' sents' : '');
@@ -9246,21 +9262,30 @@ let REC = null;   /* the recording in progress */
 const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 function stopRec(keep){
   if(!REC) return;
+  if(REC.pending){ REC = null; return; }
+  if(REC.stopping) return;
+  REC.stopping = true;
   REC.keep = !!keep;
   clearInterval(REC.timer);
   try{ if(REC.mr && REC.mr.state !== 'inactive') REC.mr.stop(); else REC.finish && REC.finish(); }catch(e){ REC.finish && REC.finish(); }
 }
 async function startRec(it, i){
   if(REC || !canRecord()) return;
+  REC = {pending:true, it};
+  render();
   try{ speechSynthesis.cancel(); }catch(e){}
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
-  catch(e){ it.recErr = 'The microphone is blocked. Ask a grown-up to allow it, or tap "I told a grown-up".'; render(); return; }
-  let mr; try{ mr = new MediaRecorder(stream, {audioBitsPerSecond:24000}); }catch(e){ mr = new MediaRecorder(stream); }
+  catch(e){ REC = null; it.recErr = 'The microphone is blocked. Ask a grown-up to allow it, or tap "I told a grown-up".'; render(); return; }
+  if(!REC || REC.it !== it || !document.getElementById('work').classList.contains('on')){ try{ stream.getTracks().forEach(t => t.stop()); }catch(e){} if(REC && REC.pending) REC = null; return; }
+  let mr;
+  try{ mr = new MediaRecorder(stream, {audioBitsPerSecond:24000}); }
+  catch(e){ try{ mr = new MediaRecorder(stream); }catch(e2){ try{ stream.getTracks().forEach(t => t.stop()); }catch(e3){} REC = null; it.recErr = 'Recording does not work on this device. Tap "I told a grown-up".'; render(); return; } }
   const chunks = [];
   REC = {it, mr, stream, t0:Date.now(), keep:false, timer:null};
   const finish = async () => {
-    const r = REC; if(!r) return; REC = null;
+    const r = REC; if(!r || r.mr !== mr) return; REC = null;
+    clearInterval(r.timer);
     try{ stream.getTracks().forEach(t => t.stop()); }catch(e){}
     if(!r.keep){ render(); return; }
     const secs = Math.round((Date.now() - r.t0) / 1000);
@@ -9281,6 +9306,7 @@ async function startRec(it, i){
   mr.onstop = finish;
   mr.start(1000);
   REC.timer = setInterval(() => {
+    if(!REC || !REC.t0) return;
     const t = document.getElementById('v89recT');
     const s = Math.round((Date.now() - REC.t0) / 1000);
     if(t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -9291,7 +9317,7 @@ async function startRec(it, i){
 function retellCell(it, i, single, n){
   const d = shell(it, i, single, n);
   const locked = lockedNow(it);
-  const live = REC && REC.it === it;
+  const live = REC && REC.it === it && !REC.pending;
   d.insertAdjacentHTML('beforeend',
     '<div class="v89q">🎤 Tell the story in your own words</div>' +
     '<div class="v89retell"><div class="v89rtitle">' + H(it.title) + '</div>' +
@@ -9304,12 +9330,12 @@ function retellCell(it, i, single, n){
   } else if(it.given === 'rec'){
     row.insertAdjacentHTML('beforeend', '<div class="v89ok">✓ ' + (it.saved === false ? 'Recorded' : 'Saved for your grown-up') + (it.recSecs ? ' · ' + it.recSecs + ' sec' : '') + '</div>');
     if(it.recUrl) btn('▶ Listen', 'play', () => { try{ new Audio(it.recUrl).play(); }catch(e){} });
-    if(!locked) btn('↺ Record again', '', () => { it.given = ''; startRec(it, i); });
+    if(!locked) btn('↺ Record again', '', () => startRec(it, i));
   } else if(it.given === 'told'){
     row.insertAdjacentHTML('beforeend', '<div class="v89ok">✓ Told a grown-up</div>');
     if(!locked && canRecord()) btn('🎙 Record it instead', '', () => startRec(it, i));
   } else {
-    if(canRecord()) btn('🎙 Record my retelling', 'go', () => startRec(it, i));
+    if(canRecord()) btn(REC && REC.pending ? 'Starting the microphone…' : '🎙 Record my retelling', 'go', () => startRec(it, i));
     btn('🗣 I told a grown-up', '', () => { it.given = 'told'; next(i); });
   }
   d.appendChild(row);
@@ -9366,9 +9392,9 @@ window.markFix = markFix = function(){
 };
 /* reading misses are not carried into other sheets */
 const recordMisses9 = recordMisses;
-window.recordMisses = recordMisses = function(l){ return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
+window.recordMisses = recordMisses = function(l){ if(isV89(sheet)) return; return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
 
-const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','say','v89dict','recSecs','saved'];
+const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','say','v89dict','recSecs','saved'];
 const snap9 = snapshotSheet;
 window.snapshotSheet = snapshotSheet = function(){
   const s = snap9();
@@ -9487,6 +9513,7 @@ const isV89 = s => !!s && (!!s.v89 || /^(RD-|WT)/.test(String(s.level || '')));
 function v89finish(){
   clearInterval(ticker);
   if(REC) stopRec(false);
+  try{ sheet.items.forEach(it => { if(it.recUrl){ URL.revokeObjectURL(it.recUrl); delete it.recUrl; } }); }catch(e){}
   const score = sheet.firstScore || 0, total = sheet.total || 0, secs = Math.round(sheet.firstTime || elapsed);
   const pct = total ? score / total : 1;
   const kind = sheet.v89 || (/^WT/.test(sheet.level) ? 'together' : 'read');
@@ -9555,9 +9582,13 @@ window.finish = finish = function(){
 };
 /* "do it again" from a saved reading sheet */
 const redo9 = redoSaved;
+const fresh9 = () => { (sheet.items || []).forEach(it => {
+  if(it.kind === 'read'){ it.pick = null; it.evPick = null; it.given = ''; }
+  if(it.kind === 'order'){ it.placed = []; it.given = ''; }
+}); };
 window.redoSaved = redoSaved = function(){
   const lv = viewing && viewing.level;
-  if(!/^(RD-|WT)/.test(String(lv || ''))) return redo9();
+  if(!/^(RD-|WT)/.test(String(lv || ''))){ redo9(); fresh9(); render(); return; }
   redo9();
   sheet.single = true;
   sheet.v89 = /^WT/.test(lv) ? 'together' : 'read';
@@ -9601,7 +9632,8 @@ window.paintHome = paintHome = function(){
     }
     const k = dayKey();
     const de = sheetsToday('english') >= perDay('english');
-    if(!de && !(me.testDue && me.testDue.english) && readingDue(k)){
+    const ckE = typeof window.v85checkupDue === 'function' && window.v85checkupDue('english');
+    if(!de && !ckE && !(me.testDue && me.testDue.english) && readingDue(k)){
       const p = document.getElementById('descEng');
       if(p) p.textContent = '📖 Next: a Read & prove story · sheet ' + (sheetsToday('english') + 1) + ' of ' + perDay('english');
     }
@@ -9675,13 +9707,21 @@ function paintV89Parent(){
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
   else note.push(slots ? (slots === 1 ? 'The 2nd reading sheet each day is a Read & prove story' : 'The 2nd and 4th reading sheets each day are Read & prove stories') + ' (' + ({R1:'short-vowel stories', R2:'first-grade phonics stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). They count toward her daily total and never change her level.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
   note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
-  note.push(steady() ? 'Pace: a reading level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a reading level moves up after 3 good days.');
+  note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');
   paintRetells();
 }
 window.paintV89Parent = paintV89Parent;
+const label9 = t => String(t).replace(/Reading RD-\d/g, 'Read & prove').replace(/Reading WT/g, 'Write together');
+function relabel(root){
+  if(!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while((n = w.nextNode())){ if(/Reading (RD-\d|WT)/.test(n.nodeValue)) n.nodeValue = label9(n.nodeValue); }
+}
 const parent9 = paintParent;
-window.paintParent = paintParent = function(){ parent9(); try{ paintV89Parent(); }catch(e){ console.error('v89 parent', e); } };
+window.paintParent = paintParent = function(){ parent9(); try{ relabel(document.getElementById('parent')); paintV89Parent(); }catch(e){ console.error('v89 parent', e); } };
+const review9 = openSheetReview;
+window.openSheetReview = openSheetReview = function(snap){ const r = review9(snap); try{ relabel(document.getElementById('svTitle')); }catch(e){} return r; };
 const hw9 = paintHw;
 window.paintHw = paintHw = function(){
   hw9();
@@ -9692,7 +9732,7 @@ window.paintHw = paintHw = function(){
 const migrate9 = migrate;
 window.migrate = migrate = function(){
   migrate9();
-  DB.students.forEach(s => { if(!s.v89){ s.v89 = dayKey(); } });
+  DB.students.forEach(s => { if(!s.v89){ s.v89 = dayKey(); } s.misses = (s.misses || []).filter(m => !(m.level === 'WT' || /^RD-/.test(String(m.level || '')))); });
 };
 })();
 

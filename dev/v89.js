@@ -65,7 +65,8 @@ function readItem(story, b, i, q, k){
           pick:null, evPick:null, given:'', key:'rd:' + b + ':' + i + ':' + k};
 }
 const words = s => String(s).trim().split(/\s+/).filter(Boolean);
-const buildable = (s, max) => !/["“”:;()]/.test(s) && words(s).length >= 4 && words(s).length <= max;
+const buildable = (s, max) => !/["“”:;(),]/.test(s) && !/\b(and|or)\b/i.test(s) &&
+  !words(s).slice(1).some(w => /^[A-Z]/.test(w) && w !== 'I') && words(s).length >= 4 && words(s).length <= max;
 function orderItem(units, key, opt){
   opt = opt || {};
   const n = units.length;
@@ -73,7 +74,7 @@ function orderItem(units, key, opt){
   do { bank = shuffle(units.map((u, k) => k)); } while(g++ < 30 && n > 1 && bank.every((v, k) => v === k));
   return {kind:'order', units:units.slice(), bank, unit:opt.unit || 'word', placed:[], given:'', key,
           q:opt.q || (opt.unit === 'sentence' ? 'Put the sentences in order.' : 'Build the sentence.'),
-          say:opt.say || null, src:opt.src || ''};
+          hear:opt.say || null, src:opt.src || ''};
 }
 const sentenceOrder = (s, key) => orderItem(words(s), key, {say:s, src:s});
 function retellItem(story, b, i){
@@ -86,7 +87,7 @@ function buildReading(k){
   const max = b === 'R3' ? 10 : 8;
   let cands = story.s.filter(s => buildable(s, max));
   if(cands.length < 2){
-    const extra = (b === 'R1' ? SENTS.easy : SENTS.more).filter(s => !cands.includes(s));
+    const extra = (b === 'R1' ? SENTS.easy : SENTS.more).filter(s => !cands.includes(s) && buildable(s, 10));
     cands = cands.concat(shuffle(extra));
   }
   sample(cands, 2).forEach((s, n) => items.push(sentenceOrder(s, 'ro:' + b + ':' + i + ':' + n)));
@@ -108,8 +109,11 @@ function togetherWords(){
     }
   }catch(e){}
   if(out.length < 4){
-    const fam = FAMILIES.flatMap(f => f[1]).filter(w => !out.includes(w));
-    out = out.concat(shuffle(fam));
+    const i = nowIdx();
+    const list = i < idxOf('E-2') ? FAMILIES.flatMap(f => f[1])
+      : i < idxOf('B-1') ? ['ship','chop','frog','stop','cake','bike','rain','tree','boat','star','night','shell','lunch','smile']
+      : ['friend','because','again','school','water','every','could','would','people','animal','before','after','little','pretty'];
+    out = out.concat(shuffle(list.filter(w => !out.includes(w))));
   }
   return shuffle(out.slice(0, 8)).slice(0, 4);
 }
@@ -145,7 +149,7 @@ function soloWriting(items, level){
   const lvAt = it => it.lv || level;
   if(!items.some(it => it && it.kind === 'write' && (SOLO_LEVELS.has(lvAt(it)) || idxOf(lvAt(it)) <= idxOf('D-2')))) return items;
   const used = new Set();
-  const fresh = (list) => { const l = shuffle(list.filter(s => !used.has(s))); const s = l[0] || pick(list); used.add(s); return s; };
+  const fresh = (list) => { list = list.filter(s => buildable(s, 10)); const l = shuffle(list.filter(s => !used.has(s))); const s = l[0] || pick(list); used.add(s); return s; };
   let lastPassage = null, endN = 0, paraN = 0;
   const out = [];
   items.forEach(it => {
@@ -185,18 +189,30 @@ function withoutHandwriting(fn){
   try{ return fn(); }
   finally{ if(hw === undefined) delete me.handwrite; else me.handwrite = hw; }
 }
+/* old misses that need a pencil stay out of solo sheets; spelling misses come back typed */
+const penMiss = m => m && m.item && (m.item.kind === 'hw' || m.item.kind === 'write' || m.level === 'WT' || /^RD-/.test(String(m.level || '')));
+function plain(it){
+  if(it && it.kind === 'spell' && it.hw){ it = Object.assign({}, it); delete it.hw; delete it.pad; delete it.slots; }
+  return it;
+}
+function solo(fn){
+  const keep = me.misses;
+  me.misses = (keep || []).filter(m => !(m.subject === 'english' && penMiss(m)));
+  try{ return withoutHandwriting(fn); }
+  finally{ me.misses = keep; }
+}
 const build9 = buildSheet;
 window.buildSheet = buildSheet = function(subject){
   if(subject !== 'english' || !me || !together()) return build9(subject);
-  const sh = withoutHandwriting(() => build9(subject));
-  try{ sh.items = soloWriting(sh.items, sh.level); }catch(e){ console.error('v89 solo', e); }
+  const sh = solo(() => build9(subject));
+  try{ sh.items = soloWriting(sh.items.filter(it => it && it.kind !== 'hw').map(plain), sh.level); }catch(e){ console.error('v89 solo', e); }
   return sh;
 };
 const test9 = buildTest;
 window.buildTest = buildTest = function(subject){
   if(subject !== 'english' || !me || !together()) return test9(subject);
-  const sh = withoutHandwriting(() => test9(subject));
-  try{ sh.items = soloWriting(sh.items, sh.level); }catch(e){ console.error('v89 solo test', e); }
+  const sh = solo(() => test9(subject));
+  try{ sh.items = soloWriting(sh.items.filter(it => it && it.kind !== 'hw').map(plain), sh.level); }catch(e){ console.error('v89 solo test', e); }
   return sh;
 };
 
@@ -288,7 +304,7 @@ function orderCell(it, i, single, n){
   const sentences = it.unit === 'sentence';
   const top = document.createElement('div'); top.className = 'v89qrow';
   top.innerHTML = '<div class="v89q">' + (sentences ? '🧩 ' : '🧩 ') + H(it.q) + '</div>';
-  if(it.say) top.appendChild(speakBtn('Hear it', it.say, 0.8));
+  if(it.hear) top.appendChild(speakBtn('Hear it', it.hear, 0.8));
   d.appendChild(top);
   const line = document.createElement('div');
   line.className = 'v89line' + (sentences ? ' sents' : '');
@@ -376,21 +392,30 @@ let REC = null;   /* the recording in progress */
 const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 function stopRec(keep){
   if(!REC) return;
+  if(REC.pending){ REC = null; return; }
+  if(REC.stopping) return;
+  REC.stopping = true;
   REC.keep = !!keep;
   clearInterval(REC.timer);
   try{ if(REC.mr && REC.mr.state !== 'inactive') REC.mr.stop(); else REC.finish && REC.finish(); }catch(e){ REC.finish && REC.finish(); }
 }
 async function startRec(it, i){
   if(REC || !canRecord()) return;
+  REC = {pending:true, it};
+  render();
   try{ speechSynthesis.cancel(); }catch(e){}
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
-  catch(e){ it.recErr = 'The microphone is blocked. Ask a grown-up to allow it, or tap "I told a grown-up".'; render(); return; }
-  let mr; try{ mr = new MediaRecorder(stream, {audioBitsPerSecond:24000}); }catch(e){ mr = new MediaRecorder(stream); }
+  catch(e){ REC = null; it.recErr = 'The microphone is blocked. Ask a grown-up to allow it, or tap "I told a grown-up".'; render(); return; }
+  if(!REC || REC.it !== it || !document.getElementById('work').classList.contains('on')){ try{ stream.getTracks().forEach(t => t.stop()); }catch(e){} if(REC && REC.pending) REC = null; return; }
+  let mr;
+  try{ mr = new MediaRecorder(stream, {audioBitsPerSecond:24000}); }
+  catch(e){ try{ mr = new MediaRecorder(stream); }catch(e2){ try{ stream.getTracks().forEach(t => t.stop()); }catch(e3){} REC = null; it.recErr = 'Recording does not work on this device. Tap "I told a grown-up".'; render(); return; } }
   const chunks = [];
   REC = {it, mr, stream, t0:Date.now(), keep:false, timer:null};
   const finish = async () => {
-    const r = REC; if(!r) return; REC = null;
+    const r = REC; if(!r || r.mr !== mr) return; REC = null;
+    clearInterval(r.timer);
     try{ stream.getTracks().forEach(t => t.stop()); }catch(e){}
     if(!r.keep){ render(); return; }
     const secs = Math.round((Date.now() - r.t0) / 1000);
@@ -411,6 +436,7 @@ async function startRec(it, i){
   mr.onstop = finish;
   mr.start(1000);
   REC.timer = setInterval(() => {
+    if(!REC || !REC.t0) return;
     const t = document.getElementById('v89recT');
     const s = Math.round((Date.now() - REC.t0) / 1000);
     if(t) t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -421,7 +447,7 @@ async function startRec(it, i){
 function retellCell(it, i, single, n){
   const d = shell(it, i, single, n);
   const locked = lockedNow(it);
-  const live = REC && REC.it === it;
+  const live = REC && REC.it === it && !REC.pending;
   d.insertAdjacentHTML('beforeend',
     '<div class="v89q">🎤 Tell the story in your own words</div>' +
     '<div class="v89retell"><div class="v89rtitle">' + H(it.title) + '</div>' +
@@ -434,12 +460,12 @@ function retellCell(it, i, single, n){
   } else if(it.given === 'rec'){
     row.insertAdjacentHTML('beforeend', '<div class="v89ok">✓ ' + (it.saved === false ? 'Recorded' : 'Saved for your grown-up') + (it.recSecs ? ' · ' + it.recSecs + ' sec' : '') + '</div>');
     if(it.recUrl) btn('▶ Listen', 'play', () => { try{ new Audio(it.recUrl).play(); }catch(e){} });
-    if(!locked) btn('↺ Record again', '', () => { it.given = ''; startRec(it, i); });
+    if(!locked) btn('↺ Record again', '', () => startRec(it, i));
   } else if(it.given === 'told'){
     row.insertAdjacentHTML('beforeend', '<div class="v89ok">✓ Told a grown-up</div>');
     if(!locked && canRecord()) btn('🎙 Record it instead', '', () => startRec(it, i));
   } else {
-    if(canRecord()) btn('🎙 Record my retelling', 'go', () => startRec(it, i));
+    if(canRecord()) btn(REC && REC.pending ? 'Starting the microphone…' : '🎙 Record my retelling', 'go', () => startRec(it, i));
     btn('🗣 I told a grown-up', '', () => { it.given = 'told'; next(i); });
   }
   d.appendChild(row);
@@ -496,9 +522,9 @@ window.markFix = markFix = function(){
 };
 /* reading misses are not carried into other sheets */
 const recordMisses9 = recordMisses;
-window.recordMisses = recordMisses = function(l){ return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
+window.recordMisses = recordMisses = function(l){ if(isV89(sheet)) return; return recordMisses9((l || []).filter(it => !KINDS.has(it.kind))); };
 
-const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','say','v89dict','recSecs','saved'];
+const EXTRA = ['sents','ev','pick','evPick','units','bank','unit','placed','src','hear','say','v89dict','recSecs','saved'];
 const snap9 = snapshotSheet;
 window.snapshotSheet = snapshotSheet = function(){
   const s = snap9();
@@ -617,6 +643,7 @@ const isV89 = s => !!s && (!!s.v89 || /^(RD-|WT)/.test(String(s.level || '')));
 function v89finish(){
   clearInterval(ticker);
   if(REC) stopRec(false);
+  try{ sheet.items.forEach(it => { if(it.recUrl){ URL.revokeObjectURL(it.recUrl); delete it.recUrl; } }); }catch(e){}
   const score = sheet.firstScore || 0, total = sheet.total || 0, secs = Math.round(sheet.firstTime || elapsed);
   const pct = total ? score / total : 1;
   const kind = sheet.v89 || (/^WT/.test(sheet.level) ? 'together' : 'read');
@@ -685,9 +712,13 @@ window.finish = finish = function(){
 };
 /* "do it again" from a saved reading sheet */
 const redo9 = redoSaved;
+const fresh9 = () => { (sheet.items || []).forEach(it => {
+  if(it.kind === 'read'){ it.pick = null; it.evPick = null; it.given = ''; }
+  if(it.kind === 'order'){ it.placed = []; it.given = ''; }
+}); };
 window.redoSaved = redoSaved = function(){
   const lv = viewing && viewing.level;
-  if(!/^(RD-|WT)/.test(String(lv || ''))) return redo9();
+  if(!/^(RD-|WT)/.test(String(lv || ''))){ redo9(); fresh9(); render(); return; }
   redo9();
   sheet.single = true;
   sheet.v89 = /^WT/.test(lv) ? 'together' : 'read';
@@ -731,7 +762,8 @@ window.paintHome = paintHome = function(){
     }
     const k = dayKey();
     const de = sheetsToday('english') >= perDay('english');
-    if(!de && !(me.testDue && me.testDue.english) && readingDue(k)){
+    const ckE = typeof window.v85checkupDue === 'function' && window.v85checkupDue('english');
+    if(!de && !ckE && !(me.testDue && me.testDue.english) && readingDue(k)){
       const p = document.getElementById('descEng');
       if(p) p.textContent = '📖 Next: a Read & prove story · sheet ' + (sheetsToday('english') + 1) + ' of ' + perDay('english');
     }
@@ -805,13 +837,21 @@ function paintV89Parent(){
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
   else note.push(slots ? (slots === 1 ? 'The 2nd reading sheet each day is a Read & prove story' : 'The 2nd and 4th reading sheets each day are Read & prove stories') + ' (' + ({R1:'short-vowel stories', R2:'first-grade phonics stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). They count toward her daily total and never change her level.' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
   note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
-  note.push(steady() ? 'Pace: a reading level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a reading level moves up after 3 good days.');
+  note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');
   paintRetells();
 }
 window.paintV89Parent = paintV89Parent;
+const label9 = t => String(t).replace(/Reading RD-\d/g, 'Read & prove').replace(/Reading WT/g, 'Write together');
+function relabel(root){
+  if(!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while((n = w.nextNode())){ if(/Reading (RD-\d|WT)/.test(n.nodeValue)) n.nodeValue = label9(n.nodeValue); }
+}
 const parent9 = paintParent;
-window.paintParent = paintParent = function(){ parent9(); try{ paintV89Parent(); }catch(e){ console.error('v89 parent', e); } };
+window.paintParent = paintParent = function(){ parent9(); try{ relabel(document.getElementById('parent')); paintV89Parent(); }catch(e){ console.error('v89 parent', e); } };
+const review9 = openSheetReview;
+window.openSheetReview = openSheetReview = function(snap){ const r = review9(snap); try{ relabel(document.getElementById('svTitle')); }catch(e){} return r; };
 const hw9 = paintHw;
 window.paintHw = paintHw = function(){
   hw9();
@@ -822,6 +862,6 @@ window.paintHw = paintHw = function(){
 const migrate9 = migrate;
 window.migrate = migrate = function(){
   migrate9();
-  DB.students.forEach(s => { if(!s.v89){ s.v89 = dayKey(); } });
+  DB.students.forEach(s => { if(!s.v89){ s.v89 = dayKey(); } s.misses = (s.misses || []).filter(m => !(m.level === 'WT' || /^RD-/.test(String(m.level || '')))); });
 };
 })();

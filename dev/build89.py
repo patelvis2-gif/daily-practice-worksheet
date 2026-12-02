@@ -36,6 +36,9 @@ rep("'Moving up still takes 3 good days on a level, so fewer sheets does not slo
 rep("advances only after strong first-try accuracy is repeated across 3 different days",
     "advances only after strong first-try accuracy is repeated across 3 different days (4 for reading at the steady pace)")
 
+# weekly reward: today counts as soon as it is complete (it was skipped until noon)
+rep("if(d>new Date()) break;", "if(dayKey(d) > dayKey()) break;")
+
 tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v89-stories.js').read_text() + '\n' + (d / 'v89.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
