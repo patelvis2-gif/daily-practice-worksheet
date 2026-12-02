@@ -10277,8 +10277,17 @@ window.migrate = migrate = function(){
     s.misses = (s.misses || []).filter(m => !(m.subject === 'english' && OLD.has(m.level)));
     s.seen = (s.seen || []).filter(t => !['e:C-3','e:C-4','e:C-5','e:C-6'].includes(t));
     if(OLD.has(s.english)){
-      s.v90moved = s.english; s.english = 'C-3';
+      /* she already writes whole sentences: old C-5/C-6 start at "make it bigger" (step 4) */
+      const to = {'C-3':'C-3', 'C-4':'C-4', 'C-5':'C-4b', 'C-6':'C-4b'}[s.english];
+      s.v90moved = s.english; s.english = to;
       if(s.testDue) delete s.testDue.english;
+    }
+    /* stories start at the level her ladder place allows (2nd grade for the C levels); they adjust from there */
+    if(!s.v90band){
+      const i = ENG.findIndex(l => l.id === s.english);
+      const at = id => ENG.findIndex(l => l.id === id);
+      if(i >= at('B-1') && i <= at('D-2')) s.v90band = 'R3';
+      else if(i >= at('E-2') && i < at('B-1')) s.v90band = 'R2';
     }
   });
 };
