@@ -722,14 +722,29 @@ function nudgeProof(){
   const st = document.querySelector('#paper .v89story.proving') || document.querySelector('#paper .v89story');
   if(st){ st.classList.remove('v92nudge'); void st.offsetWidth; st.classList.add('v92nudge'); st.scrollIntoView({block:'nearest', behavior:'smooth'}); }
 }
+/* V9.3 — on Read & prove sheets, Next never skips a step. On "words to know" and
+   "read it with me" Next means "I'm done"; on a question she hasn't answered it stays
+   put and tells her what to do. */
+function holdNext(){
+  const it = sheet && sheet.items[sel];
+  if(!it || phase !== 'work' || sheet.v89 !== 'read') return false;
+  if(answered(it) && !needsProof(it)) return false;
+  if(it.kind === 'words' || it.kind === 'echo'){ stopEcho(); it.given = 'ok'; return false; }
+  if(needsProof(it)){ nudgeProof(); return true; }
+  const msg = it.kind === 'read' ? 'Tap your answer first.' : it.kind === 'order' ? 'Tap the tiles to build the sentence first.'
+    : it.kind === 'retell' ? 'Tell the story to a grown-up, then tap I told a grown-up.' : 'Finish this one first.';
+  say(msg, 0.9);
+  const c = document.querySelector('#paper .v89cell'); if(c){ c.classList.remove('v92nudge'); void c.offsetWidth; c.classList.add('v92nudge'); }
+  return true;
+}
 const goRel9 = goRel;
 window.goRel = goRel = function(d){
-  try{ if(d > 0 && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  try{ if(d > 0 && phase !== 'mark' && sheet){ if(sheet.v89 === 'read' ? holdNext() : needsProof(sheet.items[sel])) return sheet.v89 === 'read' ? undefined : nudgeProof(); } }catch(e){}
   return goRel9(d);
 };
 const keyIn9 = keyIn;
 window.keyIn = keyIn = function(k){
-  try{ if(k === '▶' && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  try{ if(k === '▶' && phase !== 'mark' && sheet){ if(sheet.v89 === 'read' ? holdNext() : needsProof(sheet.items[sel])) return sheet.v89 === 'read' ? undefined : nudgeProof(); } }catch(e){}
   return keyIn9(k);
 };
 const refresh9 = refreshSubmit;
@@ -742,6 +757,10 @@ window.refreshSubmit = refreshSubmit = function(){
     if(missing.length && proofs.length === missing.length){
       b.textContent = proofs.length === 1 ? '👆 1 answer needs its proof — go to it' : '👆 ' + proofs.length + ' answers need their proof — go to them';
       b.onclick = () => { sel = sheet.items.indexOf(proofs[0]); render(); nudgeProof(); };
+    } else if(missing.length && sheet.v89 === 'read'){
+      b.textContent = missing.length === 1 ? '👆 1 step left — take me there' : '👆 ' + missing.length + ' steps left — take me there';
+      b.onclick = () => { sel = sheet.items.indexOf(missing[0]); render(); const it = sheet.items[sel];
+        if(needsProof(it)) nudgeProof(); else say(it.kind === 'words' ? 'Tap each word, then tap I am ready.' : it.kind === 'read' ? 'Tap your answer, then the sentence that proves it.' : it.kind === 'order' ? 'Build the sentence with the tiles.' : it.kind === 'echo' ? 'Listen, then read it out loud and tap I read it.' : 'Finish this step.', 0.9); };
     } else if(missing.length && proofs.length){
       const prev = b.onclick;
       b.onclick = () => { prev && prev(); if(needsProof(sheet.items[sel])) nudgeProof(); };
