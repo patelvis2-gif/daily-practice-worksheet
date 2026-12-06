@@ -18,9 +18,11 @@ const idxOf = id => ENG.findIndex(l => l.id === id);
 const nowIdx = () => idxOf(me && me.english);
 
 /* ---------------- settings (per child) ---------------- */
-const readOn   = () => !!me && me.v89read !== false;
+/* V9.2: for children 5 and under, Read & prove and Write together stay off unless a parent turns them on */
+const young    = () => !!me && (me.age || 0) > 0 && (me.age || 0) <= 5;
+const readOn   = () => !!me && (me.v89read !== undefined ? me.v89read !== false : !young());
 const together = () => !!me && (me.writeTogether !== undefined ? !!me.writeTogether : (me.age || 0) <= 7);
-const steady   = () => !!me && (me.engPace ? me.engPace === 'steady' : ((me.age || 0) >= 6 && (me.age || 0) <= 7));
+const steady   = () => !!me && (me.engPace ? me.engPace === 'steady' : ((me.age || 0) >= 1 && (me.age || 0) <= 7));
 window.v89steady = () => { try{ return steady(); }catch(e){ return false; } };
 
 /* the highest story level her place on the English ladder allows; '' = no reading sheet yet */
@@ -53,7 +55,7 @@ function adaptBand(b, pct){
   else if(!me.v90band) me.v90band = b;
   return next;
 }
-const canWrite = () => nowIdx() >= idxOf('3A-1t');
+const canWrite = () => nowIdx() >= idxOf('3A-1t') && (me.v92wt !== undefined ? !!me.v92wt : !young());
 
 /* which of the day's English sheets are reading sheets: the 2nd, and the 4th when she does 4+ */
 function readingSlots(){
@@ -979,6 +981,7 @@ function panelHTML(){
   return '<h4>Reading &amp; writing</h4>' +
     '<label class="hint v89lab">Daily Read &amp; prove sheet</label><div class="ages v89seg" id="v89ReadRow"></div>' +
     '<label class="hint v89lab">Handwriting</label><div class="ages v89seg" id="v89TogRow"></div>' +
+    '<label class="hint v89lab">Write together card</label><div class="ages v89seg" id="v92WtRow"></div>' +
     '<label class="hint v89lab">Read &amp; prove sheets a day</label><div class="ages v89seg" id="v90ReadsRow"></div>' +
     '<label class="hint v89lab">Story level (moves up and down by itself)</label><div class="ages v89seg" id="v90BandRow"></div>' +
     '<label class="hint v89lab">Reading pace</label><div class="ages v89seg" id="v89PaceRow"></div>' +
@@ -1033,6 +1036,7 @@ function paintV89Parent(){
   }
   seg('v89ReadRow', [[true, 'On'], [false, 'Off']], readOn(), v => { me.v89read = v; });
   seg('v89TogRow', [[true, 'Only with me'], [false, 'On her own too']], together(), v => { me.writeTogether = v; });
+  seg('v92WtRow', [[true, 'Show'], [false, 'Hide']], me.v92wt !== undefined ? !!me.v92wt : !young(), v => { me.v92wt = v; });
   seg('v90ReadsRow', [[1, '1'], [2, '2']], me.v90reads === 1 ? 1 : 2, v => { me.v90reads = v; });
   const top = ladderBand();
   seg('v90BandRow', BANDS.filter(x => !top || BANDS.indexOf(x) <= BANDS.indexOf(top)).map(x => [x, ({R1:'Short words', R2:'1st grade', R3:'2nd grade'})[x]]), readBand() || 'R1', v => { me.v90band = v; me.v90log = []; });
@@ -1040,10 +1044,10 @@ function paintV89Parent(){
   const b = readBand();
   const slots = readingSlots().length;
   const note = [];
-  if(!readOn()) note.push('Reading sheets are off.');
+  if(!readOn()) note.push(young() && me.v89read === undefined ? 'Read & prove is off for children 5 and under. Turn it on above once she reads short stories on her own.' : 'Read & prove is off.');
   else if(!b) note.push('Read & prove starts once she reaches 5A-6 (reading short stories). Until then, her listening-story levels build the same skill.');
   else note.push(slots ? (slots === 1 ? '1 of her reading sheets each day is a Read & prove story' : slots + ' of her reading sheets each day are Read & prove stories') + ' (now ' + ({R1:'short-vowel stories', R2:'first-grade stories', R3:'second-grade stories'})[b] + ', about half true-fact texts). Each one: words to know, read, answer and prove, fill the blank, build sentences, then retell or read it with me. They count toward her daily total and never change her level. The story level moves up after 2 strong sheets in a row (6 of 7 or better on the first try).' : 'With 1 reading sheet a day there is no room for Read & prove. Set Reading sheets a day to 2 or more.');
-  note.push(together() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
+  note.push(together() ? (canWrite() ? 'Handwriting: her own sheets use tapping and word tiles, so she never waits on you. Handwriting happens in Write together, on the home screen, 2–3 times a week.' : 'Handwriting: her own sheets use tapping, so she never waits on you.') : 'Handwriting: her sheets follow the Writing setting below, and handwritten answers wait for your check.');
   note.push(steady() ? 'Pace: a Reading & Writing level moves up after 4 good days spread over at least 4 calendar days.' : 'Pace: a Reading & Writing level moves up after 3 good days.');
   const n = document.getElementById('v89Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');
   paintRetells();

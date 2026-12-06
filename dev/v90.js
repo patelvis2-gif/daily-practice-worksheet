@@ -207,6 +207,24 @@ window.V87.explain = function(it, L, subject){
   }
   return explain9 ? explain9(it, L, subject) : null;
 };
+/* V9.2 — a quick double tap on Check my work must not save the same sheet twice */
+const mark12 = mark;
+window.mark = mark = function(checked){
+  if(phase === 'mark') return;
+  if(sheet && sheet.__finished) return;
+  return mark12(checked);
+};
+const markFix12 = markFix;
+window.markFix = markFix = function(){
+  if(phase !== 'fix') return;
+  return markFix12();
+};
+const finish12 = finish;
+window.finish = finish = function(){
+  if(!sheet || sheet.__finished) return;
+  sheet.__finished = true;
+  return finish12();
+};
 /* never read underscores aloud */
 const say10 = say;
 window.say = say = function(text, rate){ return say10(text == null ? text : String(text).replace(/_{2,}/g, 'blank'), rate); };
