@@ -352,6 +352,7 @@ function readCell(it, i, single, n){
       it.given = ''; sel = i; render();
       const st = document.querySelector('#paper .v89story.proving');
       if(st) st.scrollIntoView({block:'nearest', behavior:'smooth'});
+      say('Now prove it! Tap the sentence in the story that tells you.', 0.9);
       updateBar();
     };
     opts.appendChild(b);
@@ -708,6 +709,42 @@ window.herText = herText = function(it){
   if(it && (it.kind === 'words' || it.kind === 'echo')) return it.given === 'ok' ? 'Done' : '—';
   if(it && it.kind === 'retell') return it.given === 'rec' ? 'Recorded (' + (it.recSecs || '?') + ' sec) — listen in Settings › Reading & writing' : it.given === 'told' ? 'Told a grown-up' : '—';
   return her9(it);
+};
+
+/* V9.2 — the proof step can't be skipped by accident. An answer without its proof is
+   not finished, so Next stays put and says what to do, and the bottom button says
+   "prove" instead of a bare "still to do". */
+const needsProof = it => it && it.kind === 'read' && it.ev && it.ev.length && it.pick !== null && it.pick !== undefined && (it.evPick === null || it.evPick === undefined);
+function nudgeProof(){
+  say('Almost! Tap the sentence in the story that proves your answer.', 0.9);
+  const st = document.querySelector('#paper .v89story.proving') || document.querySelector('#paper .v89story');
+  if(st){ st.classList.remove('v92nudge'); void st.offsetWidth; st.classList.add('v92nudge'); st.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+}
+const goRel9 = goRel;
+window.goRel = goRel = function(d){
+  try{ if(d > 0 && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  return goRel9(d);
+};
+const keyIn9 = keyIn;
+window.keyIn = keyIn = function(k){
+  try{ if(k === '▶' && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  return keyIn9(k);
+};
+const refresh9 = refreshSubmit;
+window.refreshSubmit = refreshSubmit = function(){
+  refresh9();
+  try{
+    const b = $('submit'); if(!b || phase !== 'work') return;
+    const missing = live().filter(it => !answered(it));
+    const proofs = missing.filter(needsProof);
+    if(missing.length && proofs.length === missing.length){
+      b.textContent = proofs.length === 1 ? '👆 1 answer needs its proof — go to it' : '👆 ' + proofs.length + ' answers need their proof — go to them';
+      b.onclick = () => { sel = sheet.items.indexOf(proofs[0]); render(); nudgeProof(); };
+    } else if(missing.length && proofs.length){
+      const prev = b.onclick;
+      b.onclick = () => { prev && prev(); if(needsProof(sheet.items[sel])) nudgeProof(); };
+    }
+  }catch(e){}
 };
 
 /* =====================================================================

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V9.1</title>
+<title>Daily Practice — V9.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.1</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.2</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -8739,6 +8739,10 @@ window.migrate = migrate = function(){
 .traceDone.v91wait{opacity:.55}
 .traceDone.v91nudge{animation:v91wiggle .45s ease-in-out}
 @keyframes v91wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ===== V9.2 — proof reminder ===== */
+.v89story.v92nudge{animation:v92glow 1.1s ease-in-out 2}
+@keyframes v92glow{0%,100%{box-shadow:0 0 0 2px #F6D58A inset}50%{box-shadow:0 0 0 5px var(--gold) inset}}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -9447,6 +9451,7 @@ function readCell(it, i, single, n){
       it.given = ''; sel = i; render();
       const st = document.querySelector('#paper .v89story.proving');
       if(st) st.scrollIntoView({block:'nearest', behavior:'smooth'});
+      say('Now prove it! Tap the sentence in the story that tells you.', 0.9);
       updateBar();
     };
     opts.appendChild(b);
@@ -9803,6 +9808,42 @@ window.herText = herText = function(it){
   if(it && (it.kind === 'words' || it.kind === 'echo')) return it.given === 'ok' ? 'Done' : '—';
   if(it && it.kind === 'retell') return it.given === 'rec' ? 'Recorded (' + (it.recSecs || '?') + ' sec) — listen in Settings › Reading & writing' : it.given === 'told' ? 'Told a grown-up' : '—';
   return her9(it);
+};
+
+/* V9.2 — the proof step can't be skipped by accident. An answer without its proof is
+   not finished, so Next stays put and says what to do, and the bottom button says
+   "prove" instead of a bare "still to do". */
+const needsProof = it => it && it.kind === 'read' && it.ev && it.ev.length && it.pick !== null && it.pick !== undefined && (it.evPick === null || it.evPick === undefined);
+function nudgeProof(){
+  say('Almost! Tap the sentence in the story that proves your answer.', 0.9);
+  const st = document.querySelector('#paper .v89story.proving') || document.querySelector('#paper .v89story');
+  if(st){ st.classList.remove('v92nudge'); void st.offsetWidth; st.classList.add('v92nudge'); st.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+}
+const goRel9 = goRel;
+window.goRel = goRel = function(d){
+  try{ if(d > 0 && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  return goRel9(d);
+};
+const keyIn9 = keyIn;
+window.keyIn = keyIn = function(k){
+  try{ if(k === '▶' && phase !== 'mark' && sheet && needsProof(sheet.items[sel])) return nudgeProof(); }catch(e){}
+  return keyIn9(k);
+};
+const refresh9 = refreshSubmit;
+window.refreshSubmit = refreshSubmit = function(){
+  refresh9();
+  try{
+    const b = $('submit'); if(!b || phase !== 'work') return;
+    const missing = live().filter(it => !answered(it));
+    const proofs = missing.filter(needsProof);
+    if(missing.length && proofs.length === missing.length){
+      b.textContent = proofs.length === 1 ? '👆 1 answer needs its proof — go to it' : '👆 ' + proofs.length + ' answers need their proof — go to them';
+      b.onclick = () => { sel = sheet.items.indexOf(proofs[0]); render(); nudgeProof(); };
+    } else if(missing.length && proofs.length){
+      const prev = b.onclick;
+      b.onclick = () => { prev && prev(); if(needsProof(sheet.items[sel])) nudgeProof(); };
+    }
+  }catch(e){}
 };
 
 /* =====================================================================
