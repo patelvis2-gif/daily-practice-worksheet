@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V9.0</title>
+<title>Daily Practice — V9.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.0</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.1</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -8734,6 +8734,11 @@ window.migrate = migrate = function(){
 .v90word:active{background:#FFF9E6}
 .v90ready{width:100%;max-width:640px}
 .v89s.reading{background:#FFF0C2;box-shadow:0 0 0 2px var(--gold) inset}
+
+/* ===== V9.1 — Done tracing shows "not yet" and wiggles ===== */
+.traceDone.v91wait{opacity:.55}
+.traceDone.v91nudge{animation:v91wiggle .45s ease-in-out}
+@keyframes v91wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -10260,8 +10265,41 @@ const cell10 = cell;
 window.cell = cell = function(it, i, single, n){
   const d = cell10(it, i, single, n);
   if(it && it.v90 && d){ const nt = d.querySelector('.note'); if(nt && /Directions/.test(nt.textContent)) nt.remove(); }
+  if(it && it.kind === 'trace' && d) talkTrace(it, d);
   return d;
 };
+/* V9.1 — tracing talks. A pre-reader cannot read "finish each stroke first", so when
+   Done tracing can't finish yet she hears why, the button wiggles, and the next start dot
+   is named. The button looks "not yet" until every stroke is in. */
+const strokesIn = it => (it.traceStep || 0) >= ((GLYPH[it.ch] || []).length);
+function paintDone(it, btn){ if(btn) btn.classList.toggle('v91wait', !strokesIn(it)); }
+function talkTrace(it, d){
+  const btn = d.querySelector('.traceDone');
+  if(!btn || btn.__v91) return;
+  btn.__v91 = true;
+  const orig = btn.onclick;
+  btn.onclick = e => {
+    const done = strokesIn(it), good = done && traceScore(it) >= 0.70;
+    if(phase === 'mark'){ return orig ? orig.call(btn, e) : undefined; }
+    if(!done){
+      say('Keep going! Trace number ' + ((it.traceStep || 0) + 1) + ' next. Start on the green dot.', 0.9);
+      btn.classList.remove('v91nudge'); void btn.offsetWidth; btn.classList.add('v91nudge');
+    } else if(!good){
+      say('One line needs another try. Tap undo, then trace it again.', 0.9);
+    } else {
+      /* say the praise and the next letter's prompt together, so one doesn't cut off the other */
+      const praise = pick(['Great job!','Beautiful!','You did it!','Nice tracing!']);
+      const l = activeIdx(), at = l.indexOf(sheet.items.indexOf(it)), nx = at > -1 ? sheet.items[l[at + 1]] : null;
+      if(sheet.single && nx && nx.say && nx.spoke !== true && nx.kind === 'trace'){ nx.spoke = true; say(praise + ' ' + nx.say, 0.9); }
+      else say(praise, 1);
+    }
+    return orig ? orig.call(btn, e) : undefined;
+  };
+  paintDone(it, btn);
+  const cv = d.querySelector('.tracecv');
+  if(cv) ['pointerup','pointercancel'].forEach(ev => cv.addEventListener(ev, () => setTimeout(() => paintDone(it, btn), 30)));
+  ['undoTrace','again'].forEach(c => { const b = d.querySelector('.' + c); if(b) b.addEventListener('click', () => setTimeout(() => paintDone(it, btn), 30)); });
+}
 
 /* one time: a child sitting on an old writing level starts the new steps at the beginning */
 const OLD = new Set(['C-3','C-4','C-5','C-6']);

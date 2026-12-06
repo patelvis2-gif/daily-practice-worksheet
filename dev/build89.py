@@ -13,8 +13,8 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V9.0')
-rep('Daily Practice V8.8', 'Daily Practice V9.0')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.1')
+rep('Daily Practice V8.8', 'Daily Practice V9.1')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",

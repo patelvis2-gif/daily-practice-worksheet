@@ -132,8 +132,41 @@ const cell10 = cell;
 window.cell = cell = function(it, i, single, n){
   const d = cell10(it, i, single, n);
   if(it && it.v90 && d){ const nt = d.querySelector('.note'); if(nt && /Directions/.test(nt.textContent)) nt.remove(); }
+  if(it && it.kind === 'trace' && d) talkTrace(it, d);
   return d;
 };
+/* V9.1 — tracing talks. A pre-reader cannot read "finish each stroke first", so when
+   Done tracing can't finish yet she hears why, the button wiggles, and the next start dot
+   is named. The button looks "not yet" until every stroke is in. */
+const strokesIn = it => (it.traceStep || 0) >= ((GLYPH[it.ch] || []).length);
+function paintDone(it, btn){ if(btn) btn.classList.toggle('v91wait', !strokesIn(it)); }
+function talkTrace(it, d){
+  const btn = d.querySelector('.traceDone');
+  if(!btn || btn.__v91) return;
+  btn.__v91 = true;
+  const orig = btn.onclick;
+  btn.onclick = e => {
+    const done = strokesIn(it), good = done && traceScore(it) >= 0.70;
+    if(phase === 'mark'){ return orig ? orig.call(btn, e) : undefined; }
+    if(!done){
+      say('Keep going! Trace number ' + ((it.traceStep || 0) + 1) + ' next. Start on the green dot.', 0.9);
+      btn.classList.remove('v91nudge'); void btn.offsetWidth; btn.classList.add('v91nudge');
+    } else if(!good){
+      say('One line needs another try. Tap undo, then trace it again.', 0.9);
+    } else {
+      /* say the praise and the next letter's prompt together, so one doesn't cut off the other */
+      const praise = pick(['Great job!','Beautiful!','You did it!','Nice tracing!']);
+      const l = activeIdx(), at = l.indexOf(sheet.items.indexOf(it)), nx = at > -1 ? sheet.items[l[at + 1]] : null;
+      if(sheet.single && nx && nx.say && nx.spoke !== true && nx.kind === 'trace'){ nx.spoke = true; say(praise + ' ' + nx.say, 0.9); }
+      else say(praise, 1);
+    }
+    return orig ? orig.call(btn, e) : undefined;
+  };
+  paintDone(it, btn);
+  const cv = d.querySelector('.tracecv');
+  if(cv) ['pointerup','pointercancel'].forEach(ev => cv.addEventListener(ev, () => setTimeout(() => paintDone(it, btn), 30)));
+  ['undoTrace','again'].forEach(c => { const b = d.querySelector('.' + c); if(b) b.addEventListener('click', () => setTimeout(() => paintDone(it, btn), 30)); });
+}
 
 /* one time: a child sitting on an old writing level starts the new steps at the beginning */
 const OLD = new Set(['C-3','C-4','C-5','C-6']);

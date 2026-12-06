@@ -75,3 +75,8 @@
 .v90word:active{background:#FFF9E6}
 .v90ready{width:100%;max-width:640px}
 .v89s.reading{background:#FFF0C2;box-shadow:0 0 0 2px var(--gold) inset}
+
+/* ===== V9.1 — Done tracing shows "not yet" and wiggles ===== */
+.traceDone.v91wait{opacity:.55}
+.traceDone.v91nudge{animation:v91wiggle .45s ease-in-out}
+@keyframes v91wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
