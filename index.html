@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V9.3</title>
+<title>Daily Practice — V9.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.3</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.4</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -4210,14 +4210,14 @@ function finish(){
     accuracyMastered, onTime});
   me.history = me.history.slice(0,150);
 
-  const list = ladder(sheet.subject);
+  const list = typeof v94cap === 'function' ? v94cap(sheet.subject, ladder(sheet.subject), sheet.level) : ladder(sheet.subject);
   const i = list.findIndex(l=>l.id===sheet.level);
-  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level);
+  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level && !h.v94old);
   if(!mastered && same.length>=2){ const reteach=(sheet.subject==='math'?'m:':'e:')+sheet.level; me.seen=(me.seen||[]).filter(x=>x!==reteach); }
   const masteryDays = [...new Set(same.filter(h=>h.mastered).map(h=>h.d))].sort();
   const daySpan = masteryDays.length ? Math.floor((new Date(masteryDays[masteryDays.length-1]+'T12:00:00') - new Date(masteryDays[0]+'T12:00:00'))/86400000) : 0;
   const isEarlyNumber = sheet.subject === 'math' && ['9A','8A','7A','6A','5A','4A','3A','2A'].includes(band(sheet.level));
-  const v89slow = sheet.subject === 'english' && typeof v89steady === 'function' && v89steady();
+  const v89slow = (sheet.subject === 'english' && typeof v89steady === 'function' && v89steady()) || (sheet.subject === 'math' && typeof v94mathSteady === 'function' && v94mathSteady());
   const passesNeeded = ((earlyLearner && isEarlyNumber) || v89slow) ? 4 : 3;
   const spanNeeded = ((earlyLearner && isEarlyNumber) || v89slow) ? 3 : 2;
   const retained = masteryDays.length >= passesNeeded && daySpan >= spanNeeded;
@@ -8745,6 +8745,7 @@ window.migrate = migrate = function(){
 @keyframes v92glow{0%,100%{box-shadow:0 0 0 2px #F6D58A inset}50%{box-shadow:0 0 0 5px var(--gold) inset}}
 
 .v89cell.v92nudge{animation:v91wiggle .45s ease-in-out}
+.v94sub{display:block;font-size:.8em;font-weight:500;opacity:.7;margin-top:6px}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -10427,6 +10428,250 @@ window.finish = finish = function(){
 /* never read underscores aloud */
 const say10 = say;
 window.say = say = function(text, rate){ return say10(text == null ? text : String(text).replace(/_{2,}/g, 'blank'), rate); };
+})();
+
+/* V9.4 — tap answers for the story questions she used to type.
+   Each entry: question → [best full-sentence answer, wrong answer, wrong answer].
+   Wrong answers use real details from the story but don't answer the question,
+   so she has to go back to the text to choose. Lengths are kept close so the
+   longest choice is not a giveaway. */
+window.V94_ANS = {
+ 'Why do you think Maya was excited on the ninth day?': ['A green shoot came up out of the soil.', 'She put the cup on the windowsill.', 'She planted three seeds in a cup.'],
+ 'What did Maya do every morning?': ['She gave the seeds water.', 'She planted three new seeds.', 'She dug in the green soil.'],
+ 'Where did Ben look before he found it?': ['Under the slide and behind the tree.', 'On the fence by the kind neighbor.', 'Inside his house and his blue coat.'],
+ 'How do you think Ben felt when he found the mitten?': ['He felt happy and relieved.', 'He felt angry at the neighbor.', 'He felt sad about the fence.'],
+ 'What do the children do before the story starts?': ['They sit on the rug with shoes off.', 'They each pick a book to take home.', 'They go upstairs to read alone.'],
+ 'Why is it useful that bats eat mosquitoes?': ['Fewer bugs bite people and hurt crops.', 'It helps the bats sleep upside down.', 'It lets the bats fly out at night.'],
+ 'When does a bat sleep?': ['A bat sleeps all day.', 'A bat sleeps all night.', 'A bat sleeps after lunch.'],
+ 'What did Zoe do after she fell?': ['She tried again after lunch.', 'She put her training wheels back.', 'She rode to the corner at once.'],
+ 'How far could Zoe ride by dinner?': ['All the way to the corner.', 'Past two houses, then she stopped.', 'Only to the grass, then she tipped.'],
+ 'How did Nina react when the tooth came out?': ['She laughed so hard she almost dropped it.', 'She cried and would not let anyone look.', 'She wiggled it with her tongue at dinner.'],
+ 'What did Nina do with her tongue?': ['She wiggled her loose tooth.', 'She licked a bite of apple.', 'She counted to eleven days.'],
+ 'Why do you think nobody wanted to go inside?': ['They were having fun telling stories.', 'The rain stopped before they woke up.', 'They had fallen asleep in the tent.'],
+ 'What sound did the rain make?': ['A steady tapping on the tent.', 'A loud crash in the backyard.', 'A soft whistle in the night.'],
+ 'Why did Owen’s sunflower grow taller?': ['Owen watered it every single day.', 'Owen planted his seed in May.', 'Owen forgot it for a whole week.'],
+ 'How tall was Theo’s sunflower?': ['It only reached his shoulder.', 'It was taller than the fence.', 'It was as tall as Owen’s.'],
+ 'How did Priya help Luis feel welcome?': ['She asked him about his dinosaur.', 'She sat alone with him in Room 4.', 'She gave him a napkin at lunch.'],
+ 'Where was Luis sitting at first?': ['He sat alone at lunch.', 'He sat next to Priya.', 'He sat by the window.'],
+ 'Why did the ice disappear by the afternoon?': ['The day got warmer and it melted.', 'Aisha cracked it with her boot.', 'It was carried off to the mailbox.'],
+ 'What did the ice sound like?': ['It cracked like a cookie.', 'It tapped like the rain.', 'It rang like the school bell.'],
+ 'Why can nobody remember the red button?': ['It is so old nobody knows its story.', 'It came off a tiny baby dress.', 'It is kept apart from the cookie tin.'],
+ 'How long does sorting take?': ['The whole afternoon.', 'Just a few minutes.', 'The whole morning.'],
+ 'Why is it surprising that parents rode his bus?': ['He has driven the same bus for years.', 'He shakes hands on the last day.', 'He knows every child by name.'],
+ 'What number is his bus?': ['It is bus number 12.', 'It is bus number 19.', 'It is bus number 4.'],
+ 'Why do fireflies blink in patterns?': ['To find the right partner in the dark.', 'To keep their bellies from burning.', 'To show they are beetles, not flies.'],
+ 'What does it mean that the light is cold?': ['The light does not burn.', 'The light only works in winter.', 'The light comes from a beetle.'],
+ 'How did his sister change the way Jonah felt?': ['She showed him two crayons could share.', 'She gave him a new blue crayon to use.', 'She told him to fill a page with red.'],
+ 'What did they fill the page with?': ['They filled it with blue.', 'They filled it with red.', 'They filled it with names.'],
+ 'What did Rosa see once she waited?': ['A hermit crab and a green anemone.', 'Only an empty pool among the rocks.', 'A flower growing on top of a rock.'],
+ 'Why should you move slowly near a tide pool?': ['If you move fast, the animals hide.', 'The low tide pulls the water back.', 'The rocks around the pool are sharp.'],
+ 'Where does a hermit crab get its shell?': ['It borrows a shell from someone else.', 'It grows its own shell on its back.', 'It finds one inside a green anemone.'],
+ 'What are the four things Grandpa mixed?': ['Flour, water, salt and yeast.', 'Flour, sugar, milk and yeast.', 'Water, salt, eggs and butter.'],
+ 'Why is the waiting hard to notice?': ['Nobody can see the dough while it rises.', 'Grandpa only bakes the bread on Sunday.', 'The whole house smells warm while it waits.'],
+ 'What did Grandpa do after the dough rose?': ['He punched it down, shaped it, and baked it.', 'He mixed in more flour, water and salt.', 'He left it under a towel for two hours.'],
+ 'What did the class do to help Pancake?': ['They moved his tank away from the window.', 'Two students fed him and changed his water.', 'They put a new rock in his tank for him.'],
+ 'How did they know he felt better?': ['He was climbing on his rock again.', 'He was barely moving in January.', 'He went to sleep by the window.'],
+ 'Why do turtles slow down in the cold?': ['Being cold makes a turtle’s body slow down.', 'Turtles get tired of their rock in winter.', 'Turtles stop eating when the water changes.'],
+ 'Why did even the wall-standers run that day?': ['They had been stuck inside for six days.', 'Mrs. Kim told everyone they had to run.', 'Nobody was arguing about the swings.'],
+ 'How much extra time did they get?': ['Twenty extra minutes.', 'Six extra minutes.', 'Seven extra minutes.'],
+ 'What does the quiet classroom tell you?': ['The kids were tired from running outside.', 'The kids were sad that recess was over.', 'The kids were in trouble for arguing.'],
+ 'Why does the ant line disappear on its own?': ['The food is gone, so the scent fades.', 'Other ants smell the trail and leave.', 'A dropped crumb blocks the trail.'],
+ 'How does one ant help all the others?': ['It leaves a scent trail to the food.', 'It carries the whole crumb home.', 'It stops adding scent to the trail.'],
+ 'What would happen if ants could not smell?': ['They could not follow the trail to food.', 'They would make the line form faster.', 'They would add more scent as they walk.'],
+ 'Why did cutting three legs fix the problem?': ['All four legs became the same length.', 'The napkins finally stayed under the leg.', 'The table got taller than it was before.'],
+ 'Why were napkins only a temporary fix?': ['Napkins slip out and must be put back.', 'Napkins made the table sit lower.', 'Napkins cut the legs to the same size.'],
+ 'What kind of person does Cliff seem to be?': ['He seems handy and helpful.', 'He seems careless and in a rush.', 'He seems happy with the wobble.']
+};
+
+/* =====================================================================
+   V9.4 — grade-level pace for young children, and no typing on her own
+   1. No typing: for children 7 and under, story questions that used to
+      need a typed sentence become "pick the best full-sentence answer".
+      Writing stays in Write together, with a grown-up.
+   2. Grade-level cap (7 and under): math stays in first-grade work
+      (through C-0b, equal groups) and reading/writing stays through F-2,
+      until a parent turns the cap off in Settings.
+   3. Steady math pace (7 and under): a math level moves up after 4 good
+      days over at least 3 days apart, like reading.
+   4. One time: a child 7 or under who was already on times tables or
+      later goes back to B-9 (2-digit adding and subtracting); her earlier
+      passes on B-9 and later don't count, so she really practises each one.
+   ===================================================================== */
+(function(){
+'use strict';
+const H = s => esc(String(s == null ? '' : s));
+const ANS = window.V94_ANS || {};
+const kid7 = s => !!s && (s.age || 0) >= 1 && (s.age || 0) <= 7;
+const noTyping = () => !!me && (me.typing !== undefined ? !me.typing : kid7(me));
+const capOn = s => !!s && (s.gradeCap !== undefined ? !!s.gradeCap : kid7(s));
+const mathSteady = () => !!me && (me.mathPace ? me.mathPace === 'steady' : kid7(me));
+const CAP = {math:'C-0b', english:'F-2'};
+const at = (sub, id) => ladder(sub).findIndex(l => l.id === id);
+const above = (sub, level) => { const c = at(sub, CAP[sub]), i = at(sub, level); return c >= 0 && i > c; };
+const capped = sub => capOn(me) && CAP[sub] && !above(sub, me[sub]);
+
+/* the ladder as finish() sees it: ends at the cap, unless she is already past it */
+window.v94cap = function(sub, list, level){
+  try{
+    if(!capOn(me) || !CAP[sub]) return list;
+    const j = list.findIndex(l => l.id === CAP[sub]);
+    const i = list.findIndex(l => l.id === level);
+    if(j < 0 || i < 0 || i > j) return list;
+    return list.slice(0, j + 1);
+  }catch(e){ return list; }
+};
+window.v94mathSteady = () => { try{ return mathSteady(); }catch(e){ return false; } };
+
+/* ---------------- typed answers → tap answers ---------------- */
+const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
+function tapAnswer(it){
+  const a = ANS[it.q];
+  if(!a) return null;
+  const o = shuffle(a.slice());
+  return {kind:'choice', q:H(it.q) + '<br><span class="v94sub">Tap the best answer.</span>', opts:o.map(H), a:o.indexOf(a[0]),
+          key:'v94:' + it.q.slice(0, 40), why:'Look back at the story. ' + a[0], v90:1, v94:1, spkLabel:'Hear it',
+          say:it.q + ' Is it: ' + o.join('? Or ') + '?', given:null};
+}
+const typed = it => it && it.kind === 'write';
+function untype(sh){
+  if(!sh || sh.subject !== 'english' || sh.v89 || !Array.isArray(sh.items) || !noTyping()) return sh;
+  if(!sh.items.some(typed)) return sh;
+  /* tap answers where we have them; at her grade levels a sentence question without one is left out,
+     above them (cap turned off) it stays as it was */
+  const atGrade = ENG.findIndex(l => l.id === sh.level) <= ENG.findIndex(l => l.id === CAP.english);
+  const before = sh.items.length;
+  sh.items = sh.items.map(it => typed(it) ? (tapAnswer(it) || (atGrade ? null : it)) : it).filter(Boolean);
+  if(sh.items.length < before){
+    /* a story (or a run of stories) with no questions left after it is dropped too */
+    const keep = sh.items.map(() => true);
+    for(let k = 0; k < sh.items.length; k++){
+      if(sh.items[k].kind !== 'passage') continue;
+      let e = k; while(e + 1 < sh.items.length && sh.items[e + 1].kind === 'passage') e++;
+      const has = e + 1 < sh.items.length;
+      for(let j = k; j <= e; j++) keep[j] = has;
+      k = e;
+    }
+    sh.items = sh.items.filter((it, k) => keep[k]);
+  }
+  return sh;
+}
+window.v94untype = untype;
+const build14 = buildSheet;
+window.buildSheet = buildSheet = function(subject){
+  if(!me || !capped(subject)) return untype(build14(subject));
+  const rq = me.reviewQueue, ms = me.misses;
+  me.reviewQueue = (rq || []).filter(r => !(r.subject === subject && above(subject, r.level)));
+  me.misses = (ms || []).filter(m => !(m.subject === subject && above(subject, m.level)));
+  try{ return untype(build14(subject)); }
+  finally{
+    /* keep anything the build added or used up, plus the held-back items */
+    const heldR = (rq || []).filter(r => r.subject === subject && above(subject, r.level));
+    const heldM = (ms || []).filter(m => m.subject === subject && above(subject, m.level));
+    me.reviewQueue = (me.reviewQueue || []).concat(heldR);
+    me.misses = (me.misses || []).concat(heldM);
+  }
+};
+const test14 = buildTest;
+window.buildTest = buildTest = function(subject){ return untype(test14(subject)); };
+const redo14 = redoSaved;
+window.redoSaved = redoSaved = function(){
+  const r = redo14.apply(this, arguments);
+  try{
+    if(sheet && sheet.redo && sheet.subject === 'english' && noTyping() && sheet.items.some(typed)){
+      const orig = sheet.items.slice();
+      untype(sheet);
+      if(!sheet.items.some(i => i.kind !== 'passage')) sheet.items = orig;
+      sel = sheet.items.findIndex(i => i.kind !== 'passage');
+      render();
+    }
+  }catch(e){}
+  return r;
+};
+
+/* at the top of her grade level: say so, instead of "the retention window is not complete" */
+const finish14 = finish;
+window.finish = finish = function(){
+  const sub = sheet && sheet.subject, lv = sheet && sheet.level, test = sheet && sheet.isTest;
+  const r = finish14.apply(this, arguments);
+  try{
+    if(!test && sub && capOn(me) && lv === CAP[sub] && me[sub] === CAP[sub] && me.history[0] && me.history[0].mastered){
+      const m = document.getElementById('rMsg');
+      if(m && /retention window|Mastery pass|mastery pass/.test(m.textContent)){
+        const tail = m.textContent.replace(/^.*?(stays in place rather than skipping ahead\.|before moving up\.|confirms it stuck\.)\s*/, '');
+        m.textContent = (sub === 'math' ? 'Top of first-grade math. ' : 'Top of her grade level. ') +
+          'She keeps practising here until a grown-up turns off Stay at grade level in Settings.' + (tail ? ' ' + tail : '');
+      }
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ---------------- one-time move back to grade level ---------------- */
+function settle(s){
+  if(!kid7(s) || s.gradeCap === false) return;
+  const mi = MATH.findIndex(l => l.id === s.math), mc1 = MATH.findIndex(l => l.id === 'C-1'), mb9 = MATH.findIndex(l => l.id === 'B-9');
+  if(mi >= mc1 && mc1 > 0 && mb9 > 0){
+    s.v94mathFrom = s.math; s.math = 'B-9';
+    if(s.testDue) delete s.testDue.math;
+    const later = new Set(MATH.slice(mb9).map(l => l.id));
+    (s.history || []).forEach(h => { if(h.subject === 'math' && later.has(h.level)) h.v94old = true; });
+  }
+  /* spaced review from levels above her grade level (times tables) stops showing up on her sheets */
+  ['math','english'].forEach(sub => {
+    if(sub === 'english' && ENG.findIndex(l => l.id === s.english) > ENG.findIndex(l => l.id === CAP.english)) return;
+    s.reviewQueue = (s.reviewQueue || []).filter(r => !(r.subject === sub && above(sub, r.level)));
+    s.misses = (s.misses || []).filter(m => !(m.subject === sub && above(sub, m.level)));
+  });
+}
+const migrate14 = migrate;
+window.migrate = migrate = function(){
+  migrate14();
+  if(DB.v94) return;
+  DB.v94 = dayKey();
+  (DB.students || []).forEach(s => { try{ settle(s); }catch(e){} });
+};
+
+/* ---------------- Settings: three switches ---------------- */
+function seg4(id, opts, cur, set){
+  const r = document.getElementById(id); if(!r) return;
+  r.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(cur === v));
+    b.onclick = () => { set(v); save(); paintV94(); try{ paintHome(); }catch(e){} };
+    r.appendChild(b);
+  });
+}
+function paintV94(){
+  if(!me) return;
+  const p = document.getElementById('v89Panel'); if(!p) return;
+  let box = document.getElementById('v94Box');
+  if(!box){
+    box = document.createElement('div'); box.id = 'v94Box';
+    box.innerHTML = '<h4 style="margin-top:16px">Pace</h4>' +
+      '<label class="hint v89lab">Stay at grade level</label><div class="ages v89seg" id="v94CapRow"></div>' +
+      '<label class="hint v89lab">Math pace</label><div class="ages v89seg" id="v94MathRow"></div>' +
+      '<label class="hint v89lab">Writing sentence answers on her own</label><div class="ages v89seg" id="v94TypeRow"></div>' +
+      '<div class="hint v89note" id="v94Note"></div>';
+    const r = document.getElementById('v89Retells');
+    const h = r ? r.previousElementSibling : null;
+    if(h && h.tagName === 'H4') p.insertBefore(box, h); else p.appendChild(box);
+  }
+  seg4('v94CapRow', [[true, 'On'], [false, 'Off']], capOn(me), v => { me.gradeCap = v; });
+  seg4('v94MathRow', [['steady', 'Steady · 4 good days'], ['standard', 'Standard · 3']], mathSteady() ? 'steady' : 'standard', v => { me.mathPace = v; });
+  seg4('v94TypeRow', [[false, 'Off · tap answers'], [true, 'On']], !noTyping(), v => { me.typing = v; });
+  const note = [];
+  if(capOn(me) && (above('math', me.math) || above('english', me.english))) note.push('Her level is set above grade level, so the cap does not hold her back there. Pick a lower level under Current level if you want it to.');
+  note.push(capOn(me) ? 'Grade level: math stops at C-0b (equal groups) and reading stops at F-2, so she goes deeper instead of faster. Turn this off to let her move on to times tables and harder reading.' : 'Grade level: off. She moves up the whole ladder as fast as she masters it.');
+  note.push(mathSteady() ? 'Math pace: a level moves up after 4 good days spread over at least 4 calendar days.' : 'Math pace: a level moves up after 3 good days.');
+  note.push(noTyping() ? 'Sentence answers: off. Story questions are tap answers; she writes sentences only in Write together, with you.' : 'Sentence answers: on. Some story questions ask her to write or type a sentence on her own.');
+  if(me.v94mathFrom) note.push('Math moved back from ' + me.v94mathFrom + ' to B-9 in V9.4. Earlier passes from B-9 on are kept in her history but do not count toward moving up.');
+  const n = document.getElementById('v94Note'); if(n) n.innerHTML = note.map(x => '<span>' + H(x) + '</span>').join('');
+}
+const pp14 = window.paintV89Parent;
+if(typeof pp14 === 'function') window.paintV89Parent = function(){ const r = pp14.apply(this, arguments); try{ paintV94(); }catch(e){} return r; };
+const parent14 = paintParent;
+window.paintParent = paintParent = function(){ const r = parent14.apply(this, arguments); try{ paintV94(); }catch(e){} return r; };
 })();
 
 </script>

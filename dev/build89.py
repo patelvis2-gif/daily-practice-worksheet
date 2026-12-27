@@ -13,12 +13,12 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V9.3')
-rep('Daily Practice V8.8', 'Daily Practice V9.3')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.4')
+rep('Daily Practice V8.8', 'Daily Practice V9.4')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
-    "  const v89slow = sheet.subject === 'english' && typeof v89steady === 'function' && v89steady();\n"
+    "  const v89slow = (sheet.subject === 'english' && typeof v89steady === 'function' && v89steady()) || (sheet.subject === 'math' && typeof v94mathSteady === 'function' && v94mathSteady());\n"
     "  const passesNeeded = ((earlyLearner && isEarlyNumber) || v89slow) ? 4 : 3;\n"
     "  const spanNeeded = ((earlyLearner && isEarlyNumber) || v89slow) ? 3 : 2;")
 
@@ -39,9 +39,14 @@ rep("advances only after strong first-try accuracy is repeated across 3 differen
 # weekly reward: today counts as soon as it is complete (it was skipped until noon)
 rep("if(d>new Date()) break;", "if(dayKey(d) > dayKey()) break;")
 
+# V9.4: grade-level cap (ladder ends at the cap for finish), and passes from before the V9.4 move don't count
+rep("  const list = ladder(sheet.subject);\n  const i = list.findIndex(l=>l.id===sheet.level);\n  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level);",
+    "  const list = typeof v94cap === 'function' ? v94cap(sheet.subject, ladder(sheet.subject), sheet.level) : ladder(sheet.subject);\n  const i = list.findIndex(l=>l.id===sheet.level);\n  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level && !h.v94old);")
+
 tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v89-stories.js').read_text() + '\n' + (d / 'v90-content.js').read_text() + '\n' +
-        (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n</script>\n')
+        (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n' +
+        (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'

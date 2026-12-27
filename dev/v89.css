@@ -86,3 +86,4 @@
 @keyframes v92glow{0%,100%{box-shadow:0 0 0 2px #F6D58A inset}50%{box-shadow:0 0 0 5px var(--gold) inset}}
 
 .v89cell.v92nudge{animation:v91wiggle .45s ease-in-out}
+.v94sub{display:block;font-size:.8em;font-weight:500;opacity:.7;margin-top:6px}
