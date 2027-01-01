@@ -93,23 +93,24 @@ function fracTimesFrac(){
 /* ---------- G5-m2 multiplying fractions in word problems (5.NF.4b, 5.NF.6) ---------- */
 function multWords(){
   const who = pick(NAMES), b = pick([2, 3, 4, 5, 6]), d = pick([2, 3, 4, 5, 6, 8]), a = num(b), c = num(d), k = rnd(3);
-  if(k === 0) return fq(big('🌱') + 'A garden is ' + frac(a, b) + ' m long and ' + frac(c, d) + ' m wide. What is its area?', [a * c, b * d], [[a + c, b + d], [a * d + c * b, b * d], [a * c, b + d]],
-    'mw1:' + a + '/' + b + 'x' + c + '/' + d, 'A garden is ' + a + ' over ' + b + ' meters long and ' + c + ' over ' + d + ' meters wide. What is its area?', 'Area = length × width = ' + a + '/' + b + ' × ' + c + '/' + d + ' square meters.');
+  const unit = (it, u) => (it.opts = it.opts.map(o => o + ' ' + (o === '1' && u === 'cups' ? 'cup' : u)), it);
+  if(k === 0) return unit(fq(big('🌱') + 'A garden is ' + frac(a, b) + ' m long and ' + frac(c, d) + ' m wide. What is its area?', [a * c, b * d], [[a + c, b + d], [a * d + c * b, b * d], [a * c, b + d]],
+    'mw1:' + a + '/' + b + 'x' + c + '/' + d, 'A garden is ' + a + ' over ' + b + ' meters long and ' + c + ' over ' + d + ' meters wide. What is its area?', 'Area = length × width = ' + a + '/' + b + ' × ' + c + '/' + d + ' square meters.'), 'm²');
   if(k === 1) return fq(big('🏫') + frac(a, b) + ' of the class walks to school. ' + frac(c, d) + ' of those walkers bring a dog. What fraction of the class walks with a dog?', [a * c, b * d], [[a + c, b + d], [a * d, b * c], [c, b * d]],
     'mw2:' + a + '/' + b + 'x' + c + '/' + d, a + ' over ' + b + ' of the class walks. ' + c + ' over ' + d + ' of those bring a dog. What fraction of the class walks with a dog?', '“Of” means multiply: ' + c + '/' + d + ' × ' + a + '/' + b + '.');
   const w = 1 + rnd(3);
-  return fq(big('🧁') + 'A recipe needs ' + show(w * b + a, b) + ' cups of flour. ' + who + ' makes ' + frac(c, d) + ' of the recipe. How much flour is needed?', [(w * b + a) * c, b * d], [[(w * b + a) + c, b + d], [w * c + a * c, b * d], [(w * b + a) * d, b * c]],
-    'mw3:' + w + ' ' + a + '/' + b + 'x' + c + '/' + d, 'A recipe needs ' + w + ' and ' + a + ' over ' + b + ' cups of flour. ' + who + ' makes ' + c + ' over ' + d + ' of it. How much flour?', 'Change the mixed number to ' + (w * b + a) + '/' + b + ', then multiply by ' + c + '/' + d + '.');
+  return unit(fq(big('🧁') + 'A recipe needs ' + show(w * b + a, b) + ' cups of flour. ' + who + ' makes ' + frac(c, d) + ' of the recipe. How much flour is needed?', [(w * b + a) * c, b * d], [[(w * b + a) + c, b + d], [w * c + a * c, b * d], [(w * b + a) * d, b * c]],
+    'mw3:' + w + ' ' + a + '/' + b + 'x' + c + '/' + d, 'A recipe needs ' + w + ' and ' + a + ' over ' + b + ' cups of flour. ' + who + ' makes ' + c + ' over ' + d + ' of it. How much flour?', 'Change the mixed number to ' + (w * b + a) + '/' + b + ', then multiply by ' + c + '/' + d + '.'), 'cups');
 }
 /* ---------- H-1: all four fraction operations, mixed review (start of 6th grade) ---------- */
-function fracReview(){ return pick([unlike, mixedUnlike, fracTimesFrac, multWords, unitDiv, fracDivFrac])(); }
+function fracReview(){ return pick([unlike, mixedUnlike, fracTimesFrac, multWords, unitDiv])(); }
 /* ---------- G5-n multiplying as scaling (5.NF.5) ---------- */
 function scaling(){
   const n = 12 + rnd(88), k = rnd(3);
   const e = 2 + rnd(8), near = Math.random() < .4;
   const f = k === 0 ? (near ? [e + 3 - 1, e + 3] : [num(5 + rnd(4)), 0]) : k === 1 ? (near ? [e + 3 + 1, e + 3] : [0, 0]) : [e, e];
   if(k === 0 && !near) f[1] = [5, 6, 7, 8][rnd(4)], f[0] = num(f[1]);
-  if(k === 1 && !near){ f[1] = 2 + rnd(4); f[0] = f[1] + 1 + rnd(f[1] * 2); }
+  if(k === 1 && !near){ f[1] = 2 + rnd(4); do{ f[0] = f[1] + 1 + rnd(f[1] * 2); } while(gcd(f[0], f[1]) > 1); }
   const v = f[0] / f[1], right = v < 1 ? 'less than ' + n : v > 1 ? 'greater than ' + n : 'equal to ' + n;
   const o = ['less than ' + n, 'equal to ' + n, 'greater than ' + n];
   return {kind:'choice', v99:1, q:'<div class="ln-big">' + n + ' × ' + (k === 1 && !near && f[0] > f[1] && f[0] % f[1] && Math.random() < .5 ? show(f[0], f[1]) : frac(f[0], f[1])) + '</div>Without multiplying: is the answer less than, equal to, or greater than ' + n + '?', opts:o, a:o.indexOf(right),
