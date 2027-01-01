@@ -87,3 +87,9 @@
 
 .v89cell.v92nudge{animation:v91wiggle .45s ease-in-out}
 .v94sub{display:block;font-size:.8em;font-weight:500;opacity:.7;margin-top:6px}
+.v95wait .opt{pointer-events:none;opacity:.45}
+.opt{transition:opacity .35s}
+.v95word{font-size:1.9rem;font-weight:800;letter-spacing:.02em}
+.v95big{font-size:2.4rem;font-weight:800;margin-top:10px;letter-spacing:.03em}
+.v95blank{display:inline-block;min-width:2.6em;border-bottom:3px solid currentColor;color:transparent;line-height:1}
+.v85box{width:min(64px,calc((100vw - 64px) / 6));height:min(76px,calc((100vw - 64px) / 6 * 1.2));font-size:min(2.4rem,9vw)}

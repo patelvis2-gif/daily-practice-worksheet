@@ -13,8 +13,8 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V9.4')
-rep('Daily Practice V8.8', 'Daily Practice V9.4')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.5')
+rep('Daily Practice V8.8', 'Daily Practice V9.5')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
@@ -43,10 +43,15 @@ rep("if(d>new Date()) break;", "if(dayKey(d) > dayKey()) break;")
 rep("  const list = ladder(sheet.subject);\n  const i = list.findIndex(l=>l.id===sheet.level);\n  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level);",
     "  const list = typeof v94cap === 'function' ? v94cap(sheet.subject, ladder(sheet.subject), sheet.level) : ladder(sheet.subject);\n  const i = list.findIndex(l=>l.id===sheet.level);\n  const same = me.history.filter(h=>h.subject===sheet.subject && h.level===sheet.level && !h.v94old);")
 
+# V9.5: stage tests with many small steps take 1 item per level so every step gets tested
+rep("    levels.forEach(L=>{ try { L.build(2).forEach(it=>items.push(Object.assign({lv:L.id}, it))); } catch(e){} });",
+    "    levels.forEach(L=>{ try { L.build(levels.length > 10 ? 1 : 2).forEach(it=>items.push(Object.assign({lv:L.id}, it))); } catch(e){} });")
+
 tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v89-stories.js').read_text() + '\n' + (d / 'v90-content.js').read_text() + '\n' +
         (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n' +
-        (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n</script>\n')
+        (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n' +
+        (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'
