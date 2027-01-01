@@ -197,7 +197,16 @@ function buildTogether(){
   const items = togetherWords().map(w => ({kind:'spell', word:w, hint:'', hw:true, pad:'slots', slots:w.length,
     key:'wt:' + w, say:w, given:''}));
   const P = window.V90_WT_PROMPTS;
-  if(P && nowIdx() >= idxOf('C-1')){
+  if(nowIdx() >= idxOf('D-1') && window.V98_PARA){
+    /* V9.8 — paragraph writing with a grown-up: topic sentence, two details, an ending */
+    items.splice(2);
+    const t = pick(window.V98_PARA);
+    items.push({kind:'write', hw:true, pad:'lines', rows:9, v98para:1,
+      q:'<b>Write a paragraph together: ' + t.topic + '</b><div class="v98frame"><div>1. Topic sentence: <i>' + t.frame[0] + '</i></div><div>2. A detail: <i>' + t.frame[1] + '</i></div><div>3. Another detail: <i>' + t.frame[2] + '</i></div><div>4. Ending: <i>' + t.frame[3] + '</i></div></div>' +
+        '<div class="v98check"><b>Grown-up check:</b> ☐ the first sentence says what it is about · ☐ two details · ☐ an ending sentence · ☐ capitals and periods</div>',
+      answer:t.model, accept:['a'], key:'wtp:' + t.topic.slice(0, 20), given:'',
+      say:'Write a paragraph together about ' + t.topic.replace(/<[^>]+>/g, '') + '. Start with a topic sentence. Add two details. End with a closing sentence.'});
+  } else if(P && nowIdx() >= idxOf('C-1')){
     /* sentence levels: write a sentence bigger, then finish one with because or but — by hand, with you */
     items.splice(3);
     const e = pick(window.V90_EXPAND), st = pick(P.stems), j = rnd(2) ? 'because' : 'but';
@@ -791,8 +800,12 @@ const INTRO = {
     steps:['Listen to the word, say it slowly.','Write one letter for each sound.','Write the sentence you hear, with a capital and a period.','The grown-up checks each one at the end.'],
     tip:'Sit with her for these. Let her say the sounds out loud before she writes. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
 };
+INTRO.para = {tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'Two spelling words and a short paragraph, written by hand',
+  demo:'<div class="v89demo">Topic sentence → detail → detail → ending</div><div class="cap">Four sentences that all tell about one thing.</div>',
+  steps:['Spell the two words you hear.','Talk about the topic first: say each sentence out loud.','Write the paragraph using the four sentence starters.','The grown-up checks the four points at the end.'],
+  tip:'Plan out loud before writing: have her say all four sentences, then write them. Help with spelling if she asks — the goal here is ideas in order. Use the four-point check under the paragraph.'};
 function intro(kind, gate){
-  const c = INTRO[kind];
+  const c = (kind === 'together' && window.V98_PARA && nowIdx() >= idxOf('D-1')) ? INTRO.para : INTRO[kind];
   $('lessonTag').textContent = c.tag;
   $('lessonTitle').textContent = c.title;
   $('lessonSub').textContent = c.sub;

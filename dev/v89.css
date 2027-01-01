@@ -112,3 +112,29 @@
 .v96bar .bar{fill:#3b5bdb}
 .v96bills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .v96bills .bill{display:inline-grid;place-items:center;width:74px;height:38px;border-radius:6px;background:#d3f9d8;border:2px solid #2b8a3e;color:#2b8a3e;font-weight:800}
+/* V9.8 */
+.v98ref{font-size:.92em;background:#f1f3f5;border-left:4px solid #3b5bdb;padding:6px 10px;margin:6px 0 8px;border-radius:4px}
+.v98frame{font-size:.9em;margin-top:8px;line-height:1.6;text-align:left;display:block}
+.passage.v98hide{display:none}
+.v98check{font-size:.82em;margin-top:8px;text-align:left;opacity:.85;line-height:1.5}
+.v98len .opts.pics{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.v98len .opts.pics .opt{justify-content:flex-start;text-align:left;padding-left:14px;width:100%}.v98frame i{opacity:.75}
+.v98ks{width:min(140px,40vw);height:auto;display:block;margin:6px auto 10px}.v98ks circle,.v98ks rect,.v98ks polygon{fill:#e7f0ff;stroke:var(--ink);stroke-width:5}
+.opt.pic .v98ks{width:min(112px,24vw);margin:0 auto}
+.v98ln{display:inline-block;height:22px;border-radius:11px;vertical-align:middle;max-width:100%}
+.v98tall{display:inline-block;width:26px;border-radius:8px 8px 2px 2px;vertical-align:bottom}
+.v98fl{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px}
+.v98flbox{background:#fff;border-radius:18px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 22px;color:var(--ink)}
+.v98flhead{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem;margin-bottom:6px}
+.v98x{border:0;background:#f1f3f5;border-radius:10px;width:44px;height:44px;font-size:1.2rem}
+.v98flhelp{font-size:.95rem;opacity:.8;margin:4px 0 12px}
+.v98fltext{font-size:1.45rem;line-height:1.6;word-spacing:.05em}
+.v98fltext .w{display:inline-block;min-height:44px;min-width:32px;padding:4px 6px;border-radius:8px;cursor:pointer;line-height:36px;text-align:center}
+.v98fltext .w.miss{background:#ffe3e3;color:#c92a2a;text-decoration:line-through}
+.v98fltext .w.last{outline:3px solid #3b5bdb}
+.v98flbar{display:flex;gap:12px;align-items:center;justify-content:flex-end;position:sticky;top:-18px;z-index:2;background:inherit;padding:10px 0;margin:0 0 8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.v98fltitle{font-weight:700;font-size:1.05rem;color:#1f3a68;margin:2px 0 4px}
+.v98clock{font-size:1.3rem;font-weight:800;margin-right:auto}
+.v98flbar .primary,.v98flres .primary{min-height:52px;padding:0 26px;border-radius:14px;border:0;background:#1f3a68;color:#fff;font-size:1.1rem;font-weight:700}
+.v98clock{font-size:1.6rem;font-weight:800;margin-right:auto}
+.v98flres{text-align:center}.v98flres .v98big{font-size:3.4rem;font-weight:800;color:#1f3a68;background:none}.v98flnorm{font-size:.92rem;opacity:.8}

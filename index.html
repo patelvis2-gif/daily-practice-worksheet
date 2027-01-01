@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V9.7</title>
+<title>Daily Practice — V9.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.7</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.8</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -3496,7 +3496,7 @@ function wordAudioSentence(word, hint){
 function wordSentenceClue(word, hint){
   const w=String(word||'').toLowerCase();
   const sentence=wordAudioSentence(word,hint);
-  if(!sentence || !new RegExp('\\b'+w+'\\b','i').test(sentence)) return '';
+  if(!sentence || /^Here is the word /.test(sentence) || !new RegExp('\\b'+w+'\\b','i').test(sentence)) return '';
   return sentence.replace(new RegExp('\\b'+w+'\\b','ig'),'_____');
 }
 function sayWordClearly(word, hint){
@@ -3628,7 +3628,7 @@ function render(){
     let n = 0;
     sheet.items.forEach((it,i)=>{
       if(it.kind === 'passage'){
-        const p = document.createElement('div'); p.className = 'passage';
+        const p = document.createElement('div'); p.className = 'passage' + (it.v98hide ? ' v98hide' : '');
         p.innerHTML = '<span class="ttl">'+esc(it.title)+'</span>'+esc(it.text);
         paper.appendChild(p);
       } else { paper.appendChild(cell(it,i,false,++n)); }
@@ -3795,7 +3795,7 @@ function cell(it, i, single, n){
     d.onclick = () => selectMe(i);
   }
   else if(it.kind === 'write' && it.hw){
-    d.innerHTML = num + '<div class="q">✍️ ' + it.q + '</div>' + padCard(it, 150) +
+    d.innerHTML = num + '<div class="q">✍️ ' + it.q + '</div>' + padCard(it, (it.rows || 2) > 2 ? it.rows * 52 : 150) +
       (it.note ? '<div class="note">' + it.note + '</div>' : '') + markHTML(it);
     wirePadCard(d, it);
     d.onclick = () => selectMe(i);
@@ -4920,7 +4920,7 @@ $('importFile').onchange = e => {
     try{
       const d = JSON.parse(r.result);
       if(!d.students) throw 0;
-      DB = d; me = DB.students[0] || null; save();
+      DB = d; try{ migrate(); }catch(e){} me = DB.students[0] || null; save();
       $('backupMsg').textContent = 'Restored '+DB.students.length+' student'+(DB.students.length===1?'':'s')+'.';
       paintBackupSafety();
       paintParent();
@@ -8771,6 +8771,32 @@ window.migrate = migrate = function(){
 .v96bar .bar{fill:#3b5bdb}
 .v96bills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
 .v96bills .bill{display:inline-grid;place-items:center;width:74px;height:38px;border-radius:6px;background:#d3f9d8;border:2px solid #2b8a3e;color:#2b8a3e;font-weight:800}
+/* V9.8 */
+.v98ref{font-size:.92em;background:#f1f3f5;border-left:4px solid #3b5bdb;padding:6px 10px;margin:6px 0 8px;border-radius:4px}
+.v98frame{font-size:.9em;margin-top:8px;line-height:1.6;text-align:left;display:block}
+.passage.v98hide{display:none}
+.v98check{font-size:.82em;margin-top:8px;text-align:left;opacity:.85;line-height:1.5}
+.v98len .opts.pics{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.v98len .opts.pics .opt{justify-content:flex-start;text-align:left;padding-left:14px;width:100%}.v98frame i{opacity:.75}
+.v98ks{width:min(140px,40vw);height:auto;display:block;margin:6px auto 10px}.v98ks circle,.v98ks rect,.v98ks polygon{fill:#e7f0ff;stroke:var(--ink);stroke-width:5}
+.opt.pic .v98ks{width:min(112px,24vw);margin:0 auto}
+.v98ln{display:inline-block;height:22px;border-radius:11px;vertical-align:middle;max-width:100%}
+.v98tall{display:inline-block;width:26px;border-radius:8px 8px 2px 2px;vertical-align:bottom}
+.v98fl{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px}
+.v98flbox{background:#fff;border-radius:18px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 22px;color:var(--ink)}
+.v98flhead{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem;margin-bottom:6px}
+.v98x{border:0;background:#f1f3f5;border-radius:10px;width:44px;height:44px;font-size:1.2rem}
+.v98flhelp{font-size:.95rem;opacity:.8;margin:4px 0 12px}
+.v98fltext{font-size:1.45rem;line-height:1.6;word-spacing:.05em}
+.v98fltext .w{display:inline-block;min-height:44px;min-width:32px;padding:4px 6px;border-radius:8px;cursor:pointer;line-height:36px;text-align:center}
+.v98fltext .w.miss{background:#ffe3e3;color:#c92a2a;text-decoration:line-through}
+.v98fltext .w.last{outline:3px solid #3b5bdb}
+.v98flbar{display:flex;gap:12px;align-items:center;justify-content:flex-end;position:sticky;top:-18px;z-index:2;background:inherit;padding:10px 0;margin:0 0 8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.v98fltitle{font-weight:700;font-size:1.05rem;color:#1f3a68;margin:2px 0 4px}
+.v98clock{font-size:1.3rem;font-weight:800;margin-right:auto}
+.v98flbar .primary,.v98flres .primary{min-height:52px;padding:0 26px;border-radius:14px;border:0;background:#1f3a68;color:#fff;font-size:1.1rem;font-weight:700}
+.v98clock{font-size:1.6rem;font-weight:800;margin-right:auto}
+.v98flres{text-align:center}.v98flres .v98big{font-size:3.4rem;font-weight:800;color:#1f3a68;background:none}.v98flnorm{font-size:.92rem;opacity:.8}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -9324,7 +9350,16 @@ function buildTogether(){
   const items = togetherWords().map(w => ({kind:'spell', word:w, hint:'', hw:true, pad:'slots', slots:w.length,
     key:'wt:' + w, say:w, given:''}));
   const P = window.V90_WT_PROMPTS;
-  if(P && nowIdx() >= idxOf('C-1')){
+  if(nowIdx() >= idxOf('D-1') && window.V98_PARA){
+    /* V9.8 — paragraph writing with a grown-up: topic sentence, two details, an ending */
+    items.splice(2);
+    const t = pick(window.V98_PARA);
+    items.push({kind:'write', hw:true, pad:'lines', rows:9, v98para:1,
+      q:'<b>Write a paragraph together: ' + t.topic + '</b><div class="v98frame"><div>1. Topic sentence: <i>' + t.frame[0] + '</i></div><div>2. A detail: <i>' + t.frame[1] + '</i></div><div>3. Another detail: <i>' + t.frame[2] + '</i></div><div>4. Ending: <i>' + t.frame[3] + '</i></div></div>' +
+        '<div class="v98check"><b>Grown-up check:</b> ☐ the first sentence says what it is about · ☐ two details · ☐ an ending sentence · ☐ capitals and periods</div>',
+      answer:t.model, accept:['a'], key:'wtp:' + t.topic.slice(0, 20), given:'',
+      say:'Write a paragraph together about ' + t.topic.replace(/<[^>]+>/g, '') + '. Start with a topic sentence. Add two details. End with a closing sentence.'});
+  } else if(P && nowIdx() >= idxOf('C-1')){
     /* sentence levels: write a sentence bigger, then finish one with because or but — by hand, with you */
     items.splice(3);
     const e = pick(window.V90_EXPAND), st = pick(P.stems), j = rnd(2) ? 'because' : 'but';
@@ -9918,8 +9953,12 @@ const INTRO = {
     steps:['Listen to the word, say it slowly.','Write one letter for each sound.','Write the sentence you hear, with a capital and a period.','The grown-up checks each one at the end.'],
     tip:'Sit with her for these. Let her say the sounds out loud before she writes. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
 };
+INTRO.para = {tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'Two spelling words and a short paragraph, written by hand',
+  demo:'<div class="v89demo">Topic sentence → detail → detail → ending</div><div class="cap">Four sentences that all tell about one thing.</div>',
+  steps:['Spell the two words you hear.','Talk about the topic first: say each sentence out loud.','Write the paragraph using the four sentence starters.','The grown-up checks the four points at the end.'],
+  tip:'Plan out loud before writing: have her say all four sentences, then write them. Help with spelling if she asks — the goal here is ideas in order. Use the four-point check under the paragraph.'};
 function intro(kind, gate){
-  const c = INTRO[kind];
+  const c = (kind === 'together' && window.V98_PARA && nowIdx() >= idxOf('D-1')) ? INTRO.para : INTRO[kind];
   $('lessonTag').textContent = c.tag;
   $('lessonTitle').textContent = c.title;
   $('lessonSub').textContent = c.sub;
@@ -11633,6 +11672,797 @@ window.migrate = migrate = function(){
       s.reviewQueue = (s.reviewQueue || []).filter(r => !(r.subject === 'english' && OLD.includes(r.level || '')));
     }catch(e){}
   });
+};
+})();
+
+/* V9.8 — 2nd-grade reading passages (original text, about 90–130 words each).
+   g: 'story' | 'info' | 'how' (how-to / process: has a real order)
+   d: key detail [question, right, wrong, wrong]
+   s: three events in order (stories and how-to texts only; null for info)
+   m: main idea [right, too narrow, wrong]          — similar lengths on purpose
+   i: inference [question, right, wrong, wrong, [sentence numbers that prove it, from 0]]
+   v: word in context [word, right meaning, wrong, wrong]
+   u: best summary [right, missing the ending, wrong detail] */
+window.V98_PASSAGES = [
+{t:'The Lost Kitten', g:'story', x:'Ella heard a tiny sound coming from under the porch. She got down on her knees and peered into the dark. Two green eyes stared back at her. It was a gray kitten, trembling and soaked from the morning rain. Ella ran inside and came back with a soft towel and a small bowl of milk. At first the kitten would not come out. Ella sat very still and waited. Little by little, the kitten crept toward the milk. Ella wrapped it in the towel and carried it inside. By dinnertime, the kitten was curled up asleep on her lap, purring.',
+ d:['Where did Ella hear the sound?','under the porch','in the kitchen','behind the fence'], s:['Ella heard a sound under the porch.','Ella waited while the kitten crept to the milk.','The kitten fell asleep on her lap.'],
+ m:['Ella patiently helps a scared, wet kitten.','Ella brings a soft towel and a bowl of milk outside.','Ella and her new kitten play outside in the rain.'],
+ i:['Why did Ella sit very still?','so the kitten would not be scared','because she was tired','so she could hear the rain',[3,5,6,7]], v:['trembling','shaking because of fear or cold','sleeping soundly in the sun','jumping around to play'],
+ u:['Ella found a wet, scared kitten, waited patiently, and cared for it until it fell asleep.','Ella found a wet, scared kitten under the porch and ran inside to get a towel.','Ella found a wet kitten under the porch, but it ran away into the rain and she never saw it again.']},
+{t:'How Honeybees Make Honey', g:'how', x:'Honey is made by thousands of bees working together. First, worker bees fly from flower to flower, sipping a sweet juice called nectar. They store the nectar in a special stomach. Next, they fly back to the hive and pass the nectar to other bees. Those bees chew it and spread it into the little wax cells of the honeycomb. Then the bees fan their wings over the cells. The moving air dries the nectar until it turns thick and sticky. Finally, the bees seal each cell with a wax lid. One bee makes only a tiny bit of honey in its whole life.',
+ d:['Where do bees store the nectar while they fly?','in a special stomach','on the tips of their wings','in a pocket on their legs'], s:['Bees sip nectar from flowers.','Bees spread the nectar into wax cells.','Bees seal each cell with a wax lid.'],
+ m:['Bees work together in steps to turn nectar into honey.','Bees fan their wings over the cells of the honeycomb.','Bees fly from flower to flower to help flowers grow.'],
+ i:['Why does a hive need thousands of bees to make honey?','each bee makes only a little honey','bees get lonely by themselves','the queen bee tells them to',[8]], v:['seal','close tightly','open up wide','paint over'],
+ u:['Bees collect nectar, spread it in the honeycomb, dry it with their wings, and seal it as honey.','Bees sip nectar from flowers, store it in a special stomach, and fly it back home.','Bees collect nectar and pollen, then mix them with wax to build a brand new hive.']},
+{t:'The Big Race', g:'story', x:'Omar wanted to run in the school race. Every day after school, he ran laps around the park while his dad timed him with a stopwatch. Some days his legs ached and he wanted to quit, but he kept going. On race day, his stomach felt full of butterflies. When the whistle blew, his legs felt heavy, and three kids passed him. Halfway around the track, Omar remembered all those laps at the park. He took a deep breath and sped up. He did not win the race, but he finished ten seconds faster than ever before. Omar grinned the whole way home.',
+ d:['Who timed Omar when he practiced?','his dad','his coach','his sister'], s:['Omar practiced laps at the park.','Three kids passed him at the start.','He finished faster than ever before.'],
+ m:['Omar practices hard and runs his best race ever.','Omar’s dad times his laps at the park with a stopwatch.','Omar wins first place and gets a trophy at the race.'],
+ i:['How did Omar feel at the start of the race?','nervous','sleepy','angry',[3]], v:['ached','hurt with a dull pain','felt strong and fast','grew longer and taller'],
+ u:['Omar practiced for weeks, remembered his training during the race, and beat his best time.','Omar practiced for weeks, felt nervous on race day, and fell behind three kids.','Omar practiced for weeks, remembered his training, and won first place in the race.']},
+{t:'Why Leaves Change Color', g:'info', x:'In the summer, most leaves are green. They get their color from chlorophyll, a green material that helps the tree make food from sunlight. But leaves also have yellow and orange colors inside them. In summer, there is so much green that it covers up the other colors. When fall comes, the days get shorter and the air gets colder. The tree stops making chlorophyll. As the green slowly fades, the yellow and orange that were hiding all along finally show. Some trees also make red colors in the fall. Then the leaves dry out and drift to the ground.',
+ d:['What helps a tree make food from sunlight?','chlorophyll','rain from the clouds','dirt from the ground'], s:null,
+ m:['Leaves change color in fall when their green fades away.','Some trees also make bright red colors in the fall.','Leaves turn brown because the fall air is very dry.'],
+ i:['Were the yellow colors in the leaves during the summer?','yes, but the green covered them','no, they grow in the fall','only on very hot days',[2,3,6]], v:['fades','slowly goes away','gets brighter','falls down'],
+ u:['Leaves look green from chlorophyll, and when it fades in fall, hidden yellow and orange appear.','In summer, leaves look green because they are full of a green material called chlorophyll.','Leaves turn yellow and orange in fall because cold air paints new colors on them.']},
+{t:'The Garden Plan', g:'how', x:'Nora and her grandpa made a plan for a bean garden. First, they pulled every weed out of the dirt by the fence. Next, they mixed soft, dark soil into the ground so the roots could grow easily. Then Nora used her finger to poke small holes, each one as deep as her knuckle. She dropped one bean seed into each hole and covered it up. Grandpa showed her how to water gently so the seeds would not wash away. He said the beans would climb the fence like a ladder. Three weeks later, tiny green vines were curling up the wire.',
+ d:['How deep was each hole?','as deep as her knuckle','as deep as her hand','as deep as a shovel'], s:['They pulled the weeds.','Nora planted one seed in each hole.','Vines curled up the wire.'],
+ m:['Nora and Grandpa plant a bean garden one step at a time.','Nora pokes small holes that are as deep as her knuckle.','Grandpa builds a tall new fence around the garden.'],
+ i:['Was Grandpa right about the beans?','yes, they climbed the fence','no, they did not grow','we cannot tell',[6,7]], v:['curling','twisting around','falling down','drying up'],
+ u:['Nora and Grandpa weeded, added soil, planted and watered beans, and soon vines climbed the fence.','Nora and Grandpa pulled weeds, added soil, and Nora poked holes for the bean seeds.','Nora and Grandpa planted corn seeds, and soon the corn grew taller than the fence.']},
+{t:'Penguins', g:'info', x:'Penguins are birds, but they cannot fly. Their wings are short and stiff, shaped like flippers. In the water, penguins flap those flippers and zoom after fish, squid and shrimp. Their smooth bodies slip through the water like torpedoes. On land, penguins waddle from side to side. On snow and ice, they often flop onto their bellies and slide. Most penguins live in the southern half of the world, where the water is very cold. A thick layer of fat and tightly packed feathers keeps them warm. Some penguins can dive deeper than a tall building to catch food.',
+ d:['What do penguins use to swim?','their flipper wings','their long tails','their sharp beaks'], s:null,
+ m:['Penguins are birds built for swimming, not flying.','Penguins slide on their bellies across the snow and ice.','Penguins fly south each winter to find warmer water.'],
+ i:['Could a penguin escape from a seal by flying away?','no, it would have to swim','yes, it would fly up high','only in the summer',[0,1,2]], v:['waddle','walk by rocking side to side','fly high over the water','dig a hole in the snow'],
+ u:['Penguins cannot fly, but they swim fast with flipper wings and stay warm in cold places.','Penguins have short, stiff wings shaped like flippers and waddle from side to side.','Penguins fly short distances over the water to catch fish and stay warm in the sun.']},
+{t:'A Rainy Saturday', g:'story', x:'Rain tapped on the window all morning. Leo pressed his nose against the glass and sighed. He had planned to play soccer, but the field was one big puddle. His mom came in carrying a huge cardboard box from the new refrigerator. “What can you make with this?” she asked. Leo grabbed scissors and cut out a door and two windows. He drew gray bricks with a marker and taped a paper flag to the top. By lunchtime, he had a castle big enough to sit inside. Leo decided rainy days were not so bad after all.',
+ d:['Where did the box come from?','the new refrigerator','the toy store down the street','the back of the garage'], s:['Leo saw the field was a puddle.','Mom brought in a big box.','Leo sat inside his castle.'],
+ m:['Leo turns a rainy, boring day into a fun building project.','Leo draws gray bricks on a box with a marker.','Leo plays soccer in the rain with all his friends.'],
+ i:['How did Leo feel at the beginning of the story?','disappointed','excited','frightened',[1,2,8]], v:['puddle','a small pool of water','a game played with a ball','a kind of tall tree'],
+ u:['When rain ruined his soccer plans, Leo built a castle from a box and started to enjoy the day.','When rain ruined his soccer plans, Leo sighed at the window until Mom brought a box.','When rain ruined his soccer plans, Leo and Mom went to see a movie at the theater.']},
+{t:'Volcanoes', g:'info', x:'A volcano is an opening in the Earth’s crust. Deep underground, it is so hot that rock melts into a thick, glowing liquid called magma. Magma is lighter than the solid rock around it, so it slowly pushes upward. When magma bursts out of a volcano, it has a new name: lava. Lava can be hotter than an oven and glows bright red and orange. As it flows downhill, it cools and hardens into black rock. Over many years, layer after layer of cooled lava can build a volcano into a tall mountain.',
+ d:['What is magma called once it comes out?','lava','steam','ash'], s:null,
+ m:['Volcanoes let melted rock escape from deep inside the Earth.','Lava glows bright red and orange as it flows downhill.','Volcanoes are tall mountains made of snow and ice.'],
+ i:['How can a volcano grow taller?','new lava cools on top of old layers','it gets lots of rain every year','people carry rocks up to the top',[5,6]], v:['hardens','becomes solid and firm','gets soft and gooey','turns into water'],
+ u:['Magma rises, bursts out as lava, then cools into rock that can build a volcano into a mountain.','Deep underground it is so hot that rock melts into a thick, glowing liquid called magma.','Volcanoes are mountains of ice that melt in summer and send hot water down the sides.']},
+{t:'Sharing the Swing', g:'story', x:'There was only one swing at the little park, and Mia was on it. She pumped her legs and flew higher and higher until her toes almost touched the sky. A small boy stood at the edge of the sand, holding his mom’s hand. He watched every swing Mia took. When Mia looked down, she saw his eyes were wet. Mia dragged her feet to slow down and hopped off. “Your turn,” she said, holding the chains still for him. The boy climbed on with a huge smile. Mia pushed him gently, and she felt even happier than when she was flying.',
+ d:['How many swings were at the park?','one','two','three'], s:['Mia swung high.','Mia saw the boy’s wet eyes.','Mia pushed the boy on the swing.'],
+ m:['Mia notices a boy waiting and kindly shares the swing.','Mia swings so high her toes almost touch the sky.','Mia and the boy race each other across the sand.'],
+ i:['Why were the boy’s eyes wet?','he wanted a turn on the swing','he was lost and could not find home','he fell down in the sand',[0,3,4,7]], v:['dragged','pulled along the ground','lifted high in the air','threw far away'],
+ u:['Mia saw a sad boy waiting, gave him the swing, and felt happy pushing him.','Mia was swinging high at the park when she noticed a small boy watching her with wet eyes.','Mia was swinging high at the park, but she fell off the swing and hurt her knee.']},
+{t:'How a Frog Grows', g:'how', x:'A frog’s life starts in a pond. First, the mother frog lays a clump of jelly-covered eggs in the water. After about a week, each egg hatches into a tadpole. A tadpole has a long tail and breathes with gills, just like a fish. It nibbles on tiny plants. Next, the tadpole grows back legs, and then front legs. Its tail gets shorter and shorter, and it grows lungs for breathing air. Finally, after about three months, a tiny frog climbs out of the water onto a rock. One day, it will lay eggs of its own.',
+ d:['What does a tadpole breathe with?','gills','lungs','its tail'], s:['Eggs hatch into tadpoles.','The tadpole grows legs.','A tiny frog climbs onto a rock.'],
+ m:['A frog changes a lot as it grows from an egg.','A tadpole nibbles on tiny plants in the pond.','Frogs lay their eggs on dry rocks in the hot sun.'],
+ i:['Could a new tadpole live on dry land?','no, it needs water to breathe','yes, it has strong legs','yes, if it is sunny',[3,6]], v:['hatches','breaks out of its egg','swims away very fast','grows a little bigger'],
+ u:['A frog hatches from an egg as a tadpole, grows legs and lungs, and then leaves the water.','A frog starts as a jelly egg in a pond, then hatches into a tadpole with a long tail.','A frog starts as an egg on land, then hops into a pond and grows a long tail.']},
+{t:'The Broken Vase', g:'story', x:'Sam knew the rule: no balls in the house. But it was raining, and he was bored, so he tossed his tennis ball against the living room wall. Thump. Thump. Thump. On the fourth throw, the ball bounced sideways and knocked Mom’s blue vase off the shelf. It crashed to the floor in a dozen pieces. Sam’s stomach dropped. He could sweep up the pieces and hide them under his bed. Maybe no one would notice. Sam stood there for a long moment. Then he picked up the biggest piece and walked slowly toward the kitchen, where Mom was cooking.',
+ d:['What color was the vase?','blue','red','white'], s:['Sam tossed his ball inside.','The vase crashed to the floor.','Sam walked toward the kitchen.'],
+ m:['Sam breaks a vase and chooses to tell the truth.','Sam throws a tennis ball against the living room wall.','Sam hides the broken vase under his bed forever.'],
+ i:['What is Sam most likely going to do?','tell Mom what happened','hide the pieces','go outside to play',[11]], v:['rule','something you are told to do or not do','a kind of toy that you throw','a game you play inside'],
+ u:['Sam broke Mom’s vase playing ball inside, thought about hiding it, and went to tell her.','Sam broke Mom’s blue vase while playing ball inside and thought about hiding it.','Sam broke Mom’s vase playing ball inside, hid the pieces, and no one ever found out.']},
+{t:'The Moon', g:'info', x:'The moon is Earth’s closest neighbor in space. It travels all the way around the Earth about once a month. The moon does not make any light of its own. It shines because sunlight bounces off its rocky, gray surface. As the moon moves around the Earth, we see different amounts of its sunny side. On some nights we see only a thin sliver. On other nights we see a full, round circle. These changing shapes are called phases. The moon has no air or water, so no plants or animals live there.',
+ d:['How long does the moon take to go around the Earth?','about a month','about one day','about one year'], s:null,
+ m:['The moon reflects sunlight and seems to change shape.','The moon has no air or water, so nothing lives there.','The moon makes its own light, just like the sun.'],
+ i:['If the sun stopped shining, could we still see the moon?','no','yes, it would glow','only when it is full',[2,3]], v:['sliver','a thin, narrow piece','a big round ball','a bright shining star'],
+ u:['The moon circles Earth, reflects sunlight, and shows different phases as it moves.','The moon is Earth’s closest neighbor and travels around the Earth about once a month.','The moon is a small star that makes its own light and shines brightest in summer.']},
+{t:'Grandma’s Pancakes', g:'story', x:'Every Sunday morning, Grandma makes pancakes shaped like animals. Last week she made a turtle, and the week before that, a bunny. This week Jada asked for a dinosaur. Grandma squinted at the pan and poured a big circle for the body. Then she drizzled a long line for the tail and a smaller circle for the head. But the batter spread out, and the legs came out looking like lumpy blobs. Jada tilted her head and studied it. “It’s a blob-a-saurus!” she shouted. Grandma laughed so hard she had to sit down. They ate it with strawberries and syrup.',
+ d:['What shape did Jada ask for?','a dinosaur','a turtle','a bunny'], s:['Jada asked for a dinosaur.','The legs came out like blobs.','They ate it with strawberries.'],
+ m:['Grandma’s dinosaur pancake comes out funny, and they laugh.','Grandma made a turtle pancake and a bunny pancake before.','Jada learns how to cook pancakes all by herself.'],
+ i:['Did the pancake look like a real dinosaur?','not really','yes, exactly','it looked like a cat',[5,7]], v:['drizzled','poured in a thin stream','cut with a sharp knife','mixed up very quickly'],
+ u:['Grandma tried a dinosaur pancake, it came out blobby, and she and Jada laughed and ate it.','Grandma poured a big circle and a long line to make Jada a dinosaur pancake for breakfast.','Grandma burned the dinosaur pancake, so she and Jada ate cereal with strawberries.']},
+{t:'Recycling', g:'info', x:'When we recycle, old things get turned into new things instead of being thrown away. Plastic bottles can be melted and made into park benches, playground slides, or even warm jackets. Old newspapers and boxes can be soaked, mashed, and pressed into new paper. Glass jars can be crushed and melted into new jars. Recycling means less trash gets buried in the ground. It also saves trees, because we do not have to cut down as many to make paper. Before you recycle, rinse out bottles and cans so they are clean.',
+ d:['What can plastic bottles become?','park benches','glass jars','newspapers'], s:null,
+ m:['Recycling turns old things into new things and helps the Earth.','Glass jars can be crushed and melted into new glass jars.','People should buy brand new things instead of old ones.'],
+ i:['If nobody recycled, what would happen to the trash buried in the ground?','there would be more of it','there would be less of it','it would turn into trees',[4]], v:['rinse','wash quickly with water','throw into the trash','fold into a square'],
+ u:['Recycling makes new things from old bottles, paper and glass, which cuts trash and saves trees.','Recycling turns plastic bottles into benches, slides, and jackets instead of trash.','Recycling means burying old bottles and paper in the ground so trees can grow.']},
+{t:'The Spelling Bee', g:'story', x:'Priya’s hands shook as she walked across the stage to the microphone. The gym was so quiet she could hear her own heartbeat. “Your word is beautiful,” said the judge. Priya swallowed. She closed her eyes and pictured the word on the flash card she had practiced with every night. She could almost see her mom’s handwriting. “B-E-A-U,” she began slowly, “T-I-F-U-L.” The judge nodded and smiled. Priya let out a long breath she did not know she was holding. She walked back to her seat with the biggest smile in the room.',
+ d:['What word did Priya spell?','beautiful','butterfly','because'], s:['Priya walked to the microphone.','Priya pictured her flash card.','Priya walked back smiling.'],
+ m:['Priya stays calm and spells a hard word correctly.','The gym is so quiet that Priya can hear her heartbeat.','Priya forgets her word and runs off the stage crying.'],
+ i:['How did Priya feel when she walked to the microphone?','nervous','sleepy','silly',[0,1,3,8]], v:['pictured','saw in her mind','drew on paper','took a photo'],
+ u:['Though nervous, Priya pictured her practice flash card and spelled “beautiful” correctly.','Priya was so nervous that her hands shook as she walked across the stage to the microphone.','Priya was nervous, spelled “beautiful” wrong, and walked back to her seat feeling sad.']},
+{t:'Camels', g:'info', x:'Camels live in hot, dry deserts, where food and water can be hard to find. A camel can walk for more than a week without drinking. When it does find water, it can gulp down enough to fill a bathtub in just a few minutes. Many people think a camel’s hump is full of water, but it is really full of fat. When food is scarce, the camel’s body uses that fat for energy. Camels also have two rows of long eyelashes and nostrils they can close tightly, which keep out blowing sand.',
+ d:['What is inside a camel’s hump?','fat','water','sand'], s:null,
+ m:['Camels have special body parts for living in the desert.','A camel can drink a whole bathtub of water very quickly.','Camels live near cold, snowy mountains in the north.'],
+ i:['Why would a camel with a small, flat hump be in trouble?','it has little fat left for energy','it has no water left to drink','it cannot close its nostrils',[3,4]], v:['scarce','hard to find','very large','easy to see'],
+ u:['Camels survive the desert by storing fat, drinking fast, and blocking out sand.','Camels live in hot, dry deserts where food and water can be very hard to find.','Camels store extra water in their humps so they never need to drink in the desert.']},
+{t:'The Tree House', g:'story', x:'Ben and his cousin Lucas wanted a tree house more than anything. They sat at the kitchen table and drew a plan with a rope ladder, a slanted roof, and a round window. Ben’s aunt Lisa looked at the plan and said, “I can help with the saw.” Every Saturday for a month, the three of them measured, sawed, and hammered. Lisa carried the heavy boards, and the boys painted them green. When it was finally finished, the boys hung a sign on the door: “No Grown-Ups (Except Aunt Lisa).”',
+ d:['Who helped with the saw?','Aunt Lisa','Ben’s dad','a neighbor'], s:['The boys drew a plan.','They worked every Saturday for a month.','The boys hung a sign.'],
+ m:['Ben and Lucas plan and build a tree house with Aunt Lisa.','The boys paint the heavy boards a bright green color.','Aunt Lisa builds the whole tree house all by herself.'],
+ i:['Why did the sign let Aunt Lisa in?','she helped them build it','she was a kid, just like them','she owned the tree in the yard',[2,3,4]], v:['slanted','sloping to one side','perfectly flat and even','very tiny and thin'],
+ u:['Ben and Lucas planned a tree house, built it with Aunt Lisa, and made her the only grown-up allowed.','Ben and Lucas drew a tree house plan with a rope ladder, a slanted roof, and a round window.','Ben and Lucas bought a tree house at the store, and Aunt Lisa hung it up in the tree.']},
+{t:'Teeth', g:'info', x:'Most children have twenty baby teeth. Around age six, those baby teeth begin to get wiggly and fall out, one by one. Bigger, stronger adult teeth are growing underneath, and they push the baby teeth out of the way. By the time you are a grown-up, you will have about thirty-two teeth. Adult teeth have to last for the rest of your life, so they need good care. Brushing twice a day cleans away germs that make holes called cavities. Flossing cleans the spaces between teeth where a brush cannot reach.',
+ d:['How many baby teeth do most children have?','twenty','ten','thirty-two'], s:null,
+ m:['People get two sets of teeth and must take care of them.','Flossing cleans the spaces where a toothbrush cannot reach.','Baby teeth never fall out unless a dentist pulls them.'],
+ i:['Why is it extra important to care for adult teeth?','no new teeth will grow after them','adult teeth are much smaller','adult teeth fall out every year',[4]], v:['cavities','holes in teeth','toothbrushes','new teeth'],
+ u:['Kids trade twenty baby teeth for adult teeth, which need brushing and flossing to last a lifetime.','Most kids have twenty baby teeth, and around age six those teeth start to get wiggly.','Kids lose their baby teeth, and then new baby teeth grow back every single year.']},
+{t:'The New Neighbor', g:'story', x:'A big moving truck rumbled to a stop next door. Zoe watched from her window as a girl about her age carried a box up the front steps. The girl’s box said “BOOKS” in big letters. Zoe loved books too. She wanted to go over and say hello, but her cheeks felt hot just thinking about it. Instead, she asked her dad to help her bake chocolate chip cookies. The next morning, Zoe held the warm plate in both hands and knocked on the new neighbor’s door. The girl opened it, grinned, and said, “Chocolate chip is my favorite! Want to see my books?”',
+ d:['What did Zoe bring to the door?','cookies','flowers','a book'], s:['A truck stopped next door.','Zoe baked cookies with her dad.','Zoe knocked on the door.'],
+ m:['Zoe finds a way to welcome a new neighbor and make a friend.','A big moving truck rumbles to a stop right next door.','Zoe moves into a new house on the other side of town.'],
+ i:['Why did Zoe bake cookies before saying hello?','she was too shy to just go over','she was very hungry for cookies','her dad told her she had to',[4,5]], v:['rumbled','made a low, heavy sound','flew away very quickly','sparkled in the sunlight'],
+ u:['Too shy to say hi, Zoe baked cookies for the new girl next door, and they became friends.','Zoe saw a new girl with a box of books move in next door, but she felt too shy to say hello.','Zoe and her dad baked cookies for the new girl next door, but the girl was not home.']},
+{t:'Spiders', g:'info', x:'Spiders are often called bugs, but they are not insects at all. Insects have six legs and three body parts. Spiders have eight legs and only two body parts. Many spiders spin webs using silk that comes out of their bodies. Spider silk is thinner than a hair, but for its size it is stronger than steel. When a fly zooms into a sticky web, it gets stuck. The spider feels the web shake and hurries over to wrap up its meal. Not all spiders make webs. Some, like wolf spiders, chase their food instead.',
+ d:['How many legs do spiders have?','eight','six','four'], s:null,
+ m:['Spiders are eight-legged hunters, and many catch food in webs.','Wolf spiders chase their food instead of making webs.','Spiders are insects that build their nests out of mud.'],
+ i:['Would a wolf spider need a web to catch its food?','no, it chases its food','yes, a big sticky web','yes, a web as strong as steel',[7,8]], v:['spin','make by twisting threads','eat up very quickly','fly around in circles'],
+ u:['Spiders are not insects; many spin strong silk webs and feel them shake when food is caught.','Because they have eight legs and only two body parts, spiders are not insects.','Spiders are insects with six legs that build nests out of mud to catch flies.']},
+{t:'Learning to Ride', g:'story', x:'Kai’s dad had taken the training wheels off his bike. Kai wobbled down the sidewalk and crashed into the grass. He got up and tried again. Crash. By the third fall, he had a scrape on his knee and tears in his eyes. “I quit,” he said. His big sister Mele sat down beside him. “You keep looking at your front tire,” she said. “Look ahead, at where you want to go.” Kai wiped his eyes. He picked a tree at the end of the street and kept his eyes on it. He pedaled, and pedaled, and rode all the way there.',
+ d:['What did Mele tell Kai to do?','look ahead, where he wanted to go','pedal slower and be careful','hold on to the handles tighter'], s:['Kai fell three times.','Mele gave Kai advice.','Kai rode to the tree.'],
+ m:['With his sister’s help, Kai keeps trying and learns to ride.','Kai scrapes his knee when he falls on the sidewalk.','Kai’s dad puts the training wheels back on the bike.'],
+ i:['Was Mele’s advice helpful?','yes, he rode all the way','no, he fell again','no, he gave up',[10,11]], v:['wobbled','shook from side to side','flew up into the air','stopped and stood still'],
+ u:['After falling, Kai almost quit, but his sister’s tip helped him ride down the street.','Kai’s dad took off the training wheels, and Kai fell three times and wanted to quit.','Kai fell three times, so his sister rode his bike down the street while he watched.']},
+{t:'Rainbows', g:'info', x:'Have you ever seen a rainbow after a storm? A rainbow can appear when the sun shines while raindrops are still falling. Sunlight looks white, but it is really made of many colors mixed together. When sunlight passes through a raindrop, the drop bends the light. Each color bends a slightly different amount, so the colors spread apart. We see them in the same order every time: red, orange, yellow, green, blue, and violet. To see a rainbow, you must stand with the sun behind you and the rain in front of you.',
+ d:['When can a rainbow appear?','when the sun shines while it rains','only late at night','only when it snows'], s:null,
+ m:['Rainbows form when raindrops split sunlight into colors.','Violet is always the last color in a rainbow’s order.','Rainbows are made when clouds bump into each other.'],
+ i:['If you face the sun during a rain shower, will you see a rainbow?','no','yes','only a small one',[6]], v:['appear','come into view','hide from view','get very loud'],
+ u:['Raindrops bend sunlight into its colors, making a rainbow you can see with the sun behind you.','Sunlight looks white, but it is really made of many different colors mixed together.','Rainbows appear when snow falls at night and the bright moon shines through each falling flake.']},
+{t:'The School Play', g:'story', x:'Maya got the part of the Big Bad Wolf in the class play. Every night, she practiced her growl in the bathroom mirror until her little brother covered his ears. On the big night, the gym was packed with families. In the middle of the second scene, Maya’s costume tail snapped off and fell onto the stage. The audience gasped, and then a few people giggled. Maya froze for a second. Then she picked up the tail, twirled it over her head like a lasso, and growled, “Now I’m the Big Bad Cowboy!” The whole gym burst out laughing and clapping.',
+ d:['What part did Maya play?','the Big Bad Wolf','the first little pig','the grandmother'], s:['Maya practiced her growl.','Her tail fell off on stage.','The gym laughed and clapped.'],
+ m:['Maya turns a mistake in the play into a funny moment.','Maya practices her growl in the bathroom mirror every night.','Maya forgets her lines and runs off the stage.'],
+ i:['Why did the audience clap so loudly?','Maya kept going and made them laugh','she had the very best costume','the play was finally over',[6,7]], v:['audience','the people watching a show','the actors in the play','the lights on the stage'],
+ u:['When her tail fell off during the play, Maya turned it into a joke and got the biggest laugh.','Maya practiced her wolf growl, and on the big night her tail snapped off and fell on the stage.','Maya’s tail fell off during the play, so she cried and her brother took her part instead.']},
+{t:'Ants', g:'info', x:'Ants live in big groups called colonies. Some colonies have only a few dozen ants, and others have millions. Every ant has a job. Some ants dig tunnels and rooms under the ground. Some take care of the eggs and babies. Some guard the entrance, and some go out to find food. Ants are tiny, but they are very strong. An ant can carry something many times heavier than its own body. When an ant finds food, it leaves a trail of smell on the way home so that other ants can follow it.',
+ d:['What is a group of ants called?','a colony','a herd','a flock'], s:null,
+ m:['Ants live in colonies where every ant has a job.','An ant can carry things much heavier than its body.','Ants live alone and only come out to hunt at night.'],
+ i:['Why do ants often walk in a line to food?','they follow a smell trail','they like to march','the ground is narrow',[8]], v:['colonies','groups of ants that live and work together','big hills made of dirt','long tunnels underground'],
+ u:['Ants live in colonies where each ant has a job, and they share food using smell trails.','In an ant colony, some ants dig tunnels while other ants take care of the eggs.','Ants live alone in tiny holes and find food by looking for it with their big eyes.']},
+{t:'The Snow Day', g:'story', x:'Lily woke up, looked out the window, and gasped. Everything was covered in white. The radio said all the schools were closed! She pulled on her snow pants, boots, and mittens and raced outside with her brother, Max. They packed a snowball and rolled it across the yard until it was as big as a beach ball. They made a second, smaller one and a third, smaller still. Max lifted the middle ball while Lily helped balance it. They added a carrot nose and button eyes. Then Lily took off her own striped scarf and wrapped it around the snowman’s neck.',
+ d:['What did they use for the nose?','a carrot','a button','a stick'], s:['Lily saw snow everywhere.','They rolled the snowballs.','Lily gave the snowman her scarf.'],
+ m:['Lily and Max build a snowman on a snow day.','The radio says that all of the schools are closed today.','Lily and Max have a big snowball fight in the yard.'],
+ i:['Why was there no school that day?','there was too much snow','it was Saturday','the teacher was sick',[1,2]], v:['balance','keep steady so it does not fall','throw it as hard as you can','let it melt in the sun'],
+ u:['On a snow day, Lily and Max rolled snowballs and built a snowman wearing Lily’s scarf.','On a snow day with no school, Lily and Max put on warm clothes and rolled a big snowball.','On a snow day, Lily and Max built a snowman, but it melted before they could finish it.']},
+{t:'Octopuses', g:'info', x:'An octopus is a sea animal with eight long arms covered in suckers. The suckers can grab, taste, and feel things. An octopus has no bones at all, so it can squeeze its soft body through a crack as small as a coin. When a shark or eel comes close, an octopus has many tricks. It can squirt a cloud of dark ink and zoom away while the enemy is confused. Some octopuses can change the color and bumps of their skin in less than a second to match the rocks around them.',
+ d:['How many arms does an octopus have?','eight','six','ten'], s:null,
+ m:['Octopuses have amazing bodies for moving and hiding.','An octopus can squirt a cloud of dark ink at a shark.','Octopuses have hard shells and many strong bones.'],
+ i:['Why does an octopus change its color near rocks?','so enemies cannot see it','so it can taste the rocks','so it can squeeze into cracks',[3,5]], v:['confused','mixed up and unsure','very angry and mean','sound asleep and still'],
+ u:['Octopuses have boneless bodies, eight arms, and tricks like ink and color changes to escape danger.','Octopuses have eight long arms covered in suckers that can grab, taste, and feel things.','Octopuses hide inside hard shells when sharks come near, and they never leave the sand.']},
+{t:'The Lemonade Stand', g:'story', x:'On the hottest day of summer, Ava and Noah set up a lemonade stand at the end of their driveway. They squeezed lemons, stirred in sugar, and added lots of ice. They charged fifty cents a cup. For the first hour, cars drove right past. Nobody stopped. Noah frowned and then ran inside. He came back with a big poster that said “ICE COLD LEMONADE!” in bright red letters, with a drawing of a smiling sun. Within ten minutes, a line of thirsty people formed. By the end of the day, they had earned enough money to buy a new kite.',
+ d:['How much did one cup cost?','fifty cents','one dollar','ten cents'], s:['They set up the stand.','Noah made a big poster.','They earned enough for a kite.'],
+ m:['A bright new sign helps Ava and Noah sell lemonade.','Ava and Noah squeeze lemons and add lots of ice to cups.','Ava and Noah give their lemonade away to all for free.'],
+ i:['Why did people start stopping?','they saw the new sign','it started to rain','the price went down',[6,7]], v:['earned','got money for work','lost some money','spent all their money'],
+ u:['No one stopped at their lemonade stand until Noah made a sign, and then they earned money for a kite.','Ava and Noah set up a lemonade stand on a hot day, but for an hour nobody stopped to buy any.','Ava and Noah sold cookies at a stand on a hot day and saved their money for a new bike.']},
+{t:'Why We Sleep', g:'info', x:'Your body stays busy even while you are asleep. During sleep, your muscles grow and repair themselves, which is why kids who play hard need lots of rest. Your heart and breathing slow down so your body can save energy. Meanwhile, your brain is sorting through everything you learned that day and storing the important parts, a little like filing papers in a cabinet. Children need about ten hours of sleep each night. Without enough sleep, it is harder to pay attention, stay cheerful, and remember what you learned. A calm, dark room helps your body get the rest it needs.',
+ d:['How much sleep do children need?','about ten hours','about two hours','about twenty hours'], s:null,
+ m:['Sleep helps your body grow and your brain remember.','Your heart and breathing slow down while you are asleep.','Kids need very little sleep to grow big and strong.'],
+ i:['Why might a tired child forget a spelling word?','not enough sleep makes remembering harder','the spelling word was too long to read','the child’s bed was too small',[3,5]], v:['repair','fix','break','paint'],
+ u:['While you sleep your body repairs itself and your brain stores learning, so kids need about ten hours.','While you sleep, your muscles grow and repair themselves, and your heart slows down.','While you sleep, your brain turns off, so kids who sleep less remember more at school.']},
+{t:'The Science Fair', g:'story', x:'Dev wanted to find out which paper towel was the strongest. He bought three brands and made a plan to keep his test fair. He cut each towel into the same size square and wet it with the same amount of water. Then he stretched each square over a bowl and added pennies, one at a time, until it ripped. The first brand held twelve pennies. The second held twenty. The third held only eight. Dev made a bar graph of his results and wrote a conclusion. At the science fair, he won a blue ribbon.',
+ d:['What did Dev add to the towels?','pennies','rocks','marbles'], s:['Dev cut the towels into squares.','He added pennies until each ripped.','He won a blue ribbon.'],
+ m:['Dev runs a fair test to find the strongest paper towel.','Dev makes a bar graph to show all of his results.','Dev buys paper towels at the store for his mom.'],
+ i:['Which brand was the strongest?','the second one','the first one','the third one',[4,5,6]], v:['fair','the same for everyone','very pretty to look at','mean and unkind'],
+ u:['Dev fairly tested three paper towels with pennies, found the strongest, and won a ribbon.','Dev bought three brands of paper towels, cut them into squares, and wet each one.','Dev tested paper towels with pennies, and the first brand held the most, so he won.']},
+{t:'Hummingbirds', g:'info', x:'Hummingbirds are the smallest birds in the world. Some weigh less than a penny. Their wings beat so fast, up to eighty times a second, that they make a soft humming sound. That is how they got their name. Hummingbirds can hover in one spot, fly backward, and even fly upside down for a moment. They use their long, thin beaks and tongues to sip sweet nectar from deep inside flowers. Because flying this way uses so much energy, a hummingbird must eat almost all day long. Some visit hundreds of flowers in a single day.',
+ d:['How many times a second can their wings beat?','up to eighty','about two','about one thousand'], s:null,
+ m:['Hummingbirds are tiny, fast birds that sip nectar all day.','Some hummingbirds weigh even less than a single penny.','Hummingbirds are large birds that dive to catch fish.'],
+ i:['Why might you hear a hummingbird before you see it?','its fast wings make a humming sound','it sings a loud song all day','it taps on flowers with its beak',[0,1,2,3]], v:['hover','stay in one place in the air','dive down very fast','land softly on a branch'],
+ u:['Tiny hummingbirds beat their wings so fast they hum, and they sip nectar all day for energy.','Hummingbirds are the smallest birds in the world, and some weigh less than a penny.','Hummingbirds hum songs with their beaks to find flowers in the dark at night.']},
+{t:'Making a Paper Airplane', g:'how', x:'You can make a paper airplane with just one sheet of paper. First, fold the paper in half the long way, press the crease, and unfold it. Next, fold the two top corners down so they meet at the middle line, making a point like a roof. Then fold the new slanted edges to the middle line again, so the point gets sharper. After that, fold the whole plane in half along the first crease. Finally, fold each side down to make the wings. Hold it underneath, aim a little upward, and toss it gently.',
+ d:['How much paper do you need?','one sheet','two sheets','a whole notebook'], s:['Fold the paper in half and unfold it.','Fold the top corners to the middle.','Fold down each side to make wings.'],
+ m:['The text gives step-by-step directions for a paper airplane.','You should aim the plane a little upward when you toss it.','Paper airplanes are made from thin wood and glue.'],
+ i:['Why do you unfold the paper after the first fold?','to use the crease as a middle line','because you made a mistake','to make the paper softer',[2,3,4]], v:['crease','a line made by folding','a rip or tear in the paper','a color you add to the paper'],
+ u:['Fold the paper in half, fold the corners and edges to the middle, then fold the wings and toss it.','First fold the paper in half the long way, then fold the top corners down to the middle line.','Cut the paper into a bird shape, color the wings, and tape a straw under it to fly.']},
+{t:'The Kind Bus Driver', g:'story', x:'Mr. Alvarez has driven bus number 12 for twenty years. He knows every child’s name and their favorite song. One cold morning, a new boy named Theo climbed on without a coat. His teeth were chattering. Mr. Alvarez did not say anything in front of the other kids. He just reached behind his seat, pulled out a spare jacket from the lost-and-found box, and handed it to Theo with a wink. The jacket was too big, and the sleeves hung past his hands. But Theo was warm, and for the first time all week, he smiled.',
+ d:['What number is Mr. Alvarez’s bus?','12','20','2'], s:['Theo climbed on without a coat.','Mr. Alvarez handed him a jacket.','Theo smiled.'],
+ m:['A kind bus driver quietly helps a cold new student.','Mr. Alvarez knows every child’s name and favorite song.','Theo’s mom buys him a warm new coat at the store.'],
+ i:['How did Theo feel at the end of the story?','warm and happy','cold and sad','angry at the driver',[7]], v:['chattering','clicking together from cold','singing a loud song','falling out of his mouth'],
+ u:['A kind bus driver quietly gave a cold new boy a jacket, and the boy finally smiled.','A new boy named Theo got on the bus on a cold morning without a coat, and his teeth chattered.','A new boy got on the bus without a coat, so the driver made him sit up front and stay warm.']},
+{t:'Sea Turtles', g:'info', x:'Sea turtles spend almost their whole lives in the ocean. They swim thousands of miles, gliding with their long front flippers. But every few years, the mother turtles do something amazing. They swim back to the same beach where they were born. At night, a mother crawls onto the sand, digs a deep hole with her back flippers, and lays about one hundred eggs. Then she covers them and returns to the sea. About two months later, tiny turtles hatch and scramble toward the bright ocean. Bright lights from houses can confuse the babies, so some beach towns turn lights off at night.',
+ d:['How many eggs does a mother turtle lay?','about one hundred','about ten','about one thousand'], s:null,
+ m:['Sea turtles live in the ocean but come back to beaches to lay eggs.','Baby sea turtles hatch and scramble across the sand toward the ocean.','Sea turtles live on land and only swim in the ocean during the summer.'],
+ i:['Why do some beach towns turn off lights at night?','so baby turtles head to the ocean','so the beach looks prettier','so people can sleep better',[6,7]], v:['scramble','move quickly and clumsily','sleep deeply in the sand','swim very slowly'],
+ u:['Sea turtles roam the ocean, return to their home beach to lay eggs, and the babies race to the sea.','Sea turtles swim thousands of miles, and mothers crawl onto the beach to dig a hole at night.','Sea turtles live in the ocean and build nests in tall trees for their eggs every spring.']},
+{t:'The Missing Library Book', g:'story', x:'Rosa’s library book was due on Friday, and it was Thursday night. She looked under her bed, behind the couch, and inside her backpack. It was not anywhere. Rosa started to panic. Then she stopped and thought about the last time she had read it. She remembered sitting in the car on the way to Grandpa’s house, reading about a dragon. She grabbed a flashlight and ran out to the driveway. There it was, wedged under the front seat, with a cracker still marking her page. Rosa hugged the book and put it right into her backpack.',
+ d:['When was the book due?','Friday','Thursday','Monday'], s:['Rosa looked under her bed.','Rosa remembered reading in the car.','Rosa found the book under the seat.'],
+ m:['Rosa stays calm, thinks carefully, and finds her lost book.','Rosa’s library book is a story all about a dragon.','Rosa buys a brand new book at the library instead.'],
+ i:['Why did Rosa put the book right into her backpack?','so it would be ready to return the next day','because the book was dirty','so she could give it to Grandpa',[0]], v:['wedged','stuck tightly in a small space','floating on top of water','shining in the light'],
+ u:['Rosa couldn’t find her library book until she remembered reading it in the car and found it there.','Rosa could not find her library book, so she looked under her bed and behind the couch.','Rosa could not find her library book, so her grandpa found it at his house and mailed it.']},
+{t:'Bats', g:'info', x:'Bats are the only mammals that can truly fly. Their wings are made of thin skin stretched between long finger bones. Most bats sleep during the day, hanging upside down in caves, trees, or barns. At night they wake up and hunt. Many bats find their food in the dark by making high squeaks that people cannot hear. The sounds bounce off bugs and come back to the bat’s ears, telling it exactly where to fly. One small bat can eat more than a thousand mosquitoes in a single night.',
+ d:['When do most bats sleep?','during the day','at night','only in winter'], s:null,
+ m:['Bats are flying mammals that hunt at night using sound.','Bats sleep upside down in caves, trees, and barns.','Bats are birds that sleep at night and fly by day.'],
+ i:['How do bats find bugs in the dark?','they listen for echoes of their squeaks','they can see very well in the dark','they smell the flowers bugs like',[4,5]], v:['mammals','animals with hair that feed milk to their babies','insects that have six legs and wings','fish that live deep in the ocean'],
+ u:['Bats fly on skin wings, sleep by day, and hunt bugs at night by listening to echoes.','Bats are the only mammals that can fly, and their wings are made of thin skin and bones.','Bats sleep at night and hunt for fruit during the day by looking with their sharp eyes.']},
+{t:'How to Plant a Seed', g:'how', x:'Growing a plant from a seed is easy if you follow the steps. First, fill a small pot with soil, leaving a little room at the top. Next, use your finger to make a hole about as deep as your fingernail. Then drop in one or two seeds and gently cover them with soil. After that, water the soil until it is damp but not soggy. Place the pot in a sunny window. Check it every day and add water when the top of the soil feels dry. In about a week, a tiny green sprout should poke through.',
+ d:['Where should you put the pot?','in a sunny window','in a dark closet','in the fridge'], s:['Fill a pot with soil.','Drop in the seeds and cover them.','A sprout pokes through.'],
+ m:['The text explains the steps for growing a plant from a seed.','The hole for the seed should be as deep as your fingernail.','Seeds grow best in a dark closet where they never get any water.'],
+ i:['What might happen if you forgot to water the soil for weeks?','the seed might not grow','it would grow faster','it would turn into a flower right away',[4,6]], v:['damp','a little wet','very dry','frozen solid'],
+ u:['Fill a pot with soil, plant the seeds, water them, keep them in the sun, and wait for a sprout.','Fill a small pot with soil, make a hole with your finger, and drop in one or two seeds.','Buy a big plant at the store, put it in a dark closet, and water it once a month.']},
+{t:'The Puppy Who Would Not Sit', g:'story', x:'Jake’s new puppy, Biscuit, would not sit. Jake said “Sit!” loudly. Biscuit wagged his tail and licked Jake’s nose. Jake said “SIT!” even louder. Biscuit ran in circles and barked. Jake flopped onto the rug, frustrated. His mom sat down beside him. “Puppies learn best when it is fun,” she said, and handed him a bag of tiny treats. Jake held a treat above Biscuit’s nose and moved it slowly back. Biscuit’s bottom dropped to the floor. “Sit,” Jake said softly, and gave him the treat. By the end of the week, Biscuit sat every single time.',
+ d:['What is the puppy’s name?','Biscuit','Jake','Cookie'], s:['Jake shouted “Sit!”','Mom gave Jake treats.','Biscuit sat every time.'],
+ m:['Jake learns a kinder way to teach his puppy to sit.','Biscuit wags his tail and licks Jake right on the nose.','Jake gives his new puppy away to a friend down the street.'],
+ i:['What did Jake’s mom think about all the yelling?','a fun way would work better','louder yelling would work','Biscuit was a bad puppy',[6,7]], v:['frustrated','upset because something is not working','very sleepy and ready for bed','proud of how well things went'],
+ u:['Shouting did not work, but with treats and a soft voice, Jake taught Biscuit to sit.','Jake shouted “Sit!” louder and louder, but his puppy Biscuit just ran in circles and barked.','Jake shouted at Biscuit until he sat, and then Jake’s mom took the puppy to a trainer.']},
+{t:'How a Butterfly Grows', g:'how', x:'A butterfly goes through four big changes. First, a mother butterfly lays tiny eggs on a leaf. Next, a small caterpillar hatches from each egg. The hungry caterpillar eats and eats, and it grows so fast that it sheds its skin several times. Then the caterpillar hangs upside down and makes a hard shell around itself called a chrysalis. Inside, its body slowly changes. After about two weeks, the chrysalis splits open. Finally, a butterfly crawls out with wet, crumpled wings. It waits for its wings to dry and stretch out, and then it flies away to find flowers.',
+ d:['What is the hard shell called?','a chrysalis','a cocoon of leaves','a nest'], s:['A mother butterfly lays eggs on a leaf.','The caterpillar makes a chrysalis.','A butterfly crawls out and flies away.'],
+ m:['A butterfly changes in steps as it grows from an egg.','A caterpillar sheds its skin several times.','Butterflies lay their eggs inside flowers.'],
+ i:['Why can’t a new butterfly fly away right at first?','its wings are still wet','it is too hungry','it is still a caterpillar',[7,8]], v:['crumpled','wrinkled and folded up','bright and shiny','very large'],
+ u:['A caterpillar hatches from an egg, eats and grows, changes inside a chrysalis, and comes out a butterfly.','After it hatches from a tiny egg on a leaf, a caterpillar eats until it grows very big.','A caterpillar eats flowers until its body grows wings and it turns into a bird.']},
+{t:'Washing Your Hands', g:'how', x:'Germs are too small to see, but they are on almost everything we touch. Washing your hands the right way gets rid of them. First, wet your hands with clean, warm water. Next, rub soap all over your hands until you make bubbles. Scrub the backs of your hands, between your fingers, and under your nails. Keep scrubbing for about twenty seconds, which is as long as singing the birthday song two times. Then rinse off all the soap under the water. Finally, dry your hands with a clean towel. Wash before you eat and after you use the bathroom.',
+ d:['How long should you scrub?','about twenty seconds','about two seconds','about two minutes'], s:['Wet your hands with warm water.','Scrub for about twenty seconds.','Dry your hands with a clean towel.'],
+ m:['The text explains the steps for washing germs off your hands.','You should scrub under your nails with soap.','Germs are big enough to see on your hands.'],
+ i:['Why should you scrub under your nails too?','germs can hide there','to make more bubbles','to keep your nails short',[0,4]], v:['rinse','wash off with water','rub in more','wipe with paper'],
+ u:['Wet your hands, scrub with soap for twenty seconds, rinse, and dry them to get rid of germs.','Wet your hands with warm water and rub soap all over them to make bubbles.','Wipe your hands on your shirt, then sing a song so the germs go away.']},
+{t:'Making a Bird Feeder', g:'how', x:'You can help birds in winter by making a pinecone bird feeder. First, tie a long piece of string around the top of a big pinecone. Next, use a spoon to spread sunflower butter all over the pinecone, pushing it into the gaps. Then pour birdseed onto a plate and roll the sticky pinecone in it until it is covered. Press the seeds in with your hands so they stay. After that, hang your feeder from a tree branch near a window. Finally, sit quietly inside and watch. Within a few days, hungry birds will come to peck at the seeds.',
+ d:['What do you roll the pinecone in?','birdseed','sugar','sand'], s:['Tie a string around the pinecone.','Roll the pinecone in birdseed.','Hang the feeder from a branch.'],
+ m:['The text tells how to make a pinecone feeder for birds.','You should press the seeds in with your hands.','Birds like to build nests out of pinecones.'],
+ i:['Why do you spread sunflower butter on the pinecone first?','so the seeds will stick to it','so the birds can drink it','so the pinecone gets heavy',[2,3]], v:['gaps','small open spaces','sharp points','colors'],
+ u:['Tie a string on a pinecone, coat it with sunflower butter and seeds, hang it up, and watch the birds come.','To start, tie a string on a pinecone and spread sunflower butter all over it with a spoon.','Paint a pinecone, put it in a box, and wait for it to grow into a tree.']},
+{t:'How Rain Forms', g:'how', x:'The water that falls as rain has been on a long trip. First, the sun warms the water in oceans, lakes, and puddles. The warm water slowly turns into a gas called water vapor and rises into the sky. You cannot see it, but it is there. Next, high in the sky, the air is cold. The water vapor cools down and turns back into tiny drops of water. Millions of these drops crowd together to make a cloud. Then the drops bump into each other and join to make bigger, heavier drops. Finally, the drops get so heavy that they fall to the ground as rain.',
+ d:['What warms the water at the start?','the sun','the wind','the moon'], s:['The sun warms the water.','Tiny drops crowd together to make a cloud.','Heavy drops fall as rain.'],
+ m:['Rain forms when water rises, cools into clouds, and falls.','Millions of tiny drops crowd together in a cloud.','Rain is made by the wind blowing on the ocean.'],
+ i:['Why do drops fall only after they join together?','small drops are too light to fall','clouds push them out','the sun gets too hot',[7,8]], v:['vapor','water in the form of a gas','a big ocean wave','a kind of cloud'],
+ u:['The sun turns water into vapor, it cools into a cloud, and the drops join until they fall as rain.','The sun warms water, and it rises into the sky as a gas you cannot see.','Rain comes from the ocean when big waves splash all the way up into the clouds.']}
+];
+
+/* one sentence splitter for everything: keeps "Mr." and quotes like “Sit!” she said together */
+window.V98_SPLIT = x => String(x).split(/(?<!\b(?:Mr|Mrs|Ms|Dr)\.)(?<=[.!?][”"’)]?)\s+(?=[A-Z“"])/).map(t => t.trim()).filter(Boolean);
+
+/* paragraph prompts for Write together (D levels and up): a frame for each sentence, and a model */
+window.V98_PARA = [
+ {topic:'my favorite animal', frame:['My favorite animal is …','One reason is …','Also, …','That is why …'], model:'My favorite animal is the dolphin. One reason is that dolphins are very smart. Also, they can swim fast and jump high. That is why I love dolphins.'},
+ {topic:'the best day of the week', frame:['The best day of the week is …','First, …','Also, …','That is why …'], model:'The best day of the week is Saturday. First, there is no school. Also, we make pancakes. That is why Saturday is the best.'},
+ {topic:'how to make a sandwich', frame:['It is easy to make a …','First, …','Next, …','Last, …'], model:'It is easy to make a sandwich. First, get two slices of bread. Next, spread on peanut butter. Last, put the slices together.'},
+ {topic:'a place I like to go', frame:['I like to go to …','When I am there, …','I also like …','I hope …'], model:'I like to go to the beach. When I am there, I dig in the sand. I also like looking for shells. I hope we go again soon.'},
+ {topic:'why we should be kind', frame:['We should be kind because …','For example, …','Also, …','So, …'], model:'We should be kind because it makes people feel good. For example, you can share your toys. Also, you can help a friend who is sad. So, everyone should try to be kind.'},
+ {topic:'what I want to be', frame:['When I grow up, I want to be …','I would …','I would also …','That is why …'], model:'When I grow up, I want to be a doctor. I would help sick people feel better. I would also learn about the body. That is why I want to be a doctor.'},
+ {topic:'my family', frame:['My family is …','One thing we do is …','Another thing is …','I love …'], model:'My family is fun. One thing we do is play games after dinner. Another thing is going on trips. I love my family.'},
+ {topic:'winter or summer', frame:['I like … better than …','One reason is …','Another reason is …','That is why …'], model:'I like summer better than winter. One reason is that I can swim. Another reason is the long days. That is why summer is my favorite.'}
+];
+
+/* =====================================================================
+   V9.8 — 2nd-grade reading (after D-2), no dead end at the grade-level cap,
+   stage tests that cover every step, and a weekly "Read to me" check with a grown-up.
+   New steps: D-3 key details · D-4 sequence · D-5 main idea · D-6 inference with proof ·
+              D-7 word meaning from context · D-8 summarizing · D-9 mixed reading
+   Each sheet: two passages (one story, one non-fiction or how-to), questions on each.
+   ===================================================================== */
+(function(){
+'use strict';
+const H = s => esc(String(s == null ? '' : s));
+const P = window.V98_PASSAGES || [];
+const sentences = x => window.V98_SPLIT(x);
+const ch = (q, right, wrongs, key) => { const o = shuffle([right].concat(wrongs)); return {kind:'choice', v98:1, q, opts:o.map(H), a:o.indexOf(right), key}; };
+
+const Q = {
+  d: p => ch(H(p.d[0]), p.d[1], p.d.slice(2), 'v98d:' + p.t),
+  first: p => ch(p.g === 'how' ? 'Which step comes first?' : 'What happened first?', p.s[0], [p.s[1], p.s[2]], 'v98s1:' + p.t),
+  mid: p => ch(p.g === 'how' ? 'Which step comes in the middle?' : 'What happened in the middle?', p.s[1], [p.s[0], p.s[2]], 'v98s2:' + p.t),
+  last: p => ch(p.g === 'how' ? 'Which step comes last?' : 'What happened last?', p.s[2], [p.s[0], p.s[1]], 'v98s3:' + p.t),
+  m: p => ch(p.g === 'story' ? 'What is this story mostly about?' : 'What is the main idea?', p.m[0], p.m.slice(1), 'v98m:' + p.t),
+  i: p => ch(H(p.i[0]), p.i[1], p.i.slice(2, 4), 'v98i:' + p.t),
+  /* inference + proof in one item (Read & prove): pick the answer, then tap any sentence that proves it */
+  ip: p => { const o = shuffle([p.i[1], p.i[2], p.i[3]]);
+    return {kind:'read', v98:1, title:p.t, sents:sentences(p.x), q:p.i[0], opts:o, a:o.indexOf(p.i[1]), ev:p.i[4].slice(), pick:null, evPick:null, given:'', key:'v98ip:' + p.t}; },
+  v: p => ch('In “' + H(p.t) + '”, what does <b>' + H(p.v[0]) + '</b> mean?', p.v[1], p.v.slice(2), 'v98v:' + p.t),
+  u: p => ch('Which is the best summary?', p.u[0], p.u.slice(1), 'v98u:' + p.t)
+};
+const SEQ = new Set(['first','mid','last']);
+const PLAN = {
+  'D-3':['d','v','first','last'], 'D-4':['first','mid','last','d'], 'D-5':['m','d','u','v'],
+  'D-6':['ip','d','m','v'], 'D-7':['v','d','i','m'], 'D-8':['u','m','d','i'], 'D-9':null
+};
+/* least recently seen passage first, so a story does not come back for well over a week */
+function pickPassage(pool){
+  if(!me) return pick(pool);
+  const used = me.v98used = me.v98used || {}, now = Date.now();
+  /* any text not seen in 10 days, at random; if every one was seen, the one seen longest ago */
+  const fresh = pool.filter(p => !used[p.t] || now - used[p.t] > 10 * 86400000);
+  const p = fresh.length ? pick(fresh) : pool.slice().sort((a, b) => (used[a.t] || 0) - (used[b.t] || 0))[0];
+  used[p.t] = Date.now();
+  return p;
+}
+const TEN_DAYS = 10 * 86400000;
+function sheetFor(id, n){
+  const stories = P.filter(p => p.g === 'story');
+  let others = P.filter(p => p.g !== 'story' && (id !== 'D-4' || p.s));
+  /* D-4 needs texts with an order. Once every how-to text was seen in the last 10 days, use a second story instead */
+  if(id === 'D-4' && me){ const used = me.v98used || {}; if(!others.some(p => !used[p.t] || Date.now() - used[p.t] > TEN_DAYS)) others = stories; }
+  const first = pickPassage(stories);
+  const pair = [first, pickPassage(others.filter(p => p !== first))];
+  const per = Math.max(1, Math.floor((n - 2) / 2)), out = [];
+  pair.forEach(p => {
+    let plan = (PLAN[id] || shuffle(['d','first','last','m','i','v','u'])).filter(k => !SEQ.has(k) || p.s);
+    ['d','m','v','u','i'].forEach(k => { if(plan.length < per && !plan.includes(k)) plan.push(k); });
+    let qs = plan.slice(0, per).map(k => Q[k](p));
+    /* the Read & prove item shows the story itself, with tappable sentences: no second copy above it */
+    /* Read & prove shows the story itself; the passage block stays (hidden) so the sheet keeps its story grouping */
+    out.push(Object.assign({kind:'passage', title:p.t, text:p.x, v98:1}, qs[0] && qs[0].kind === 'read' ? {v98hide:1} : {}));
+    out.push(...qs);
+  });
+  return out;
+}
+const L = (id, skill, title, sub, demo, steps, tip) => ({id, skill, n:SHEET_N, sct:780, v98:1,
+  lesson:{title, sub, demo:'<div class="say">' + demo + '</div>', steps, tip}, build(n){ return sheetFor(id, n); }});
+const NEW = [
+  L('D-3', 'Key details: who, what, where', 'Key details', 'The answer is in the words', 'Where did Ella hear the sound?<br><b>under the porch</b>',
+    ['Read the whole passage first.','Read the question. Find the words in the passage that answer it.','Tap the answer that matches those words.'],
+    'Ask "show me where it says that." Going back to the words is what good readers do, at every grade.'),
+  L('D-4', 'Sequence: first, middle, last', 'First, middle, last', 'Stories and steps happen in order', 'First… then… last…',
+    ['Read the passage.','Find what happened at the beginning, in the middle and at the end.','Tap the one the question asks for.'],
+    'At dinner, ask for a retelling of the day, in order. Retelling in order is a strong sign of understanding.'),
+  L('D-5', 'Main idea', 'The main idea', 'What is it mostly about?', 'Not one small detail — the big idea',
+    ['Read the whole passage.','Ask: what is almost every sentence about?','Skip answers that are only one small detail, or not in the passage at all.'],
+    'A main idea covers the whole passage; a detail covers one sentence. Ask: "Is that the whole thing, or one piece of it?"'),
+  L('D-6', 'Inference: read between the lines', 'Figure it out, then prove it', 'Use clues from the story', 'Clue + what you know = inference',
+    ['The story does not say it straight out.','Pick the answer the clues point to.','Then prove it: tap a sentence in the story that helps you know.'],
+    'Inference is the skill that separates good readers. Every answer must be proven with a sentence from the text.'),
+  L('D-7', 'Word meaning from context', 'Word detective', 'Use the words around it', 'It was a gray kitten, <b>trembling</b> and soaked from the rain → shaking because of fear or cold',
+    ['Find the word in the passage.','Read the sentence around it.','Try each answer in its place: which one makes sense?'],
+    'When a new word comes up in a book, ask for a guess from the sentence before you explain it.'),
+  L('D-8', 'Summarizing', 'Sum it up', 'The big parts, beginning to end', 'Who + what happened + how it ended',
+    ['Read the whole passage.','A summary tells the big parts, including how it ends.','Skip answers that stop in the middle or get a detail wrong.'],
+    'Ask for a book retold "in one sentence." It is hard at first — that is what makes it useful.'),
+  L('D-9', 'Mixed reading', 'All reading skills', 'Details, order, main idea, clues, words and summaries', 'Read carefully, then prove it',
+    ['Read the passage twice.','Look back for every answer.','Watch for answers that are only a small detail.'],
+    'Mixed practice is how skills stick. This step keeps every reading skill sharp.')
+];
+function install(){
+  if(ENG.some(l => l.id === 'D-3')) return;
+  const i = ENG.findIndex(l => l.id === 'D-2');
+  if(i >= 0) ENG.splice(i + 1, 0, ...NEW);
+}
+install();
+window.V98_READING = NEW;
+try{ ENG_BAND['2A'] = 2; ENG_BAND.C = 2; ENG_BAND.D = 2.5; }catch(e){}   /* the ladder order only ever goes up: E 1.5, A/B/2A/C 2, D 2.5, F 3.5 */
+
+/* ---------- stage tests: every step in a long stage gets a question; passages capped at 3 ---------- */
+const test18 = buildTest;
+window.buildTest = buildTest = function(subject){
+  const sh = test18(subject);
+  try{
+    const st = sh && me && stageOf(subject, me[subject]);
+    const list = ladder(subject), all = st ? st.ids.map(id => list.find(l => l.id === id)).filter(Boolean) : [];
+    /* only the steps she has reached: a test never asks about a step still to come */
+    const at = all.findIndex(l => l.id === me[subject]), levels = at >= 0 ? all.slice(0, at + 1) : all;
+    if(levels.length > 10 || (subject === 'english' && levels.length > 4 && levels.some(l => l.v98))){
+      const N = 20, cut = Math.floor(levels.length * 2 / 3);
+      const want = new Set(levels.slice(cut).concat(shuffle(levels.slice(0, cut))).slice(0, N));
+      const chosen = levels.filter(l => want.has(l));
+      /* reading steps are tested with their passage: at most 3 passages, spread over the stage with the newest step always in.
+         Every other step gives one question. A question is never shown without its passage. */
+      const got = new Map(), built = new Map();
+      const sheetOf = L0 => { if(!built.has(L0)) built.set(L0, (L0.build(10) || []).filter(i => !i.v95rev)); return built.get(L0); };
+      const hasText = L0 => { try{ return typeof L0.gen !== 'function' && sheetOf(L0).some(i => i.kind === 'passage' || i.kind === 'read'); }catch(e){ return false; } };
+      const textLv = chosen.filter(hasText), plainLv = chosen.filter(l => !textLv.includes(l));
+      const tn = textLv.length, spread = tn <= 3 ? textLv : [textLv[tn - 1]].concat(shuffle(textLv.slice(0, tn - 1)).slice(0, 2));   /* newest step always, two others at random */
+      spread.forEach(L0 => {
+        try{
+          const b = sheetOf(L0), k0 = b.findIndex(i => i.kind === 'passage' || i.kind === 'read'), grp = [b[k0]];
+          for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
+          got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
+        }catch(e){}
+      });
+      plainLv.forEach(L0 => {
+        try{
+          const q = typeof L0.gen === 'function' ? L0.gen() : sheetOf(L0).find(i => i.kind !== 'passage');
+          if(q) got.set(L0, [Object.assign({stack:L0.stack, lv:L0.id}, q)]);
+        }catch(e){}
+      });
+      let items = [];
+      chosen.forEach(L0 => { if(got.has(L0)) items.push(...got.get(L0)); });
+      /* top up from steps without passages */
+      let guard = 0;
+      while(plainLv.length && items.filter(i => i.kind !== 'passage').length < Math.min(N, 12) && guard++ < 40){
+        const L0 = pick(plainLv);
+        try{ const q = typeof L0.gen === 'function' ? L0.gen() : (L0.build(6) || []).find(i => i.kind !== 'passage' && i.kind !== 'read' && !i.v95rev); if(q) items.push(Object.assign({stack:L0.stack, lv:L0.id}, q)); }catch(e){}
+      }
+      if(items.filter(i => i.kind !== 'passage').length >= 10){
+        items.forEach(it => { if(it.kind !== 'read') it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; });
+        if(subject === 'english' && typeof window.v94untype === 'function') items = window.v94untype({subject:'english', level:'test', items}).items;
+        sh.items = items;
+      }
+    }
+  }catch(e){ console.warn('v98 test', e); }
+  return sh;
+};
+
+/* ---------- grade-level cap: no dead end. Once the top level is mastered, each sheet reviews an earlier step ---------- */
+const CAP = {math:'C-0b', english:'F-2'};
+const kid7 = s => !!s && (s.age || 0) >= 1 && (s.age || 0) <= 7;
+const capOn = s => !!s && (s.gradeCap !== undefined ? !!s.gradeCap : kid7(s));
+function masteredCap(sub){
+  return new Set((me.history || []).filter(h => h.subject === sub && h.level === CAP[sub] && h.mastered && !h.v94old && !h.v98mix).map(h => h.d)).size >= 3;
+}
+function reviewPool(sub){
+  const list = ladder(sub), c = list.findIndex(l => l.id === CAP[sub]);
+  let from = sub === 'math' ? c - 18 : list.findIndex(l => l.id === 'C-1');
+  if(from < 0) from = Math.max(0, c - 14);
+  return list.slice(from, c).filter(l => typeof l.gen === 'function' || typeof l.build === 'function');
+}
+const build18 = buildSheet;
+window.buildSheet = buildSheet = function(subject){
+  let sh = build18(subject);
+  try{
+    if(sh && me && !sh.v89 && !sh.isTest && capOn(me) && CAP[subject] && me[subject] === CAP[subject] && sh.level === CAP[subject] && masteredCap(subject)){
+      const pool = reviewPool(subject);
+      if(pool.length){
+        me.v98rot = me.v98rot || {};
+        const k = ((me.v98rot[subject] || 0) + 1) % pool.length; me.v98rot[subject] = k;
+        const L0 = pool[(k * 7) % pool.length];         /* steps through the whole pool, so every skill comes back */
+        /* build it exactly like a normal sheet of that level, then file it under the cap level */
+        const keep = me[subject]; let rev = null;
+        me[subject] = L0.id;
+        try{ rev = build18(subject); } finally { me[subject] = keep; }
+        if(rev && rev.items && rev.items.length){
+          rev.level = CAP[subject]; rev.v98mix = L0.id; rev.skill = 'Review: ' + L0.skill;
+          sh = rev;
+        }
+      }
+    }
+  }catch(e){ console.warn('v98 mix', e); }
+  return sh;
+};
+/* a review sheet is tagged in history, and a weak review sheet never moves her down from the cap */
+const finish18 = finish;
+window.finish = finish = function(){
+  const mix = typeof sheet !== 'undefined' && sheet && sheet.v98mix, sub = mix && sheet.subject;
+  const r = finish18.apply(this, arguments);
+  try{
+    if(mix && me){
+      const h = (me.history || []).find(x => x.subject === sub);
+      if(h && h.level === CAP[sub]) h.v98mix = mix;
+      if(me[sub] !== CAP[sub]) me[sub] = CAP[sub];
+      save();
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ---------- "Read to me": a one-minute read-aloud with a grown-up, same passage all week ---------- */
+/* Benchmarks: words correct per minute, 50th percentile (Hasbrouck & Tindal, 2017): fall / winter / spring */
+const NORM = {1:[null, 29, 60], 2:[50, 84, 100], 3:[83, 97, 112], 4:[94, 120, 133]};
+const eIdx = id => ENG.findIndex(l => l.id === id);
+const reader = () => !!me && eIdx(me.english) >= eIdx('E-1') && me.v98read !== false && ((me.age || 0) <= 8 || me.v98read === true);
+const weekKey = () => dayKey(weekStartDate());
+function weekPassage(){
+  const w = me.v98flWeek;
+  if(w && w.wk === weekKey() && w.text) return w;
+  const i = eIdx(me.english);
+  let title, text;
+  if(i >= eIdx('C-1')){ const p = pickPassage(P); title = p.t; text = p.x; }
+  else {
+    /* phonics readers: six decodable sentences from the steps she has already done */
+    const S = window.V95_STEPS || {}, done = Object.keys(S).filter(id => eIdx(id) >= 0 && eIdx(id) <= i);
+    const sents = [];
+    (done.length ? done : ['E-2b']).forEach(id => (S[id] ? S[id].qs : []).forEach(q => sents.push(q[0])));
+    title = 'Sentences I can read';
+    text = shuffle(sents).slice(0, 6).join(' ') || 'The cat sat on the mat. The dog ran to the log.';
+  }
+  me.v98flWeek = {wk:weekKey(), title, text}; save();
+  return me.v98flWeek;
+}
+/* results go into the same list as the parent screen's 1-minute reading check */
+const thisWeek = () => (me.fluency || []).filter(r => r.d >= weekKey()).length;
+function ensureCard(){
+  let c = document.getElementById('cardFluency');
+  if(c) return c;
+  const after = document.getElementById('cardTogether') || document.getElementById('cardEng'); if(!after) return null;
+  c = document.createElement('button');
+  c.className = 'sheet-card v89together v98card'; c.id = 'cardFluency';
+  c.innerHTML = '<span class="lv">🎤</span><span><h3>Read to me <span class="badge v89badge">WITH A GROWN-UP</span></h3><p id="descFluency"></p></span><span class="pips" id="doneFluency"></span><span class="tick"></span>';
+  after.insertAdjacentElement('afterend', c);
+  c.onclick = () => openFluency();
+  return c;
+}
+const home18 = paintHome;
+window.paintHome = paintHome = function(){
+  home18();
+  try{
+    const c = ensureCard(); if(!c) return;
+    c.style.display = reader() ? '' : 'none';
+    if(reader()){
+      const n = thisWeek();
+      document.getElementById('descFluency').textContent = 'One minute reading out loud · same passage all week · ' + Math.min(n, 3) + ' of 3';
+      document.getElementById('doneFluency').innerHTML = dots(Math.min(n, 3), 3);
+    }
+  }catch(e){}
+};
+let FL = null;
+function openFluency(){
+  const w = weekPassage(), words = w.text.split(/\s+/).filter(Boolean);
+  FL = {title:w.title, words, miss:new Set(), start:0, secs:0, last:-1, stage:'ready', timer:null, note:''};
+  let ov = document.getElementById('v98fl');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'v98fl'; ov.className = 'v98fl'; document.body.appendChild(ov); }
+  ov.style.display = 'flex';
+  paintFluency();
+}
+function closeFluency(){ const ov = document.getElementById('v98fl'); if(ov) ov.style.display = 'none'; if(FL && FL.timer) clearInterval(FL.timer); FL = null; try{ paintHome(); }catch(e){} }
+function season(){ const m = new Date().getMonth(); return (m >= 7 && m <= 10) ? 0 : (m === 11 || m <= 2) ? 1 : 2; }
+function normLine(){
+  const age = me.age || 0; if(age < 6) return '';
+  const g = Math.max(1, Math.min(4, age - 5)), n = NORM[g], s = season(), names = ['fall','winter','spring'];
+  return '<p class="v98flnorm">Typical for grade ' + g + ': ' + names.map((nm, k) => n[k] == null ? '' : (k === s ? '<b>about ' + n[k] + ' in ' + nm + ' (now)</b>' : 'about ' + n[k] + ' in ' + nm)).filter(Boolean).join(', ') + '.</p>';
+}
+function paintFluency(){
+  const ov = document.getElementById('v98fl'); if(!ov || !FL) return;
+  const nm = (me && me.name) || 'your child';
+  const help = {ready:'Grown-up: tap Start, then ' + nm + ' reads out loud for one minute. Tap any word that is missed, skipped, or that you have to say. Self-corrections count as right.',
+    reading:'Tap a missed word (tap again to undo). It stops by itself at one minute. Tap Stop the moment ' + nm + ' finishes, if that is sooner.',
+    last:'Now tap the last word that was read.', done:''}[FL.stage];
+  let body = '<div class="v98flbox"><div class="v98flhead"><b>Read to me</b><button class="v98x" id="v98flX" aria-label="Close">✕</button></div>';
+  if(FL.stage !== 'done'){
+    body += '<div class="v98fltitle">' + H(FL.title) + '</div><p class="v98flhelp">' + (FL.note ? '<b>' + H(FL.note) + '</b> ' : '') + H(help) + '</p>';
+    body += '<div class="v98flbar">' + (FL.stage === 'ready' ? '<button class="primary" id="v98flGo">Start ▶</button>' :
+      FL.stage === 'reading' ? '<span class="v98clock" id="v98flClock">' + FL.secs + 's</span><button class="primary" id="v98flStop">Stop ■</button>' : '<span class="v98clock">Tap the last word</span>') + '</div>';
+    body += '<div class="v98fltext">' + FL.words.map((w, k) =>
+      '<span class="w' + (FL.miss.has(k) ? ' miss' : '') + (k === FL.last ? ' last' : '') + '" data-k="' + k + '">' + H(w) + '</span>').join(' ') + '</div>';
+  } else {
+    const r = FL.result;
+    body += '<div class="v98flres"><div class="v98big">' + r.wcpm + '</div><div>words correct per minute</div><p>' + r.words + ' words read, ' + r.errors + ' missed, in ' + r.secs + ' seconds · <b>' + r.acc + '% accurate</b></p>' +
+      normLine() +
+      '<p class="v98flnorm">' + (r.acc < 95 ? 'Accuracy under 95% means this passage is still hard — read it together a few times before the next check.' : 'Smooth, accurate reading matters more than speed. Reread this same passage this week and watch the number climb.') + '</p>' +
+      '<button class="primary" id="v98flDone">Done</button></div>';
+  }
+  ov.innerHTML = body + '</div>';
+  ov.querySelector('#v98flX').onclick = closeFluency;
+  const go = ov.querySelector('#v98flGo'); if(go) go.onclick = () => {
+    FL.stage = 'reading'; FL.start = Date.now(); FL.secs = 0; FL.note = '';
+    FL.timer = setInterval(() => { if(!FL) return; FL.secs = Math.round((Date.now() - FL.start) / 1000); const c = document.getElementById('v98flClock'); if(c) c.textContent = FL.secs + 's'; if(FL.secs >= 60) stop(true); }, 250);
+    paintFluency();
+  };
+  const stop = auto => {
+    if(!FL || FL.stage !== 'reading') return;
+    const el = (Date.now() - FL.start) / 1000;
+    if(!auto && el < 2) return;                          /* a double tap on Start is not a Stop */
+    clearInterval(FL.timer); FL.timer = null;
+    if(!auto && el < 15){                                 /* too short to give a fair number */
+      FL.stage = 'ready'; FL.miss = new Set(); FL.note = 'Too short to score — a check needs at least 15 seconds of reading.'; paintFluency(); return;
+    }
+    FL.secs = Math.max(15, Math.min(60, Math.round(el))); FL.stage = 'last'; paintFluency();
+  };
+  const st = ov.querySelector('#v98flStop'); if(st) st.onclick = () => stop(false);
+  ov.querySelectorAll('.v98fltext .w').forEach(s => s.onclick = () => {
+    const k = +s.dataset.k;
+    if(FL.stage === 'reading'){ FL.miss.has(k) ? FL.miss.delete(k) : FL.miss.add(k); s.classList.toggle('miss'); }
+    else if(FL.stage === 'last'){
+      FL.last = k;
+      const words = k + 1, errors = [...FL.miss].filter(j => j <= k).length;
+      const wcpm = Math.round(Math.max(0, words - errors) * 60 / FL.secs), acc = Math.round((words - errors) / words * 100);
+      FL.result = {d:dayKey(), title:FL.title, wcpm, errors, words, secs:FL.secs, acc, v98:1};
+      me.fluency = (me.fluency || []).concat([FL.result]).slice(-24); save();
+      FL.stage = 'done'; paintFluency();
+    }
+  });
+  const dn = ov.querySelector('#v98flDone'); if(dn) dn.onclick = closeFluency;
+}
+window.V98_openFluency = openFluency;
+
+/* questions about a passage are never repeated on another day without that passage
+   (missed-question repeats and the 2/7/21-day reviews both check usable()) */
+try{ const u0 = usable; window.usable = usable = function(it){ return !(it && (it.v98 || /^v98/.test(it.key || ''))) && u0(it); }; }catch(e){}
+
+/* the generic red "Directions" line is noise on these questions */
+const cell18 = cell;
+window.cell = cell = function(it, i, single, n){
+  const d = cell18(it, i, single, n);
+  try{ if(d && it && (it.v98 || /^sw:/.test(it.key || ''))){ const nt = d.querySelector('.note'); if(nt && /Directions/.test(nt.textContent)) nt.remove(); } }catch(e){}
+  return d;
+};
+})();
+
+/* =====================================================================
+   V9.8 — early-years path cleanup
+   1. Heart words: small, useful sets (a, I, the, is …) instead of "because, been, before".
+   2. Phonics after E-7: E-8 endings -s/-ing/-ed · E-8b doubling and drop-e · E-9 soft c and g ·
+      E-10 -le and two-syllable words (same small-step format as V9.5).
+   3. The hard everyday-spelling list (2A) moves to after B-3 (word meanings), where it fits.
+   4. Kindergarten math: seven repeat counting levels merged away; shapes and "longer or
+      shorter" added, as in Singapore and Common Core kindergarten.
+   ===================================================================== */
+(function(){
+'use strict';
+const H = s => esc(String(s == null ? '' : s));
+
+/* ---------- 1. heart words ---------- */
+const SETS = [
+  ['a','I','the','is','to','and'],
+  ['was','of','said','you','are','he','she'],
+  ['they','have','do','what','where','we','my'],
+  ['come','some','one','two','were','there','here']
+];
+const ALLH = SETS.flat();
+/* wrong answers come from these same early words, same first letter first (the / to / they), so she looks past the first letter */
+const HOMO = {to:['two'], two:['to'], there:['their'], one:['won']};   /* never offer two words that sound the same */
+function heartChoices(w, upto){
+  const lw = w.toLowerCase(), base = upto ? SETS.slice(0, upto).flat() : ALLH;
+  let pool = base.filter(x => x.toLowerCase() !== lw && !(HOMO[lw] || []).includes(x.toLowerCase()));
+  if(pool.length < 4) pool = ALLH.filter(x => x.toLowerCase() !== lw && !(HOMO[lw] || []).includes(x.toLowerCase()));
+  const clash = (x, got) => got.some(g => (HOMO[g.toLowerCase()] || []).includes(x.toLowerCase()));
+  const picks = [];
+  shuffle(pool.filter(x => x[0].toLowerCase() === lw[0])).forEach(x => { if(picks.length < 2 && !clash(x, picks)) picks.push(x); });
+  let guard = 0;
+  while(picks.length < 2 && guard++ < 50){ const x = pick(pool); if(!picks.includes(x) && !clash(x, picks)) picks.push(x); }
+  return shuffle([w].concat(picks));
+}
+try{
+  SETS.forEach((set, k) => { if(SIGHT_SETS[k]) SIGHT_SETS[k].splice(0, SIGHT_SETS[k].length, ...set); });
+  const hh = window.v85heartHTML || (w => H(w));
+  ENG.filter(L => /^4A-[1-5]$/.test(L.id)).forEach(L => {
+    const i = +L.id.slice(3), set = i === 5 ? ALLH : SETS[i - 1];
+    L.build = n => Array.from({length:n}, () => { const w = pick(set), opts = heartChoices(w, i === 5 ? 0 : i);
+      return {kind:'choice', say:w, q:'Tap the word you hear', opts, a:opts.indexOf(w), key:'sw:' + w}; });
+    if(i === 5){
+      L.skill = 'Heart words, all sets mixed';
+      if(L.lesson){ L.lesson.demo = '<div class="say">' + ['said','they','were'].map(hh).join(' &nbsp; ') + '</div><div class="cap">All four sets, mixed up.</div>'; }
+    } else {
+      L.skill = 'Heart words, set ' + i + ': ' + set.join(', ');
+      if(L.lesson){ L.lesson.title = 'Heart words — set ' + i;
+        L.lesson.demo = '<div class="say">' + set.slice(0, 3).map(hh).join(' &nbsp; ') + '</div><div class="cap">Sound out what you can. The ♥ part you learn by heart.</div>'; }
+    }
+  });
+}catch(e){ console.warn('v98 heart words', e); }
+
+/* ---------- 2. phonics after E-7 ---------- */
+const S = window.V95_STEPS, levelFor = window.V95_levelFor;
+if(S && levelFor){
+S['E-8'] = {skill:'Endings: -s, -ing and -ed', pat:['s','ing','ed'],
+  lesson:['Word endings', 'Read the base word, then the ending', 'jump + ing → <b>jumping</b> &nbsp; jump + ed → <b>jumped</b>',
+    ['Cover the ending and read the base word.','Add the ending: -s, -ing, or -ed.','-ed can sound like /t/ (jumped), /d/ (played) or /ed/ (melted).'],
+    'Have her cover the ending with a finger, read the base word, then slide the finger off. -ed tells it already happened; -ing tells it is happening now.'],
+  words:[['fishing','🎣',['wishing','fixing']],['singing','🎤',['ringing','stinging']],['camping','🏕️',['stamping','cramping']],['reading','📖',['resting','reaching']],
+    ['jumped','',['jumps','jumping']],['kicked','',['kicks','kicking']],['melted','',['melts','melting']],['played','',['plays','playing']],
+    ['helping','',['helped','helps']],['rested','',['rests','resting']],['sleeps','',['sleeping','slept']]],
+  cloze:[['Yesterday I ___ the ball.','kicked','kicks','kicking'],['The dog is ___ in the yard right now.','playing','plays','played'],
+    ['Yesterday the snowman ___ in the sun.','melted','melting','melts'],['Dad ___ me fix my bike last night.','helped','helps','helping'],
+    ['We are ___ a song right now.','singing','sings','sang'],['Last week we ___ by the lake.','camped','camping','camps']],
+  qs:[['Kim jumped into the pond and splashed her dad.','What did Kim do?','jumped into the pond','played in the sand','rested on a chair'],
+    ['The kids are fishing at the lake.','What are the kids doing now?','fishing','camping','sleeping'],
+    ['The snowman melted when the sun came out.','What happened to the snowman?','it melted','it jumped','it played'],
+    ['Max played catch and then rested on the grass.','What did Max do after catch?','rested on the grass','went fishing','sang a song']]};
+S['E-8b'] = {skill:'Doubling and drop the e: hopping, hoping', pat:['double','drop e'],
+  lesson:['Double or drop?', 'Short vowel: double. Silent e: drop it.', 'hop → <b>hopping</b> &nbsp; hope → <b>hoping</b>',
+    ['Short vowel and one consonant at the end (hop)? Double it: hopping.','Silent e at the end (hope)? Drop the e: hoping.','The double letter keeps the vowel short.'],
+    'This is why "hopping" and "hoping" mean different things. Write both and let her find the base word of each. Reading comes first; spelling them will follow.'],
+  words:[['hopping','🐇',['hoping','hopped']],['running','🏃',['rubbing','humming']],['skating','⛸️',['skated','skipping']],['swimming','🏊',['swinging','skimming']],
+    ['hoping','',['hopping','hoped']],['taping','',['tapping','taped']],['tapping','',['taping','tapped']],['baked','',['backed','bakes']],
+    ['stopped','',['stepped','stops']],['riding','',['ridding','rides']],['shopping','',['shipping','shaping']],['smiled','',['smelled','smiles']]],
+  cloze:[['The frog is ___ across the yard.','hopping','hoping','hopped'],['I am ___ we can go to the park.','hoping','hopping','hopped'],
+    ['Last night Mom ___ a cake.','baked','backed','bakes'],['Yesterday the bus ___ at the corner.','stopped','stepped','stops'],
+    ['We went ___ at the mall.','shopping','shipping','shaping'],['She is ___ her bike to the park.','riding','ridding','rides']],
+  qs:[['The frog was hopping, and Lin was hoping to catch it.','What was the frog doing?','hopping','hoping','sleeping'],
+    ['Dad baked a cake and we ate it.','What did Dad do?','baked a cake','backed up the van','sold a cake'],
+    ['The kids were skating on the pond.','Where were the kids skating?','on the pond','on the road','in the gym'],
+    ['Ana smiled when the rain stopped.','When did Ana smile?','when the rain stopped','when it started to rain','at bedtime']]};
+S['E-9'] = {skill:'Soft c and soft g: cell, gem', pat:['ce','ci','cy','ge','gi','gy'],
+  lesson:['Soft c and soft g', 'Before e, i or y: c says /s/, g often says /j/', 'c + e + ll → <b>cell</b> &nbsp; p + a + ge → <b>page</b>',
+    ['Look at the letter after c or g.','e, i or y after it? c says /s/, g says /j/.','Otherwise c says /k/ and g says /g/ (cat, gum).'],
+    'Sort words into two piles with her: cat/cent, gum/gem. The letter after c or g decides. (g has exceptions like "get" and "girl" — those are fine to just know.)'],
+  words:[['cell','',['sell','cent']],['rice','🍚',['rich','ride']],['mice','🐭',['nice','mile']],['ice','🧊',['ace','is']],
+    ['gem','💎',['gum','get']],['cage','',['cake','came']],['page','',['pace','pad']],['dance','💃',['dice','dancer']],
+    ['face','',['fake','fact']],['germ','',['gum','term']],['race','',['rack','rake']],['cent','',['sent','can']],['fence','',['fend','fed']]],
+  cloze:[['We eat ___ with our curry.','rice','rich','ride'],['The bird sat in its ___.','cage','cake','came'],
+    ['Turn the ___ of the book.','page','pace','pass'],['Three blind ___ ran away.','mice','nice','mile'],
+    ['Put some ___ in your drink.','ice','ace','is'],['Wash your hands to get rid of every ___.','germ','gum','gem']],
+  qs:[['The mice ran into the cage.','Where did the mice run?','into the cage','into the rice','onto the page'],
+    ['Ben found a red gem in the sand.','What did Ben find?','a gem','a cent','a cage'],
+    ['We will dance on the stage.','What will we do on the stage?','dance','sing','eat rice'],
+    ['Put the ice in the cage for the bird.','Where does the ice go?','in the cage','on the page','in the rice']]};
+S['E-10'] = {skill:'-le and two-syllable words', pat:['le','2 syllables'],
+  lesson:['Two parts', 'Split the word, read each part', 'rab | bit → <b>rabbit</b> &nbsp; can | dle → <b>candle</b>',
+    ['Find the vowels: each part has one.','Split between the two middle consonants: rab | bit, nap | kin.','-le at the end: the consonant before it goes with it (can | dle, pud | dle).'],
+    'Clap the parts together: "rab-bit", "pump-kin". Cover one part with a finger, read the other, then put them together.'],
+  words:[['candle','🕯️',['handle','cannon']],['apple','🍎',['ankle','paddle']],['turtle','🐢',['tickle','turnip']],['puzzle','🧩',['puddle','nuzzle']],
+    ['rabbit','🐇',['ribbon','rocket']],['basket','🧺',['blanket','bottle']],['muffin','',['mitten','puffin']],['kitten','🐱',['mitten','bitten']],
+    ['pumpkin','🎃',['napkin','pumping']],['sunset','',['sunlit','upset']],['jungle','',['juggle','jingle']],['pencil','✏️',['pedal','kennel']],['napkin','',['pumpkin','nap']],['puddle','',['paddle','puzzle']]],
+  cloze:[['Blow out the ___ on the cake.','candle','handle','cannon'],['The ___ hid in its shell.','turtle','tickle','tumble'],
+    ['We carved a ___ for fall.','pumpkin','napkin','pumping'],['Put the eggs in the ___.','basket','blanket','bottle'],
+    ['The ___ played with a ball of yarn.','kitten','mitten','bitten'],['Wipe your hands on a ___.','napkin','pumpkin','nap']],
+  qs:[['The rabbit hopped past the puddle.','What did the rabbit hop past?','the puddle','the candle','the basket'],
+    ['We ate an apple muffin at sunset.','When did we eat?','at sunset','at lunch','in the morning'],
+    ['The kitten sat in the basket by the candle.','Where did the kitten sit?','in the basket','in the puddle','on the turtle'],
+    ['The turtle did a puzzle.','What did the turtle do?','a puzzle','a dance','a race']]};
+}
+
+/* ---------- 4. kindergarten math ---------- */
+const ring = (d, n) => '<span class="v98ln" style="width:' + (d * 26) + 'px;background:' + n + '"></span>';
+function kShapes(){
+  const shapes = [['circle','<svg viewBox="0 0 100 100" class="v98ks"><circle cx="50" cy="50" r="40"/></svg>'],
+    ['square','<svg viewBox="0 0 100 100" class="v98ks"><rect x="14" y="14" width="72" height="72"/></svg>'],
+    ['triangle','<svg viewBox="0 0 100 100" class="v98ks"><polygon points="50,10 92,88 8,88"/></svg>'],
+    ['rectangle','<svg viewBox="0 0 120 100" class="v98ks"><rect x="8" y="26" width="104" height="48"/></svg>']];
+  const t = shapes[rnd(4)], turn = [0, 0, 15, -20, 30][rnd(5)], sc = [0.7, 0.85, 1][rnd(3)];
+  const vary = svg => svg.replace('class="v98ks"', 'class="v98ks" style="transform:rotate(' + turn + 'deg) scale(' + sc + ')"');
+  if((me && (me.age || 0) > 5) && Math.random() < .5){
+    t[1] = vary(t[1]);
+    const opts = shuffle(shapes.map(s => s[0]));
+    return {kind:'choice', v98:1, q:t[1] + 'What shape is this?', opts, a:opts.indexOf(t[0]), key:'ks:' + t[0], say:'What shape is this?', spkLabel:'Hear it', audioRate:0.85,
+      why:t[0] === 'circle' ? 'It is round with no corners: a circle.' : t[0] === 'triangle' ? 'It has 3 sides: a triangle.' : t[0] === 'square' ? '4 sides all the same length, and 4 square corners: a square.' : '4 sides and 4 square corners, 2 long sides and 2 short sides: a rectangle.'};
+  }
+  const opts = shuffle(shapes.slice()).slice(0, 3); if(!opts.includes(t)) opts[rnd(3)] = t;
+  return {kind:'pic', v98:1, q:'Tap the ' + t[0] + '.', opts:opts.map(s => vary(s[1])), a:opts.indexOf(t), key:'ksp:' + t[0], say:'Tap the ' + t[0] + '.', spkLabel:'Hear it', mode:'story', audioRate:0.85};
+}
+function kLength(){
+  let a = 2 + rnd(7), b = 2 + rnd(7); while(b === a) b = 2 + rnd(7);
+  const longer = Math.random() < .6, word = longer ? 'longer' : 'shorter';
+  const ans = longer ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
+  /* sometimes the two do not start at the same place: look at both ends */
+  const off = Math.random() < .4 ? [rnd(3), rnd(3)] : [0, 0];
+  let k = 0;
+  const bar = (d, c) => '<span style="display:inline-block;width:' + (off[k++] * 26) + 'px"></span>' + ring(d, c);
+  return {kind:'pic', v98:1, q:'Which one is ' + word + '?', opts:[bar(a, '#f08c00'), bar(b, '#3b5bdb')], a:ans, key:'kl:' + a + ':' + b + word,
+    say:'Which one is ' + word + '?', spkLabel:'Hear it', mode:'story', audioRate:0.85};
+}
+const KNEW = [
+  {id:'5A-4s', skill:'Shapes: circle, square, triangle, rectangle', n:SHEET_N, sct:300, audio:1, v98:1, gen:kShapes,
+   lesson:{title:'Shapes', sub:'Circles are round; the others have corners', demo:'<div class="say">● ■ ▲ ▬</div>',
+     steps:['A circle is round, with no corners.','A triangle has 3 sides and 3 corners.','A rectangle has 4 sides and 4 square corners. A square is a rectangle with all 4 sides the same.'],
+     tip:'Go on a shape hunt: plates are circles, windows are rectangles, pizza slices are triangles.'}},
+  {id:'5A-4l', skill:'Longer or shorter', n:SHEET_N, sct:300, audio:1, v98:1, gen:kLength,
+   lesson:{title:'Longer or shorter', sub:'Line them up at the same start', demo:'<div class="cap">Line up the ends, then see which one sticks out further.</div>',
+     steps:['Look where both things start.','See which one goes further.','That one is longer. The other one is shorter.'],
+     tip:'Compare spoons, shoes and crayons side by side. Always line up one end first — that is the key idea of measuring.'}}
+];
+
+/* ---------- install and one-time moves ---------- */
+const DROP_M = {'6A-2':'6A-6', '6A-3':'6A-8', '5A-2':'5A-3'};
+function install(){
+  if(ENG.some(l => l.id === 'E-10')) return;
+  const at = (list, id) => list.findIndex(l => l.id === id);
+  if(S && levelFor){
+    const i7 = at(ENG, 'E-7');
+    if(i7 >= 0) ENG.splice(i7 + 1, 0, levelFor('E-8'), levelFor('E-8b'), levelFor('E-9'), levelFor('E-10'));
+  }
+  /* 2A spelling list moves to after B-3 */
+  const twoA = ENG.filter(l => /^2A-\d+$/.test(l.id));
+  twoA.forEach(l => ENG.splice(at(ENG, l.id), 1));
+  const b3 = at(ENG, 'B-3'); if(b3 >= 0) ENG.splice(b3 + 1, 0, ...twoA);
+  /* kindergarten math */
+  Object.keys(DROP_M).forEach(id => { const i = at(MATH, id); if(i >= 0) MATH.splice(i, 1); });
+  const im = at(MATH, '5A-4m'); if(im >= 0) MATH.splice(im + 1, 0, ...KNEW);
+}
+install();
+
+const migrate18 = migrate;
+window.migrate = migrate = function(){
+  /* removed counting levels: map to the next kept one before anything else checks the level */
+  try{ (DB.students || []).forEach(s => { if(DROP_M[s.math]){ s.math = DROP_M[s.math]; if(s.testDue) delete s.testDue.math; } }); }catch(e){}
+  migrate18();
+  if(DB.v98) return;
+  DB.v98 = dayKey();
+  (DB.students || []).forEach(s => {
+    try{
+      if(s.v98) return; s.v98 = dayKey();
+      /* the hard spelling list moved later: anyone on it does the new phonics steps, then word endings */
+      if(/^2A-\d+$/.test(s.english || '')){ s.english = 'E-8'; if(s.testDue) delete s.testDue.english; }
+    }catch(e){}
+  });
+};
+
+/* "knows through 30" used to point at the removed 1–30 review; it now starts at 31–40 */
+try{
+  window.setMathKnownTo30 = function(){
+    if(!me) return;
+    me.math = '5A-3'; me.testDue = me.testDue || {}; delete me.testDue.math; save();
+    alert('Math is set to start teaching 31 to 40. Reading progress was not changed.');
+    try{ paintParent(); }catch(e){}
+  };
+}catch(e){}
+
+/* the everyday-spelling list (2A) now comes after B-3. A child who already mastered a 2A set
+   before this update does not repeat it. */
+function skipDone2A(s){
+  if(!s || !s.v98) return false;
+  let moved = false, guard = 0;
+  while(/^2A-\d+$/.test(s.english || '') && guard++ < 5){
+    const id = s.english;
+    const done = (s.history || []).some(h => h.subject === 'english' && h.level === id && h.mastered && !h.v94old && h.d <= s.v98);
+    if(!done) break;
+    const i = ENG.findIndex(l => l.id === id), nx = ENG[i + 1];
+    if(!nx) break;
+    s.english = nx.id; moved = true;
+  }
+  return moved;
+}
+const finish18 = finish;
+window.finish = finish = function(){
+  const r = finish18.apply(this, arguments);
+  try{ if(me && skipDone2A(me)) save(); }catch(e){}
+  return r;
+};
+
+/* the length choices stack full-width, lined up on the left, so the ends really can be compared */
+const cell18 = cell;
+window.cell = cell = function(it, i, single, n){
+  const d = cell18(it, i, single, n);
+  try{ if(d && it && /^kl:/.test(it.key || '')) d.classList.add('v98len'); }catch(e){}
+  return d;
 };
 })();
 

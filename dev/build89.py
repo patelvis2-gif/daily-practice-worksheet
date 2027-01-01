@@ -12,9 +12,18 @@ def rep(a, b, count=1):
     assert n == count, (a[:80], n)
     out = out.replace(a, b)
 
+# restoring a backup runs the same one-time moves as opening the app
+rep("      DB = d; me = DB.students[0] || null; save();", "      DB = d; try{ migrate(); }catch(e){} me = DB.students[0] || null; save();")
+# the Write together intro fits the paragraph step at D levels
+# tall writing pads for paragraphs: about 52px per line
+rep("padCard(it, 150)", "padCard(it, (it.rows || 2) > 2 ? it.rows * 52 : 150)")
+# no fake "Here is the word ___." clue when there is no real sentence for a word
+rep("  if(!sentence || !new RegExp('\\\\b'+w+'\\\\b','i').test(sentence)) return '';", "  if(!sentence || /^Here is the word /.test(sentence) || !new RegExp('\\\\b'+w+'\\\\b','i').test(sentence)) return '';")
+# a hidden passage marker keeps a Read & prove sheet grouped with its story without showing the text twice
+rep("        const p = document.createElement('div'); p.className = 'passage';", "        const p = document.createElement('div'); p.className = 'passage' + (it.v98hide ? ' v98hide' : '');")
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V9.7')
-rep('Daily Practice V8.8', 'Daily Practice V9.7')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.8')
+rep('Daily Practice V8.8', 'Daily Practice V9.8')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
@@ -52,7 +61,8 @@ tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n' +
         (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n' +
         (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n' +
-        (d / 'v96-math.js').read_text() + '\n' + (d / 'v97-phonics.js').read_text() + '\n</script>\n')
+        (d / 'v96-math.js').read_text() + '\n' + (d / 'v97-phonics.js').read_text() + '\n' +
+        (d / 'v98-passages.js').read_text() + '\n' + (d / 'v98-reading.js').read_text() + '\n' + (d / 'v98-early.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'
