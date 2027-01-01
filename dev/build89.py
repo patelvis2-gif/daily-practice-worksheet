@@ -62,7 +62,7 @@ tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n' +
         (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n' +
         (d / 'v96-math.js').read_text() + '\n' + (d / 'v97-phonics.js').read_text() + '\n' +
-        (d / 'v98-passages.js').read_text() + '\n' + (d / 'v98-reading.js').read_text() + '\n' + (d / 'v98-early.js').read_text() + '\n' + (d / 'v99-math.js').read_text() + '\n</script>\n')
+        (d / 'v98-passages.js').read_text() + '\n' + (d / 'v98-reading.js').read_text() + '\n' + (d / 'v98-early.js').read_text() + '\n' + (d / 'v99-math.js').read_text() + '\n' + (d / 'v99b-math.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'
