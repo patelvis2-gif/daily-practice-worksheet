@@ -105,7 +105,7 @@ window.buildTest = buildTest = function(subject){
     const list = ladder(subject), all = st ? st.ids.map(id => list.find(l => l.id === id)).filter(Boolean) : [];
     /* only the steps she has reached: a test never asks about a step still to come */
     const at = all.findIndex(l => l.id === me[subject]), levels = at >= 0 ? all.slice(0, at + 1) : all;
-    if(levels.length > 10 || (subject === 'english' && levels.length > 4 && levels.some(l => l.v98))){
+    if(levels.length > 10 || (subject === 'english' && levels.length > 1 && levels.some(l => l.v98))){
       const N = 20, cut = Math.floor(levels.length * 2 / 3);
       const want = new Set(levels.slice(cut).concat(shuffle(levels.slice(0, cut))).slice(0, N));
       const chosen = levels.filter(l => want.has(l));
@@ -119,9 +119,14 @@ window.buildTest = buildTest = function(subject){
       const inTest = new Set();
       spread.forEach(L0 => {
         try{
-          const b = sheetOf(L0), k0 = b.findIndex(i => i.kind === 'passage' || i.kind === 'read'), grp = [b[k0]];
+          if(inTest.size >= 3) return;   /* at most 3 stories */
+          const b = sheetOf(L0), starts = b.map((it, k) => it.kind === 'passage' ? k : -1).filter(k => k >= 0);
+          if(!starts.length && b[0]) starts.push(0);
+          /* each sheet has two passages: take the first one not already in this test */
+          const k0 = starts.find(k => !inTest.has(b[k].title));
+          if(k0 === undefined) return;
+          const grp = [b[k0]];
           for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
-          if(inTest.size >= 3 || inTest.has(grp[0].title)) return;   /* at most 3 stories, never the same one twice */
           inTest.add(grp[0].title);
           got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
         }catch(e){}
@@ -140,7 +145,7 @@ window.buildTest = buildTest = function(subject){
         const L0 = pick(plainLv);
         try{ const q = typeof L0.gen === 'function' ? L0.gen() : (L0.build(6) || []).find(i => i.kind !== 'passage' && i.kind !== 'read' && !i.v95rev); if(q) items.push(Object.assign({stack:L0.stack, lv:L0.id}, q)); }catch(e){}
       }
-      if(items.filter(i => i.kind !== 'passage').length >= 10){
+      if(items.filter(i => i.kind !== 'passage').length >= (plainLv.length ? 10 : 6)){
         items.forEach(it => { if(it.kind !== 'read') it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; });
         if(subject === 'english' && typeof window.v94untype === 'function') items = window.v94untype({subject:'english', level:'test', items}).items;
         sh.items = items;

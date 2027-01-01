@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V9.9</title>
+<title>Daily Practice — V10.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V9.9</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V10.0</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -12025,7 +12025,7 @@ window.buildTest = buildTest = function(subject){
     const list = ladder(subject), all = st ? st.ids.map(id => list.find(l => l.id === id)).filter(Boolean) : [];
     /* only the steps she has reached: a test never asks about a step still to come */
     const at = all.findIndex(l => l.id === me[subject]), levels = at >= 0 ? all.slice(0, at + 1) : all;
-    if(levels.length > 10 || (subject === 'english' && levels.length > 4 && levels.some(l => l.v98))){
+    if(levels.length > 10 || (subject === 'english' && levels.length > 1 && levels.some(l => l.v98))){
       const N = 20, cut = Math.floor(levels.length * 2 / 3);
       const want = new Set(levels.slice(cut).concat(shuffle(levels.slice(0, cut))).slice(0, N));
       const chosen = levels.filter(l => want.has(l));
@@ -12039,9 +12039,14 @@ window.buildTest = buildTest = function(subject){
       const inTest = new Set();
       spread.forEach(L0 => {
         try{
-          const b = sheetOf(L0), k0 = b.findIndex(i => i.kind === 'passage' || i.kind === 'read'), grp = [b[k0]];
+          if(inTest.size >= 3) return;   /* at most 3 stories */
+          const b = sheetOf(L0), starts = b.map((it, k) => it.kind === 'passage' ? k : -1).filter(k => k >= 0);
+          if(!starts.length && b[0]) starts.push(0);
+          /* each sheet has two passages: take the first one not already in this test */
+          const k0 = starts.find(k => !inTest.has(b[k].title));
+          if(k0 === undefined) return;
+          const grp = [b[k0]];
           for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
-          if(inTest.size >= 3 || inTest.has(grp[0].title)) return;   /* at most 3 stories, never the same one twice */
           inTest.add(grp[0].title);
           got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
         }catch(e){}
@@ -12060,7 +12065,7 @@ window.buildTest = buildTest = function(subject){
         const L0 = pick(plainLv);
         try{ const q = typeof L0.gen === 'function' ? L0.gen() : (L0.build(6) || []).find(i => i.kind !== 'passage' && i.kind !== 'read' && !i.v95rev); if(q) items.push(Object.assign({stack:L0.stack, lv:L0.id}, q)); }catch(e){}
       }
-      if(items.filter(i => i.kind !== 'passage').length >= 10){
+      if(items.filter(i => i.kind !== 'passage').length >= (plainLv.length ? 10 : 6)){
         items.forEach(it => { if(it.kind !== 'read') it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; });
         if(subject === 'english' && typeof window.v94untype === 'function') items = window.v94untype({subject:'english', level:'test', items}).items;
         sh.items = items;
@@ -12953,6 +12958,344 @@ window.initStages = initStages = function(){
 };
 try{ initStages(); }catch(e){}
 /* the generic red "Directions" line is noise on these picture questions (the v99 cell hook covers v99 items) */
+})();
+
+/* V10.0 — reading passages for grades 3–5 (original text).
+   lv: 3, 4 or 5 (grade). g: 'story' | 'info'.
+   m  main idea [right, too narrow, wrong]          d  key detail [q, right, wrong, wrong]
+   i  inference [q, right, wrong, wrong, [proof sentence numbers from 0 over V98_SPLIT(x)]]
+   v  word in context [word, right, wrong, wrong]   u  summary [right, stops early, wrong detail]
+   stories:  th theme [right, wrong, wrong] · ct character [q, right, wrong, wrong, [proof]] ·
+             fl figurative phrase [phrase as in text, meaning, wrong, wrong] · fd [phrase, device]
+   info:     ts structure [right, wrong, wrong] · ap author's purpose [right, wrong, wrong]          */
+window.V100_PASSAGES = [
+/* ----------------------------- grade 3 ----------------------------- */
+{t:'The Science Fair Volcano', g:'story', lv:3, x:'Marcus had built the best volcano in the whole third grade. It was made of clay, painted dark brown, and it stood as tall as his lunchbox. The night before the science fair, he tested it one last time. He poured in the baking soda, added the vinegar, and waited. Nothing happened. Marcus stared at the silent volcano while his stomach sank like a stone. His older sister, Keisha, peeked into the kitchen. Instead of laughing, she asked him what had changed since his last test. Marcus thought hard. Then he remembered that he had used a new bottle of vinegar from the back of the cupboard. Keisha held the bottle up to the light and squinted at the label. It was not vinegar at all. It was water that Dad had saved in an old bottle. Marcus grabbed the real vinegar, and this time red foam bubbled over the top and ran down the sides. The next day, Marcus told the judges about the mistake and how he found it. One judge smiled and said that finding a problem is what real scientists do.',
+ m:['Marcus solves a problem with his volcano by thinking carefully about what changed.','Marcus paints his clay volcano a dark brown color.','Marcus wins first prize because his volcano is the tallest.'],
+ d:['What was really inside the bottle Marcus used?','water','old vinegar','red paint'],
+ i:['Why did the judge smile at Marcus?','the judge liked that he figured out his mistake','the judge thought the volcano was funny','the judge knew his sister',['told the judges about the mistake','finding a problem is what real scientists do']],
+ v:['squinted','looked with eyes partly closed','laughed out loud','shook quickly'],
+ u:['Marcus’s volcano failed, but with his sister’s question he found the wrong bottle, fixed it, and explained it to the judges.','Marcus built a tall clay volcano, and the night before the fair it would not bubble.','Marcus’s volcano failed, so he made a poster about clay instead.'],
+ th:['Finding and fixing a mistake is part of learning.','Older sisters always know the answers.','It is better to skip a test than to fail it.'],
+ ct:['Which word best describes Keisha?','helpful','bossy','careless',['Instead of laughing','held the bottle up to the light']],
+ fl:['his stomach sank like a stone','he felt a heavy, sudden worry','he was very hungry','he swallowed a rock'], fd:['his stomach sank like a stone','simile']},
+{t:'Sea Otters', g:'info', lv:3, x:'Sea otters live in the cold ocean along the coasts of the North Pacific. Unlike most sea animals, they do not have a thick layer of fat to keep them warm. Instead, they have the thickest fur of any animal on Earth. A patch of otter fur the size of a postage stamp can hold more hairs than there are people in a big city. Air gets trapped in the fur, and this layer of air keeps the water away from the otter’s skin. To keep their fur working, sea otters spend hours every day cleaning and fluffing it. Sea otters are also tool users. An otter will float on its back, place a flat rock on its chest, and smash a clam or sea urchin against it until the shell cracks. Some otters even keep a favorite rock in a loose pocket of skin under their arm. Sea otters help the ocean, too. They eat sea urchins, which munch on giant kelp. When there are enough otters, the kelp forests stay healthy, and many fish have a place to live.',
+ m:['Sea otters have special ways to stay warm, find food, and help the ocean.','Some sea otters keep a favorite rock under their arm.','Sea otters stay warm with a thick layer of fat.'],
+ d:['What keeps water away from a sea otter’s skin?','a layer of air trapped in its fur','a layer of thick fat','a coat of sticky oil'],
+ i:['What might happen to a kelp forest if the sea otters disappeared?','sea urchins could eat too much of the kelp','the kelp would grow faster','more otters would move in',['They eat sea urchins','the kelp forests stay healthy']],
+ v:['trapped','held in and unable to get out','washed away','made very cold'],
+ u:['Sea otters stay warm with thick fur, crack shells with rocks, and protect kelp forests by eating urchins.','Sea otters live in the cold ocean and have the thickest fur of any animal.','Sea otters build nests out of kelp and hide there in the winter.'],
+ ts:['It describes several facts about one animal.','It tells a story in order from start to finish.','It compares two animals side by side.'],
+ ap:['to inform readers about how sea otters live','to persuade readers to buy a pet otter','to entertain readers with a made-up otter story']},
+{t:'The Lost Lunchbox', g:'story', lv:3, x:'When the lunch bell rang, Priya opened her cubby and froze. Her purple lunchbox was gone. She checked under the bench, inside her backpack, and behind the coat rack. Her friend Ben offered half of his sandwich, but Priya shook her head. She wanted to solve the mystery. First, she asked her teacher, Mr. Ruiz, if anyone had turned in a lunchbox. No one had. Next, she thought about where she had been that morning. She had gone to music class, the library, and the nurse’s office for a bandage. Priya walked to each room and asked politely. The music teacher had not seen it. The librarian had not seen it either. At the nurse’s office, Nurse Kim laughed and pointed to a chair. There sat the purple lunchbox, right where Priya had set it down while she got her bandage. Priya thanked her and hurried back to the lunchroom. She still had ten minutes to eat. Ben grinned and said she should become a detective when she grows up.',
+ m:['Priya retraces her steps to find her missing lunchbox.','Ben offers Priya half of his sandwich.','Priya’s lunchbox is stolen by another student.'],
+ d:['Where did Priya finally find her lunchbox?','in the nurse’s office','in the library','under the bench'],
+ i:['Why did Priya turn down Ben’s sandwich?','she wanted to find her own lunch first','she did not like his sandwich','she was not hungry at all',['She wanted to solve the mystery']],
+ v:['politely','in a kind, respectful way','very loudly','in a hurry'],
+ u:['Priya’s lunchbox went missing, so she retraced her morning and found it in the nurse’s office in time to eat.','Priya’s lunchbox went missing, so she asked her teacher and checked under the bench.','Priya’s lunchbox went missing, so she ate Ben’s sandwich and forgot about it.'],
+ th:['Thinking step by step can help you solve a problem.','Friends should always share their food.','Losing things is never your own fault.'],
+ ct:['Which word best describes Priya?','determined','lazy','rude',['She checked under the bench','Priya walked to each room']],
+ fl:['she should become a detective','she was good at solving mysteries','she should work at a school','she asked too many questions'], fd:null},
+{t:'How Bees Talk', g:'info', lv:3, x:'Honeybees cannot speak, but they have a clever way to share news. When a worker bee finds a good patch of flowers, she flies back to the hive to tell the other bees where it is. She does this with a dance. If the flowers are close to the hive, the bee does a round dance. She runs in small circles, first one way and then the other. This tells the other bees to search nearby. If the flowers are far away, the bee does a waggle dance. She runs in a straight line while shaking her body from side to side, then loops around and does it again. The direction of the straight line shows which way to fly, compared with the direction of the sun. The longer the waggle lasts, the farther away the flowers are. The other bees crowd close, touching the dancer with their antennae to feel her moves in the dark hive. They also smell the flowers on her body. Then they fly off to find the food themselves.',
+ m:['Honeybees use dances to tell other bees where to find flowers.','The waggle dance shows which way to fly.','Honeybees buzz loudly to call other bees to the flowers.'],
+ d:['What does a long waggle tell the other bees?','the flowers are far away','the flowers are very sweet','the flowers are close by'],
+ i:['Why do the bees touch the dancer with their antennae?','it is too dark in the hive to see the dance','they want to clean her','they are trying to stop her',['touching the dancer with their antennae']],
+ v:['crowd','gather closely together','fly away','sleep'],
+ u:['A bee that finds flowers does a round dance for near flowers or a waggle dance that shows direction and distance for far ones.','A bee that finds a good patch of flowers flies back to the hive to share the news.','Bees sing songs in the hive so the queen knows where the flowers are.'],
+ ts:['It compares two kinds of bee dances and what each one means.','It tells a story about one bee’s whole life.','It gives steps for building a beehive.'],
+ ap:['to explain how honeybees share where food is','to convince readers to become beekeepers','to tell a funny story about a dancing bee']},
+{t:'Grandpa’s Garden', g:'story', lv:3, x:'Every spring, Grandpa planted a garden behind his little yellow house, and every spring Luis helped. This year was different. Grandpa had hurt his back and could not bend down to dig. He sat in a lawn chair with a cup of tea, looking at the empty dirt like it was a blank page. Luis decided he would do the digging himself. Grandpa told him how deep to make each hole and how far apart to space the seeds. Luis’s arms ached, and his sneakers filled with dirt, but he kept going. He planted tomatoes in one row, beans in another, and sunflowers along the fence. Every afternoon after school, he watered the rows while Grandpa told stories about the farm he grew up on. In July, the sunflowers grew taller than Luis. Grandpa stood up slowly from his chair and walked to the fence. He put his hand on Luis’s shoulder and said this was the best garden he had ever seen. Luis thought it was the best summer he had ever had.',
+ m:['Luis takes over the garden when Grandpa is hurt, and they grow closer.','Luis plants sunflowers along the fence.','Grandpa grows a garden by himself every spring.'],
+ d:['Why couldn’t Grandpa dig this year?','he had hurt his back','he was away on a trip','the ground was frozen'],
+ i:['How did Grandpa feel about the garden at the end?','proud and thankful','worried and upset','bored and sleepy',['put his hand on Luis’s shoulder']],
+ v:['ached','hurt with a dull pain','felt strong','grew longer'],
+ u:['When Grandpa hurt his back, Luis planted and watered the garden with Grandpa’s help, and it grew into their best garden.','When Grandpa hurt his back, Luis decided to dig the holes for the garden himself.','When Grandpa hurt his back, they bought vegetables at the store instead.'],
+ th:['Helping someone you love can make you both happy.','Gardening is too hard for kids.','You should only plant flowers, not food.'],
+ ct:['Which word best describes Luis?','hardworking','impatient','selfish',['Luis’s arms ached','he watered the rows']],
+ fl:['looking at the empty dirt like it was a blank page','seeing it as a place waiting to be filled','thinking the dirt was paper','wanting to write a letter'], fd:['like it was a blank page','simile']},
+{t:'Why Do We Have Seasons?', g:'info', lv:3, x:'Many people think it is warmer in summer because Earth is closer to the sun. That is not the reason. Earth’s seasons happen because Earth is tilted. Imagine a line running through Earth from the North Pole to the South Pole. This line is not straight up and down. It leans to one side, a little like a spinning top that is starting to tip. As Earth travels around the sun during the year, the tilt stays pointed the same way in space. For part of the year, the top half of Earth leans toward the sun. Sunlight hits that half more directly, and the days are longer, so it is summer there. Six months later, the top half leans away from the sun. Sunlight hits it at a low slant and spreads out, and the days are shorter, so it is winter. Here is a surprising fact: when it is summer in the United States, it is winter in Australia. The two places are on opposite halves of Earth, so one leans toward the sun while the other leans away.',
+ m:['Seasons happen because Earth is tilted as it travels around the sun.','Australia has winter when the United States has summer.','Seasons happen because Earth moves closer to the sun in summer.'],
+ d:['What is it like when your half of Earth leans away from the sun?','days are shorter and it is winter','days are longer and it is summer','it is always raining'],
+ i:['If it is winter in Australia, what season is it in the United States?','summer','winter','fall',['it is winter in Australia','opposite halves of Earth']],
+ v:['tilted','leaning to one side','spinning fast','very hot'],
+ u:['Earth’s tilt makes each half lean toward the sun in summer and away in winter, so the two halves have opposite seasons.','Many people think Earth is closer to the sun in summer, but that is not true.','Earth has seasons because the sun gets hotter and colder during the year.'],
+ ts:['It explains a cause and its effects.','It tells events in the order they happened.','It lists steps to do an experiment.'],
+ ap:['to explain why Earth has seasons','to persuade people to visit Australia','to entertain readers with a story about the sun']},
+{t:'The New Kid on the Bus', g:'story', lv:3, x:'On the first day of October, a new boy climbed onto bus 14. He wore a red cap and held his backpack straps tightly with both hands. Every seat was taken except the one next to Amara. The boy stood in the aisle, looking at his shoes, until the driver told him to sit down. Amara slid over to make room. She wanted to say hello, but the words got stuck in her throat. The whole ride, the boy stared out the window. The next morning, Amara noticed a picture of a soccer ball on his backpack. She loved soccer more than anything. Her heart pounded, but she took a breath and asked if he played. The boy turned and his face lit up. His name was Tomás, and he had been the goalie on his old team. They talked about soccer the entire ride, and by Friday they were saving each other a seat. Amara realized that the scariest part of making a friend was saying the first word.',
+ m:['Amara gets past her shyness and makes friends with a new boy.','The new boy wears a red cap on the bus.','Tomás becomes the goalie on Amara’s soccer team.'],
+ d:['What did Amara notice on the boy’s backpack?','a picture of a soccer ball','a red cap','his name'],
+ i:['How did the new boy probably feel on his first day?','nervous and alone','excited and loud','angry at the driver',['held his backpack straps tightly','looking at his shoes','stared out the window']],
+ v:['aisle','the walkway between the seats','a window','a kind of bus ticket'],
+ u:['Amara was too shy to talk to the new boy, but the next day she asked about soccer and they became friends.','Amara was too shy to talk to the new boy, so the whole ride he stared out the window.','Amara and the new boy had an argument about soccer on the bus.'],
+ th:['Being brave for a moment can lead to a new friendship.','It is best to stay quiet around new people.','Soccer is the only way to make friends.'],
+ ct:['Which word best describes Amara at the end?','brave','unkind','bored',['Her heart pounded']],
+ fl:['the words got stuck in her throat','she was too nervous to speak','she had a cough','she was eating candy'], fd:['his face lit up','metaphor']},
+{t:'Recycling Paper', g:'info', lv:3, x:'Every year, people throw away huge piles of paper. Recycling gives that paper a second life, and the process happens in several steps. First, paper is collected from homes, schools, and businesses and taken to a recycling plant. There, workers and machines sort it into types, such as newspaper, cardboard, and office paper. Next, the sorted paper goes into a giant tank called a pulper. The pulper mixes the paper with water and chemicals and breaks it down into a mushy gray mixture called pulp. Then the pulp is cleaned. Screens remove bits of plastic, staples, and glue, and special soaps lift out the ink. After that, the clean pulp is sprayed onto a moving screen, where the water drains away and the fibers stick together. Finally, the wet sheet is pressed between rollers and dried by heated cylinders. The result is huge rolls of new paper. Paper fibers can be recycled about five to seven times before they become too short to use. Recycling paper saves trees, water, and energy.',
+ m:['Paper is recycled through a series of steps that turn old paper into new paper.','A pulper mixes paper with water and chemicals.','Paper can be recycled forever without wearing out.'],
+ d:['What removes the ink from the pulp?','special soaps','heated cylinders','rollers'],
+ i:['Why can’t paper be recycled forever?','the fibers get too short after several times','the ink cannot be removed','the machines wear out',['become too short to use']],
+ v:['fibers','thin threads that make up paper','sheets of plastic','drops of water'],
+ u:['Old paper is sorted, mashed into pulp, cleaned, spread on screens, and pressed and dried into new rolls of paper.','Old paper is collected from homes and schools and taken to a recycling plant.','Old paper is burned, and the smoke is turned into new paper.'],
+ ts:['It explains a process in order, step by step.','It compares paper to plastic.','It tells a story about one piece of paper’s adventure.'],
+ ap:['to explain how paper is recycled','to entertain with a silly story','to describe what trees look like']},
+{t:'The Kite Contest', g:'story', lv:3, x:'Jada had spent two weeks building a kite for the spring kite contest. It was shaped like a dragon, with a long tail made of shiny ribbons. On contest day, the wind was strong and gusty. Jada ran across the field, and her dragon leaped into the sky. It climbed higher and higher until it looked like a tiny green bird. Then a sudden gust snapped the string. Jada watched her dragon drift away over the trees. Her eyes filled with tears. A younger boy nearby was struggling with a plain paper kite that kept crashing into the grass. Jada wiped her face and walked over. She showed him how to run with the wind at his back and let the string out slowly. His kite rose into the air, and he shouted with joy. When the judges handed out ribbons, they gave Jada a special one for good sportsmanship. It was not the ribbon she had planned to win, but she hung it on her wall anyway.',
+ m:['Jada loses her kite but chooses to help someone else succeed.','Jada’s kite is shaped like a dragon.','Jada wins first place for the highest kite.'],
+ d:['What happened to Jada’s kite?','the string snapped and it drifted away','it crashed into the grass','the judges took it'],
+ i:['Why did Jada hang the ribbon on her wall?','she was proud of helping the boy','she did not like the ribbon','she wanted to throw it away later',['special one for good sportsmanship','she hung it on her wall anyway']],
+ v:['gust','a sudden strong rush of wind','a light rain','a loud noise'],
+ u:['Jada’s dragon kite flew away, so she helped a younger boy fly his kite and won a sportsmanship ribbon.','Jada built a dragon kite and it flew very high before the string snapped.','Jada’s kite flew away, so she went home and built another one.'],
+ th:['Kindness can matter more than winning.','You should never enter a contest.','Dragon kites are the best kind of kite.'],
+ ct:['Which word best describes Jada?','generous','jealous','careless',['Jada wiped her face','She showed him how to run']],
+ fl:['it looked like a tiny green bird','it was very high and small in the sky','it turned into a bird','it was painted like a bird'], fd:['her dragon leaped into the sky','personification']},
+{t:'Tornadoes', g:'info', lv:3, x:'A tornado is a spinning column of air that reaches from a thunderstorm cloud down to the ground. Tornadoes are the most violent storms on Earth. Their winds can spin faster than 200 miles per hour, fast enough to lift cars and tear roofs off houses. Most tornadoes form from huge thunderstorms called supercells. Inside a supercell, warm, wet air rises quickly while cooler air sinks. When winds at different heights blow at different speeds and directions, the air begins to roll and spin. If this spinning air is tilted upward by the rising air, a funnel can form. The United States has more tornadoes than any other country, about 1,200 each year. Many happen in an area of the central states nicknamed Tornado Alley. Scientists called meteorologists watch the weather closely. When they see signs of a tornado, they send out warnings. If you hear a tornado warning, go to the lowest floor of a building, stay away from windows, and cover your head.',
+ m:['Tornadoes are powerful spinning storms that form from big thunderstorms.','The United States has about 1,200 tornadoes each year.','Tornadoes are gentle winds that cool down hot days.'],
+ d:['Where should you go during a tornado warning?','the lowest floor, away from windows','outside to watch','the top floor of a building'],
+ i:['Why do meteorologists send out tornado warnings?','to give people time to get to safety','to tell people to go outside','to stop the tornado from forming',['they send out warnings','go to the lowest floor']],
+ v:['violent','very strong and able to cause harm','quiet and calm','slow and weak'],
+ u:['Tornadoes are spinning storms that form from supercells, happen often in the U.S., and call for warnings and safe shelter.','Tornadoes are spinning columns of air that reach from a cloud to the ground.','Tornadoes happen only in the ocean, far away from people.'],
+ ts:['It explains what tornadoes are, how they form, and how to stay safe.','It tells a story about one family in a storm.','It compares tornadoes with earthquakes.'],
+ ap:['to inform readers about tornadoes and safety','to persuade readers to move to Tornado Alley','to entertain readers with a scary story']},
+
+/* ----------------------------- grade 4 ----------------------------- */
+{t:'The Bridge Builders', g:'story', lv:4, x:'The rain had fallen for three days straight, and by Saturday morning the little creek behind Maple Street had become a muddy river. The wooden footbridge that the neighborhood kids used to reach the park had washed away during the night. Nadia stood on the bank with her brother Eli and their friend Sam, staring at the rushing water. Eli suggested they just walk the long way around, which took twenty minutes. Nadia shook her head. Mrs. Alvarez, who lived at the end of the street, used a cane and could never walk that far. The park was the only place she could sit outside. Sam pointed out that they couldn’t build a bridge by themselves, and he was right. So Nadia made a plan. She knocked on doors and asked neighbors for help. By Sunday afternoon, a dozen people had gathered with boards, tools, and sandwiches. Mr. Chen, who had been a carpenter, showed everyone how to set the posts deep in the mud. It took all weekend, but the new bridge was stronger than the old one. On Monday, Mrs. Alvarez crossed it slowly, one hand on the railing, and sat on her favorite bench in the sun.',
+ m:['Nadia brings her neighbors together to rebuild a bridge for someone who needs it.','Mr. Chen used to work as a carpenter.','The kids decide to walk the long way to the park.'],
+ d:['Why did Nadia want the bridge rebuilt instead of taking the long way?','Mrs. Alvarez could not walk that far','the long way was dangerous','she was late for a game'],
+ i:['What can you tell about Nadia from the way she made her plan?','she knows when to ask others for help','she likes to do everything alone','she gives up easily',['She knocked on doors','a dozen people had gathered']],
+ v:['dozen','twelve','hundred','few'],
+ u:['After a storm washed away the footbridge, Nadia gathered neighbors to build a stronger one so Mrs. Alvarez could reach the park.','After a storm washed away the footbridge, Nadia, Eli, and Sam stood on the bank and talked about what to do.','After a storm, the city sent workers to build a new bridge for the neighborhood.'],
+ th:['A community can do together what one person cannot do alone.','Storms are the most dangerous kind of weather.','Children should not try to solve adult problems.'],
+ ct:['Which word best describes Nadia?','caring','selfish','forgetful',['used a cane','only place she could sit outside']],
+ fl:['had become a muddy river','the creek was much bigger and faster than usual','the creek had moved to a new place','the creek had dried up'], fd:['had become a muddy river','metaphor']},
+{t:'The Mystery of Monarch Migration', g:'info', lv:4, x:'Each fall, millions of monarch butterflies leave Canada and the northern United States and fly south. Their destination is a small group of mountain forests in central Mexico, as far as 3,000 miles away. What makes this journey so puzzling is that none of the butterflies has ever been there before. The monarchs that fly south are the great-great-grandchildren of the ones that left Mexico the spring before. Summer monarchs live only about five weeks, so several generations are born during the trip north. But the last generation of the summer is different. These butterflies can live for eight or nine months. Instead of laying eggs, they store fat and head south. Scientists have discovered part of the secret. Monarchs use the position of the sun, along with an inner clock, to tell which way is south. Some research suggests they may also sense Earth’s magnetic field, like a built-in compass. Still, many questions remain. Sadly, monarch numbers have dropped in recent years, partly because milkweed, the only plant their caterpillars eat, has been disappearing. Planting milkweed in gardens is one way people can help.',
+ m:['Monarch butterflies make an amazing migration that scientists are still working to understand.','Summer monarchs live about five weeks.','Monarch butterflies stay in Canada all winter.'],
+ d:['What is the only plant monarch caterpillars eat?','milkweed','sunflowers','clover'],
+ i:['Why is it surprising that monarchs find the forests in Mexico?','none of the butterflies making the trip has been there before','the forests are very large','the butterflies fly at night',['none of the butterflies has ever been there','great-great-grandchildren']],
+ v:['destination','the place someone is traveling to','a kind of map','the starting point'],
+ u:['Monarchs fly up to 3,000 miles to Mexico using the sun and an inner clock, though no butterfly has made the trip before, and their numbers are falling.','Each fall, millions of monarchs leave Canada and the northern United States and head south.','Monarchs follow older butterflies that remember the way to Mexico every year.'],
+ ts:['It describes a mystery and explains what scientists have learned about it.','It gives step-by-step directions for raising butterflies.','It tells the events of one butterfly’s day in order.'],
+ ap:['to inform readers about monarch migration and how to help','to entertain readers with a made-up butterfly tale','to persuade readers to travel to Mexico']},
+{t:'The Silent Piano', g:'story', lv:4, x:'For six months, Leo had practiced the same piece of music for the spring recital. He could play it perfectly in his living room, with his dog snoring under the bench. But when he walked onto the stage at the recital hall and saw two hundred faces staring back at him, his fingers turned to ice. He sat down at the enormous black piano and placed his hands on the keys. Nothing came. His mind was as empty as a cleared-off whiteboard. The silence seemed to stretch for an hour, though it was only a few seconds. Then he noticed his piano teacher, Ms. Okafor, in the front row. She was not frowning. She simply tapped her knee slowly, the way she did during lessons to keep the beat. Leo watched her hand. Tap, tap, tap. He took a breath and pictured his living room and his snoring dog. His fingers found the first chord. Once he started, the music flowed out of him like water. When he finished, the audience clapped, and Ms. Okafor gave him a small, proud nod. Afterward, Leo told her he had almost run off the stage. She said that every musician feels that way, and that the brave ones play anyway.',
+ m:['Leo freezes on stage but finds a way to calm down and play his piece.','Leo’s dog snores under the piano bench.','Leo runs off the stage and misses the recital.'],
+ d:['What did Ms. Okafor do to help Leo?','she tapped her knee to keep the beat','she walked on stage','she played the piece for him'],
+ i:['Why did Leo picture his living room?','to feel as calm as when he practiced at home','because he wanted to go home','because he forgot the music there',['pictured his living room','play it perfectly in his living room']],
+ v:['recital','a performance where students play for an audience','a kind of piano','a music lesson at home'],
+ u:['Leo froze at his recital, but his teacher’s tapping and thoughts of home calmed him, and he played the piece well.','Leo practiced for six months and then walked on stage and froze in front of the audience.','Leo froze at his recital, so his teacher played the piece for him.'],
+ th:['Being brave means doing something even when you are afraid.','Practicing is a waste of time.','Only famous musicians get stage fright.'],
+ ct:['Which word best describes Ms. Okafor?','encouraging','impatient','angry',['She was not frowning','tapped her knee slowly']],
+ fl:['his fingers turned to ice','his fingers felt stiff and would not move','his hands were cold from the weather','his fingers were made of ice'], fd:['the music flowed out of him like water','simile']},
+{t:'Inventing the Bicycle', g:'info', lv:4, x:'The bicycle you ride today took about a hundred years to develop, and it changed many times along the way. One of the first was built in Germany in 1817. It was called a running machine, and it had no pedals at all. Riders sat on a wooden frame and pushed along the ground with their feet. In the 1860s, inventors in France attached pedals to the front wheel. These bikes were nicknamed boneshakers, because their iron-covered wooden wheels made every bump painful. Next came the high-wheeler in the 1870s. Its front wheel was huge, sometimes five feet tall, because a bigger wheel traveled farther with each turn of the pedals. High-wheelers were fast, but riders sat so high that a small stone could send them flying over the handlebars. Finally, in the 1880s, the safety bicycle appeared. It had two wheels of the same size and a chain that connected the pedals to the back wheel. Soon after, air-filled rubber tires made rides smooth. The safety bicycle looked a lot like the bikes we ride today, and it made cycling popular all over the world.',
+ m:['The bicycle changed through several designs before becoming the bike we know today.','Boneshakers had iron-covered wooden wheels.','The first bicycle looked exactly like today’s bikes.'],
+ d:['Why did the high-wheeler have such a big front wheel?','a bigger wheel traveled farther with each pedal turn','it made the bike safer','it was easier to steer'],
+ i:['Why was the safety bicycle given that name?','it was much less dangerous to ride than the high-wheeler','it was made by a safety company','it came with a helmet',['send them flying over the handlebars','two wheels of the same size']],
+ v:['develop','grow and change over time','break apart','stay the same'],
+ u:['The bicycle went from a pedal-less running machine to boneshakers and high-wheelers before the chain-driven safety bicycle made cycling popular.','One of the first bicycles, built in Germany in 1817, had no pedals at all.','The bicycle was invented in one day by a single inventor in France.'],
+ ts:['It tells how something changed over time, in time order.','It compares cats and dogs.','It explains how to fix a flat tire.'],
+ ap:['to inform readers about the history of the bicycle','to persuade readers to buy a new bike','to entertain readers with a bike race story']},
+{t:'The Extra Slice', g:'story', lv:4, x:'Mom had ordered two large pizzas for Maya’s tenth birthday party, and now one slice was left in the box. Maya and her twin brother, Jordan, reached for it at the exact same moment. Jordan argued that he deserved it because he had helped set up the decorations. Maya argued that it was her birthday too, which was true, because they were twins. Their voices grew louder until Dad walked into the kitchen. He didn’t take the slice or choose a winner. Instead, he handed Jordan a knife and said that one person would cut the slice in two, and the other person would choose which half to take first. Jordan looked at the pizza for a long time. He measured it with his eyes, then cut as carefully as a surgeon, making sure the two pieces were exactly the same size. Maya picked one and laughed. She realized Jordan had no reason to cheat, because if he cut one piece bigger, she would simply take it. They ate their halves together on the back steps. Later, when their little cousins argued over a cupcake, Maya taught them the same trick.',
+ m:['Dad teaches the twins a fair way to share the last slice of pizza.','Jordan helped set up the decorations.','Maya and Jordan each get their own whole pizza.'],
+ d:['What was Dad’s rule for sharing the slice?','one person cuts and the other chooses first','the oldest gets it','whoever asks first gets it'],
+ i:['Why did Jordan cut the pieces so carefully?','he knew Maya would pick the bigger piece','he wanted to practice using a knife','Dad told him to make one piece bigger',['Jordan had no reason to cheat','making sure the two pieces were exactly the same size']],
+ v:['deserved','had earned something','threw away','forgot about'],
+ u:['The twins fought over the last slice until Dad had one cut and the other choose, which made Jordan cut it fairly.','On their tenth birthday, Maya and Jordan reached for the last slice of pizza at the same time.','The twins fought over the last slice, so Dad ate it himself.'],
+ th:['A fair rule can solve a fight without anyone losing.','The person who helps the most always gets more.','Birthdays are the best day to argue.'],
+ ct:['Which word best describes Dad?','wise','unfair','careless',['He didn’t take the slice','one person would cut the slice']],
+ fl:['cut as carefully as a surgeon','cut very precisely','cut very quickly','cut like a doctor in a hospital'], fd:['cut as carefully as a surgeon','simile']},
+{t:'Coral Reefs in Danger', g:'info', lv:4, x:'Coral reefs cover less than one percent of the ocean floor, yet about a quarter of all ocean fish depend on them for food and shelter. Although corals can look like colorful rocks or plants, they are actually animals. Each coral is made of tiny creatures called polyps, which build hard skeletons of limestone. Over hundreds of years, these skeletons pile up and form reefs. Corals have a partnership with tiny algae that live inside them. The algae use sunlight to make food, and they share it with the coral. In return, the coral gives the algae a safe home. The algae also give coral much of its bright color. When ocean water becomes too warm, this partnership breaks down. The stressed corals push the algae out and turn white, which is called coral bleaching. A bleached coral is not dead yet, but without its algae it is starving. If the water cools down soon, the algae can return. If it stays warm too long, the coral dies. Scientists are working to protect reefs by reducing pollution, limiting fishing in certain areas, and even growing young corals in underwater nurseries and planting them on damaged reefs.',
+ m:['Coral reefs are important, but warm water threatens them, and scientists are working to help.','Corals are made of tiny animals called polyps.','Coral reefs cover most of the ocean floor.'],
+ d:['What is coral bleaching?','when stressed corals push out their algae and turn white','when corals grow too big','when fish eat the coral'],
+ i:['Why is a bleached coral in danger even though it is still alive?','it has lost the algae that give it food','it is too heavy to stay on the reef','fish can see it more easily',['The algae use sunlight to make food','without its algae it is starving']],
+ v:['partnership','a relationship where both sides help each other','a fight between animals','a kind of fish'],
+ u:['Corals depend on algae for food and color, but warm water causes bleaching that can kill them, so scientists work to protect reefs.','Coral reefs cover less than one percent of the ocean floor but feed many fish.','Coral reefs are made of rocks that fish carry from the beach.'],
+ ts:['It explains a problem, its cause, and some solutions.','It tells a story in time order about one fish.','It gives steps to draw a coral reef.'],
+ ap:['to inform readers about why coral reefs are in danger','to entertain readers with an ocean adventure','to persuade readers to buy aquarium fish']},
+{t:'The Lighthouse Keeper’s Daughter', g:'story', lv:4, x:'In 1868, twelve-year-old Abigail lived with her father in the lighthouse on Rocky Point. Every night, her father climbed the winding stairs to light the great lamp that warned ships away from the jagged rocks. One stormy evening in November, her father had rowed to town for supplies and had not returned. The wind howled like a hungry wolf, and waves exploded against the rocks. As darkness fell, Abigail realized that if the lamp was not lit, any ship passing that night could crash. Her hands shook as she gathered the matches and the can of oil. She climbed the 102 steps, counting each one out loud to keep herself calm. At the top, the wind rattled the glass so hard she feared it would break. She trimmed the wick, filled the lamp, and struck a match. It blew out. She struck another, cupping her hand around the flame, and this time the lamp caught. Light swept across the black water. Near midnight, she saw the lights of a ship turn away from the rocks and head safely out to sea. At dawn, her father’s rowboat bumped against the dock. He had been trapped in town by the storm, and he hugged her for a long, long time.',
+ m:['Abigail lights the lighthouse lamp during a storm and keeps a ship safe.','Abigail counts the 102 steps out loud.','Abigail’s father lights the lamp when he gets home.'],
+ d:['Why wasn’t Abigail’s father at the lighthouse?','he was trapped in town by the storm','he was asleep upstairs','he was fishing on a ship'],
+ i:['Why did Abigail count the steps out loud?','to stay calm while she was scared','to teach herself numbers','because her father told her to count',['counting each one out loud','Her hands shook']],
+ v:['jagged','rough with sharp points','smooth and round','soft and sandy'],
+ u:['With her father stuck in town during a storm, Abigail climbed the tower and lit the lamp, and a ship turned safely away from the rocks.','With her father stuck in town, Abigail noticed that the storm was getting worse as night fell.','Abigail rowed to town during the storm to find her father.'],
+ th:['Courage means doing what is needed even when you are afraid.','Storms always end by morning.','Lighthouses are fun places to play.'],
+ ct:['Which word best describes Abigail?','courageous','careless','lazy',['Her hands shook','She climbed the 102 steps','She struck another']],
+ fl:['The wind howled like a hungry wolf','the wind was very loud and fierce','a wolf was outside','the wind was quiet and soft'], fd:['The wind howled like a hungry wolf','simile']},
+{t:'How Vaccines Train the Body', g:'info', lv:4, x:'Your body has a defense team called the immune system. Its job is to find germs, such as viruses and bacteria, and destroy them before they make you sick. The immune system has a powerful tool: memory. The first time it meets a new germ, it takes time to figure out how to fight it, and you may get sick while it learns. But once it has fought a germ, special cells remember it. If the same germ shows up again, the immune system recognizes it right away and attacks quickly, often before you feel anything at all. A vaccine uses this memory to protect you without making you sick first. It contains a weakened or harmless piece of a germ, or instructions for making one. The immune system studies this harmless version and builds its memory, a little like a fire drill prepares people for a real fire. Later, if the real germ enters your body, your defenses are ready. Vaccines have helped control many dangerous diseases. One of them, smallpox, once sickened millions of people every year, but vaccines helped wipe it out completely.',
+ m:['Vaccines protect people by training the immune system to remember germs.','Smallpox once sickened millions of people.','Vaccines make you sick so your body can get stronger.'],
+ d:['What does a vaccine contain?','a weakened or harmless piece of a germ','a strong, dangerous germ','a kind of vitamin'],
+ i:['Why does the author compare a vaccine to a fire drill?','both help you practice before the real danger','both are loud and scary','both happen at school',['like a fire drill']],
+ v:['recognizes','knows something from before','forgets completely','runs away from'],
+ u:['The immune system remembers germs it has fought, and vaccines use harmless germ pieces to build that memory before real germs arrive.','The immune system is the body’s defense team that finds and destroys germs.','Vaccines are medicine you take after you are already very sick.'],
+ ts:['It explains how something works, using a comparison to make it clear.','It tells a story in time order about a doctor.','It lists the steps to bake bread.'],
+ ap:['to explain how vaccines help protect the body','to entertain with a funny story about germs','to describe what hospitals look like']},
+
+/* ----------------------------- grade 5 ----------------------------- */
+{t:'The Robotics Team', g:'story', lv:5, x:'Three weeks before the regional robotics competition, the Eagle Ridge team had a robot that could do almost everything. It could drive, turn, and lift blocks onto a shelf. The problem was that it could do none of those things reliably. Sometimes it veered left for no reason. Sometimes the arm lifted halfway and stopped. Devon, the team captain, was certain the problem was the code, and he spent every lunch period rewriting it. Aisha, who built the arm, quietly suspected something else. She had noticed that the failures happened more often near the end of practice. But Devon talked so fast and so confidently that she kept her idea to herself. Ten days before the competition, the robot failed in front of their coach, Mr. Park. He didn’t offer a solution. Instead, he asked each team member to share one observation, no matter how small. When it was Aisha’s turn, she took a breath and explained her pattern. Mr. Park asked what might weaken over the course of practice. Devon’s eyes went wide. The battery. They tested it, and sure enough, it was draining faster than it should. A new battery fixed almost everything. At the competition, the team placed second, and Devon made sure the judges knew whose observation had saved them.',
+ m:['A robotics team fixes its robot when a quiet member finally shares what she noticed.','The robot could lift blocks onto a shelf.','Devon fixes the robot by rewriting the code.'],
+ d:['What was really causing the robot to fail?','a battery that drained too fast','a mistake in the code','a broken wheel'],
+ i:['Why did Aisha keep her idea to herself at first?','Devon seemed so sure that she doubted herself','she did not care about the team','she wanted to win alone',['talked so fast and so confidently']],
+ v:['reliably','in a way you can count on every time','very quickly','only once'],
+ u:['The team’s robot kept failing until the coach asked everyone to share, and Aisha’s pattern led them to a weak battery they replaced.','The team’s robot could drive and lift blocks, but it did not work every time.','The team’s robot kept failing, so they bought a new robot from a store.'],
+ th:['Good teams listen to every member, not just the loudest one.','The captain is always right.','Robots are too hard for students to build.'],
+ ct:['How does Devon change by the end of the story?','he gives credit to Aisha for her idea','he quits the team in anger','he keeps blaming the code',['whose observation had saved them']],
+ fl:['Devon’s eyes went wide','Devon suddenly understood something','Devon was very tired','Devon had something in his eye'], fd:null},
+{t:'The Great Barrier of Sand: Dunes', g:'info', lv:5, x:'A sand dune may look like a simple pile of sand, but it is constantly on the move. Dunes form where three things come together: a large supply of loose sand, steady wind, and something that slows the wind down, such as a rock or a clump of grass. When wind hits the obstacle, it loses speed and drops the sand it was carrying. Over time, the sand piles higher and becomes a dune. A dune has two sides that look different. The side facing the wind, called the windward side, has a gentle slope. Wind pushes sand grains up this slope one bounce at a time. The other side, called the slip face, is steep. When sand piles up at the top, it eventually slides down the slip face in small avalanches. Because sand keeps moving from the windward side to the slip face, the whole dune slowly travels in the direction the wind blows. Some desert dunes move more than fifty feet in a year, burying roads and even buildings. Along coasts, however, dunes are valuable. They act as natural walls that protect towns from storm waves, which is why many beaches ask visitors to stay off the dunes and let grasses hold the sand in place.',
+ m:['Sand dunes form and move because of wind, and they can be harmful or helpful.','The slip face of a dune is steep.','Sand dunes stay in exactly the same place forever.'],
+ d:['Which side of a dune has a gentle slope?','the windward side','the slip face','the bottom'],
+ i:['Why do beaches ask visitors to stay off the dunes?','walking on them can damage the grass that holds the sand','the sand is too hot to walk on','the dunes are private property',['natural walls that protect towns','let grasses hold the sand']],
+ v:['obstacle','something that blocks the way','a kind of sand','a strong wind'],
+ u:['Dunes form when wind drops sand at an obstacle, then move as sand slides from the windward side down the slip face, sometimes burying roads but also protecting coasts.','A sand dune may look like a simple pile of sand, but it is always moving.','Dunes are made by people who pile sand to build walls along beaches.'],
+ ts:['It explains causes and effects, and compares two sides of a dune.','It tells a story about a family at the beach.','It gives a list of desert animals.'],
+ ap:['to explain how sand dunes form, move, and matter','to persuade readers never to visit a desert','to entertain readers with a poem about sand']},
+{t:'The Letter in the Attic', g:'story', lv:5, x:'Cleaning out Great-Aunt Rose’s attic was supposed to take one afternoon. By the third hour, Sofia was sneezing from the dust and wishing she were anywhere else. Then, inside a cracked leather suitcase, she found a bundle of letters tied with faded blue ribbon. The top envelope was addressed to Rose and postmarked 1944. Sofia carefully untied the ribbon and began to read. The letters were from a young woman named June, who had worked with Rose in a factory that built airplane parts during World War II. June described twelve-hour shifts, sore hands, and the pride she felt watching finished planes roll out of the hangar. In one letter, she wrote that Rose was the only person who had believed she could become a welder. Sofia sat back on her heels. She had only known Great-Aunt Rose as a tiny, quiet woman who gave out peppermints and fell asleep during movies. She had never imagined her welding metal or encouraging anyone. That evening, Sofia asked her grandmother about the factory. Her grandmother’s face softened, and she talked for two hours, telling stories Sofia had never heard. Before bed, Sofia tied the blue ribbon back around the letters, but she did not put them back in the suitcase. She set them on her desk, where she could read them again.',
+ m:['Sofia discovers letters that show her a side of her great-aunt she never knew.','The letters were tied with faded blue ribbon.','Sofia throws away old things from the attic.'],
+ d:['What kind of work did Rose and June do during the war?','building airplane parts in a factory','teaching in a school','farming vegetables'],
+ i:['Why did Sofia keep the letters on her desk?','she wanted to learn more about her family’s past','she planned to sell them','she forgot to put them away',['did not put them back in the suitcase','She set them on her desk','telling stories Sofia had never heard']],
+ v:['postmarked','stamped by the post office with a date','written in pencil','torn open'],
+ u:['While cleaning the attic, Sofia found wartime letters showing her quiet great-aunt had been a brave factory worker, which led to new family stories.','While cleaning her great-aunt’s attic, Sofia found an old suitcase full of letters from 1944.','While cleaning the attic, Sofia found a map that led to hidden treasure.'],
+ th:['People often have hidden stories worth discovering.','Attics are the best place to store things.','Old letters are boring to read.'],
+ ct:['How do Sofia’s feelings about the attic change?','she goes from bored to curious','she goes from happy to angry','she stays bored the whole time',['wishing she were anywhere else','began to read']],
+ fl:['Her grandmother’s face softened','her grandmother looked gentle and moved','her grandmother’s skin got soft','her grandmother fell asleep'], fd:null},
+{t:'Should Schools Have Longer Recess?', g:'info', lv:5, x:'In many American schools, recess has been cut to make more time for classroom lessons. Some schools offer only fifteen minutes a day, and a few have none at all. A growing number of researchers and teachers argue that this is a mistake. First, recess helps students learn. Studies have found that children pay better attention and behave better in class after a break for unstructured play. The brain, like a muscle, needs rest after working hard. Second, recess builds social skills. On the playground, children invent games, settle arguments, and work out rules without an adult in charge. These are skills that are hard to teach from a textbook. Third, recess supports health. Many children do not get the sixty minutes of daily activity that doctors recommend, and recess is one of the few times in a school day when they can run. Some people worry that longer recess means less time for reading and math. However, schools in Finland, which have some of the highest test scores in the world, give students a fifteen-minute break after every lesson. The evidence suggests that time spent playing is not time wasted. Schools that want students to learn more might start by letting them play more.',
+ m:['The author argues that schools should give students more recess.','Schools in Finland give a break after every lesson.','Recess should be removed so students can study more.'],
+ d:['How much daily activity do doctors recommend for children?','sixty minutes','fifteen minutes','two hours'],
+ i:['Why does the author mention schools in Finland?','to show that more breaks do not hurt test scores','to describe a fun vacation spot','to prove that Finland has no schools',['schools in Finland','time spent playing is not time wasted']],
+ v:['unstructured','without set rules or a plan from adults','very organized','boring and quiet'],
+ u:['The author argues for longer recess because it improves attention, social skills, and health, and points to Finland’s success with frequent breaks.','Many American schools have cut recess to make more time for lessons.','The author argues that recess should be replaced with extra math classes.'],
+ ts:['It states an opinion and gives reasons and evidence to support it.','It tells a story in time order about one student.','It explains the steps of a playground game.'],
+ ap:['to persuade readers that schools should have longer recess','to entertain readers with funny playground stories','to teach readers how to play tag']},
+{t:'The Apprentice', g:'story', lv:5, x:'In the town of Vellmar, everyone knew that old Master Brandt made the finest clocks in the kingdom. When he agreed to take Tomas as his apprentice, Tomas thought his future was set. He imagined building grand clocks with golden faces and tiny dancing figures. Instead, for the first three months, Master Brandt had him do nothing but file small brass gears. Each one had to be perfectly smooth, and each morning, the old man would inspect the gears and toss most of them into a bin without a word. Tomas grew frustrated. He complained to the baker’s son that he was learning nothing but how to be rejected. One morning, he was so angry that he filed a gear carelessly and handed it over, expecting it to be tossed. Instead, Master Brandt placed it in an open clock, wound the spring, and let Tomas watch. The clock ran for a few seconds, then stuttered and stopped. The old man pointed to the rough gear catching against its neighbors. He explained that a clock is only as good as its smallest part, and that a great clockmaker must first learn to make small things perfectly. Tomas was quiet for a long time. The next morning, he filed more slowly than ever. At the end of the week, Master Brandt kept every one of his gears.',
+ m:['An impatient apprentice learns why careful work on small parts matters.','The baker’s son listens to Tomas complain.','Tomas builds a grand golden clock in his first week.'],
+ d:['What did Tomas do for his first three months?','filed small brass gears','painted clock faces','sold clocks in the shop'],
+ i:['Why did Master Brandt put the careless gear in the clock?','to show Tomas how one bad part can ruin the whole clock','to test whether the clock was broken','because he ran out of good gears',['placed it in an open clock','stuttered and stopped','a clock is only as good as its smallest part']],
+ v:['apprentice','a person learning a skill from an expert','a kind of clock','the owner of a shop'],
+ u:['Tomas was frustrated filing gears until Master Brandt showed him that a rough gear stops a clock, and Tomas learned to work carefully.','Tomas became Master Brandt’s apprentice and spent months filing gears that were thrown away.','Tomas quit his job and opened his own clock shop in another town.'],
+ th:['Great work is built on doing small things carefully.','Old teachers are always unkind.','The fastest worker is the best worker.'],
+ ct:['How does Tomas change by the end?','he becomes patient and careful','he becomes lazier','he becomes angrier',['he filed more slowly than ever','kept every one of his gears']],
+ fl:['a clock is only as good as its smallest part','every small piece matters to the whole','small clocks are the best','clocks should be small'], fd:['stuttered and stopped','personification']},
+{t:'The Water Cycle in a Warming World', g:'info', lv:5, x:'Earth has about the same amount of water today as it did millions of years ago. That water moves in an endless loop called the water cycle. Heat from the sun causes water in oceans, lakes, and soil to evaporate, turning into an invisible gas called water vapor. Plants release water vapor too, through tiny openings in their leaves. As the vapor rises, it cools and condenses into droplets that form clouds. When the droplets join and grow heavy enough, they fall as precipitation: rain, snow, sleet, or hail. The water then flows into rivers, soaks into the ground, or freezes into glaciers, and the cycle continues. Scientists have found that a warmer climate is speeding this cycle up. Warmer air can hold more water vapor, about seven percent more for every degree Celsius of warming. As a result, some regions are getting heavier downpours and more flooding, because the air releases more water at once. At the same time, faster evaporation dries out soil in other places, making droughts worse. In mountain areas, more winter precipitation falls as rain instead of snow, so less water is stored in snowpack for the dry summer months. Understanding these changes helps communities plan for floods, droughts, and their water supply.',
+ m:['The water cycle moves Earth’s water, and a warmer climate is making it speed up and change.','Plants release water vapor through their leaves.','Earth is running out of water very quickly.'],
+ d:['What happens to water vapor as it rises and cools?','it condenses into droplets that form clouds','it turns into salt','it disappears forever'],
+ i:['Why might a mountain town worry about less snowpack?','there will be less stored water for dry summer months','skiing will become more popular','snow is too heavy for roofs',['falls as rain instead of snow','less water is stored in snowpack']],
+ v:['precipitation','water that falls from the sky as rain, snow, sleet, or hail','water stored underground','a cloud high in the sky'],
+ u:['Water evaporates, condenses into clouds, and falls as precipitation, and warming is speeding this cycle, causing heavier floods, worse droughts, and less snowpack.','Earth has about the same amount of water today as it had millions of years ago.','The water cycle stops in the winter and starts again every spring.'],
+ ts:['It explains a process, then describes causes and effects of a change.','It tells a story about a raindrop’s adventure.','It compares two famous rivers.'],
+ ap:['to explain the water cycle and how warming affects it','to entertain with a made-up story about clouds','to persuade readers to move to the mountains']},
+{t:'Crossing the River', g:'story', lv:5, x:'The canoe trip had been Hana’s idea, so when the river turned out to be faster than the guidebook promised, she felt responsible. She and her cousin Ray had paddled calm water all morning, laughing and splashing each other. Now, around a bend, the river narrowed between two walls of rock, and the water churned white. Ray wanted to push through. He said they had come too far to turn back, and that the guidebook called this section easy. Hana studied the rapids. The guidebook had been written eight years ago, and last week’s storm had dropped a tree across half the channel. Its branches poked out of the foam like grasping fingers. She felt the pressure of Ray’s impatience and her own wish not to look scared. Then she remembered something her mother always said: the river does not care how brave you feel. Hana pointed the canoe toward the gravel bank. Ray groaned, but he helped her drag the canoe out and carry it along a dirt path that curved around the rapids. It took forty minutes and left them both covered in mud. When they put back in below the rapids, they could see the fallen tree clearly, its trunk wedged just under the surface where a canoe would have flipped. Ray was quiet for a moment. Then he said it was the best muddy walk of his life.',
+ m:['Hana chooses safety over pride and avoids a dangerous part of the river.','The guidebook was written eight years ago.','Ray and Hana race through the rapids and win.'],
+ d:['What made the rapids more dangerous than the guidebook said?','a fallen tree from last week’s storm','a broken paddle','a waterfall'],
+ i:['What does Ray mean when he says it was the best muddy walk of his life?','he is glad Hana made them walk around the danger','he loves getting muddy','he wants to walk home instead',['where a canoe would have flipped','best muddy walk of his life']],
+ v:['churned','moved roughly and violently','became calm and still','froze solid'],
+ u:['When the river turned dangerous, Hana ignored the pressure to push on and carried the canoe around, and they later saw the tree that would have flipped them.','Hana and Ray paddled calm water all morning before reaching a narrow section of rapids.','Hana and Ray paddled through the rapids and lost their canoe in the river.'],
+ th:['Making a safe choice can take more courage than taking a risk.','Guidebooks are always correct.','Canoeing is too dangerous for young people.'],
+ ct:['Which word best describes Hana?','responsible','reckless','unfriendly',['felt responsible','Hana studied the rapids','pointed the canoe toward the gravel bank']],
+ fl:['like grasping fingers','the branches looked like they could grab a canoe','the branches were hands','the branches were very thin'], fd:['like grasping fingers','simile']}
+];
+/* proofs are written as phrases from the text; turn them into sentence numbers */
+(function(){ const S = window.V98_SPLIT;
+  window.V100_PASSAGES.forEach(p => { const ss = S(p.x);
+    ['i','ct'].forEach(f => { if(!p[f]) return; p[f][4] = [...new Set(p[f][4].map(x => typeof x === 'number' ? x : ss.findIndex(t => t.includes(x))))].filter(k => k >= 0).sort((a, b) => a - b); }); }); })();
+
+/* =====================================================================
+   V10.0 — reading for grades 3–5, rebuilt in the same style as 2nd grade (D-3..D-9):
+   longer passages (165–210 words), two per sheet, questions on each, proof for inferences.
+     F-3 main idea and details (gr 3) · F-4 inference with proof (gr 3) · F-4b character and theme (gr 3)
+     G-1 word meaning and figurative phrases (gr 4) · G-2 summarizing (gr 4) · G-2b theme and character (gr 4)
+     H-1 text structure and author's purpose (gr 5) · H-2 figurative language (gr 5)
+   The old one-passage versions of these steps are replaced; level ids stay the same.
+   ===================================================================== */
+(function(){
+'use strict';
+const P = window.V100_PASSAGES || [], S = window.V98_SPLIT;
+const H = s => esc(String(s == null ? '' : s));
+const ch = (q, right, wrongs, key) => { const o = shuffle([right].concat(wrongs)); return {kind:'choice', v98:1, v100:1, q, opts:o.map(H), a:o.indexOf(right), key}; };
+const readItem = (p, f, key) => { const src = p[f], o = shuffle([src[1], src[2], src[3]]);
+  return {kind:'read', v98:1, v100:1, title:p.t, sents:S(p.x), q:src[0], opts:o, a:o.indexOf(src[1]), ev:src[4].slice(), pick:null, evPick:null, given:'', key:key + p.t}; };
+const DEV = ['simile','metaphor','personification','hyperbole'];
+const Q = {
+  m: p => ch(p.g === 'story' ? 'What is this story mostly about?' : 'What is the main idea?', p.m[0], p.m.slice(1), 'v98xm:' + p.t),
+  d: p => ch(H(p.d[0]), p.d[1], p.d.slice(2), 'v98xd:' + p.t),
+  i: p => ch(H(p.i[0]), p.i[1], p.i.slice(2, 4), 'v98xi:' + p.t),
+  ip: p => readItem(p, 'i', 'v98xip:'),
+  cp: p => p.ct ? readItem(p, 'ct', 'v98xcp:') : null,
+  v: p => ch('In “' + H(p.t) + '”, what does <b>' + H(p.v[0]) + '</b> mean?', p.v[1], p.v.slice(2), 'v98xv:' + p.t),
+  u: p => ch('Which is the best summary?', p.u[0], p.u.slice(1), 'v98xu:' + p.t),
+  th: p => p.th ? ch('Which is the best theme, or lesson, of this story?', p.th[0], p.th.slice(1), 'v98xth:' + p.t) : null,
+  fl: p => p.fl ? ch('In “' + H(p.t) + '”, what does <b>“' + H(p.fl[0]) + '”</b> mean?', p.fl[1], p.fl.slice(2), 'v98xfl:' + p.t) : null,
+  fd: p => p.fd ? (() => { const right = p.fd[1], o = shuffle([right].concat(shuffle(DEV.filter(x => x !== right)).slice(0, 2)));
+      return {kind:'choice', v98:1, v100:1, q:'<b>“' + H(p.fd[0]) + '”</b> is an example of…', opts:o, a:o.indexOf(right), key:'v98xfd:' + p.t,
+        why:{simile:'A simile compares two things using "like" or "as."', metaphor:'A metaphor says one thing IS another.', personification:'Personification gives human actions to something that is not human.', hyperbole:'Hyperbole is a huge exaggeration.'}[right]}; })() : null,
+  ts: p => p.ts ? ch('How is this passage organized?', p.ts[0], p.ts.slice(1), 'v98xts:' + p.t) : null,
+  ap: p => p.ap ? ch('Why did the author most likely write this passage?', p.ap[0], p.ap.slice(1), 'v98xap:' + p.t) : null
+};
+const SPEC = {
+  'F-3':{gr:3, genres:['story','info'], plan:['m','d','v','u']},
+  'F-4':{gr:3, genres:['story','info'], plan:['ip','d','v','m']},
+  'F-4b':{gr:3, genres:['story','story'], plan:['cp','th','d','fl']},
+  'G-1':{gr:4, genres:['story','info'], plan:['v','fl','d','m']},
+  'G-2':{gr:4, genres:['story','info'], plan:['u','m','d','v']},
+  'G-2b':{gr:4, genres:['story','story'], plan:['th','cp','u','i']},
+  'H-1':{gr:5, genres:['info','info'], plan:['ts','ap','m','d']},
+  'H-2':{gr:5, genres:['story','story'], plan:['fd','fl','th','v']}
+};
+function pickPassage(pool){
+  const used = (me && (me.v98used = me.v98used || {})) || {}, now = Date.now();
+  const age = p => (!used[p.t] || used[p.t] > now) ? Infinity : now - used[p.t];
+  const fresh = pool.filter(p => age(p) > 10 * 86400000);
+  const p = fresh.length ? pick(fresh) : pick(pool.slice().sort((a, b) => age(b) - age(a)).slice(0, Math.max(1, Math.ceil(pool.length / 3))));
+  if(me) used[p.t] = now;
+  return p;
+}
+function sheetFor(id, n){
+  const sp = SPEC[id], per = Math.max(1, Math.floor((n - 2) / 2)), out = [], got = [];
+  sp.genres.forEach(g => {
+    /* her grade first, then the grade below, so there are always fresh passages */
+    let pool = P.filter(p => p.g === g && p.lv === sp.gr && !got.includes(p));
+    const below = P.filter(p => p.g === g && p.lv === sp.gr - 1 && !got.includes(p));
+    if(pool.length < 4) pool = pool.concat(below);
+    const p = pickPassage(pool); got.push(p);
+    let qs = sp.plan.map(k => Q[k](p)).filter(Boolean);
+    ['d','m','v','u','i'].forEach(k => { if(qs.length < per) qs.push(Q[k](p)); });
+    qs = qs.slice(0, per);
+    out.push(Object.assign({kind:'passage', title:p.t, text:p.x, v98:1}, qs[0] && qs[0].kind === 'read' ? {v98hide:1} : {}));
+    out.push(...qs);
+  });
+  return out;
+}
+const LESSON = {
+  'F-3':['Main idea and details','What is it mostly about, and what proves it?','Main idea = the big point · details = the proof',
+    ['Read the whole passage.','Ask: what is almost every sentence about?','Find details that back up that idea.'],'A main idea covers the whole passage. Ask: "Is that the whole thing, or one piece of it?"'],
+  'F-4':['Inference with evidence','Figure it out, then prove it','Clue + what you know = inference',
+    ['The answer is not said straight out.','Pick the answer the clues point to.','Then tap a sentence that proves it.'],'Every inference needs proof from the text. Ask "which sentence told you?"'],
+  'F-4b':['Characters and theme','Who are they, and what is the lesson?','Actions show character · the lesson is the theme',
+    ['Watch what a character does and says.','Choose a word that fits, and tap the sentence that shows it.','The theme is the lesson the story teaches.'],'Ask: "What did the character DO that shows that?" Actions are the evidence.'],
+  'G-1':['Word meaning and figurative phrases','Use the words around it','The wind howled like a hungry wolf → loud and fierce',
+    ['Find the word or phrase in the passage.','Read the sentences around it.','Try each answer in its place; picture what the author means.'],'When a phrase does not make sense literally, it probably means something more.'],
+  'G-2':['Summarizing','The big parts, beginning to end','Who or what + what happened + how it ended',
+    ['Read the whole passage.','A summary tells the most important parts, including the ending.','Skip answers that stop early or get a detail wrong.'],'Have her retell a chapter "in two sentences." It is hard — that is what makes it useful.'],
+  'G-2b':['Theme and character','The lesson, and how characters show it','A theme is a lesson for anyone, not a detail of this story',
+    ['Think about what the main character learned.','Say it as a lesson for anyone.','Check: does the whole story support it?'],'A theme is never a single event. "Be brave even when scared" — not "Leo played the piano."'],
+  'H-1':['Text structure and author’s purpose','How is it built, and why was it written?','describe · sequence · compare · cause and effect · problem and solution · opinion',
+    ['Look at how the ideas are connected.','Signal words help: because, first, unlike, however.','Ask why the author wrote it: to inform, persuade, or entertain.'],'Knowing the structure helps her find information fast in textbooks.'],
+  'H-2':['Figurative language','Meaning beyond the literal words','like/as → simile · is → metaphor · human actions → personification · huge exaggeration → hyperbole',
+    ['Find the phrase.','Name the kind: simile, metaphor, personification, or hyperbole.','Explain what the author really means.'],'Naming the device matters less than explaining the meaning. Ask "what is the author telling us?"']
+};
+const SKILL = {'F-3':'Main idea and supporting details','F-4':'Inference and evidence','F-4b':'Character traits and theme','G-1':'Vocabulary and figurative phrases in context',
+  'G-2':'Summarizing a passage','G-2b':'Theme and character development','H-1':'Text structure and author purpose','H-2':'Figurative language'};
+function lessonOf(id){ const x = LESSON[id]; return {title:x[0], sub:x[1], demo:'<div class="say">' + x[2] + '</div>', steps:x[3], tip:x[4]}; }
+function install(){
+  if(!P.length) return;
+  Object.keys(SPEC).forEach(id => {
+    let L = ENG.find(l => l.id === id);
+    if(!L){
+      L = {id, n:SHEET_N, sct:840};
+      const after = id === 'F-4b' ? 'F-4' : id === 'G-2b' ? 'G-2' : null, i = ENG.findIndex(l => l.id === after);
+      if(i < 0) return;
+      ENG.splice(i + 1, 0, L);
+    }
+    L.skill = SKILL[id]; L.lesson = lessonOf(id); L.v98 = 1; L.v100 = 1; L.sct = 840; delete L.gen;
+    L.build = n => sheetFor(id, n);
+  });
+}
+install();
+window.V100_SPEC = SPEC;
 })();
 
 </script>
