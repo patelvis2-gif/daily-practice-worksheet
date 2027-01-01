@@ -13,8 +13,8 @@ def rep(a, b, count=1):
     out = out.replace(a, b)
 
 # version
-rep('Daily Practice — V8.8', 'Daily Practice — V9.5')
-rep('Daily Practice V8.8', 'Daily Practice V9.5')
+rep('Daily Practice — V8.8', 'Daily Practice — V9.7')
+rep('Daily Practice V8.8', 'Daily Practice V9.7')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
@@ -51,7 +51,8 @@ tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v89-stories.js').read_text() + '\n' + (d / 'v90-content.js').read_text() + '\n' +
         (d / 'v89.js').read_text() + '\n' + (d / 'v90.js').read_text() + '\n' +
         (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n' +
-        (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n</script>\n')
+        (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n' +
+        (d / 'v96-math.js').read_text() + '\n' + (d / 'v97-phonics.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'

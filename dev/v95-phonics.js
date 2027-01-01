@@ -224,6 +224,9 @@ function wordToPic(r, id, rows){
 }
 function build(r){
   const it = v85tilesItem(r[0]);
+  /* spare tiles are consonants only, never a vowel or w/y: so no spelling that sounds right can be built (rain/rane, bird/berd) */
+  const w = r[0], spare = 'bdfgmpt'.split('').filter(c => !w.includes(c));
+  it.bank = shuffle(w.split('').concat(shuffle(spare).slice(0, 3)));
   it.v95 = 1; it.key = 'v95t:' + r[0];
   return it;
 }
@@ -307,28 +310,34 @@ function install(){
 }
 install();
 window.v95install = install;
+window.V95_levelFor = levelFor;
 
 /* ---------------- Learn-it "watch me" for the new items: sound chunks, not letters ---------------- */
-const TEAM = {sh:'shh', ch:'ch', th:'th', wh:'w', ck:'[[k]]', ll:'[[l]]', ss:'[[s]]', ff:'[[f]]', ng:'ng', nk:'nk'};
+const TEAM = {qu:'[[q]]', sh:'shh', ch:'ch', th:'th', wh:'w', ck:'[[k]]', ll:'[[l]]', ss:'[[s]]', ff:'[[f]]', ng:'ng', nk:'nk',
+  ai:'ay', ay:'ay', ee:'ee', ea:'ee', oa:'oh', igh:'eye', ar:'ar', or:'or', er:'er', ir:'er', ur:'er', oi:'oy', oy:'oy', ou:'ow'};
 const NAME = {a:'ay', i:'eye', o:'oh', u:'you', e:'ee'};
+const OW_SAYS_OW = new Set(['cow','owl','down','crown','how','now','town','brown','clown','gown','howl']);
+const RX = /igh|qu|sh|ch|th|wh|ck|ng|nk|ll|ss|ff|ai|ay|ee|ea|oa|ow|ar|or|er|ir|ur|oi|oy|ou|[a-z]/g;
 function chunks(w){
-  const m = /^(.*)([aeiou])([^aeiou]+)e$/.exec(w);          /* silent e */
-  if(m && !/^(.*)([aeiou])([^aeiou]+)e$/.test(m[1] + 'x')){
-    const head = (m[1].match(/sh|ch|th|wh|[a-z]/g) || []), tail = (m[3].match(/sh|ch|th|ck|ng|nk|[a-z]/g) || []);
-    return {parts: head.concat([m[2] + '_e']).concat(tail), vce: m[2]};
+  const m = /^(.*)([aeiou])([^aeiour])e$/.exec(w);          /* silent e: one consonant (not r) between */
+  if(m && !/[aeiou]$/.test(m[1])){
+    return {parts: (m[1].match(RX) || []).concat([m[2] + '_e']).concat(m[3].match(RX) || []), vce: m[2]};
   }
-  return {parts: w.match(/sh|ch|th|wh|ck|ng|nk|ll|ss|ff|[a-z]/g) || [w], vce: null};
+  if(/[^aeiou]e$/.test(w) && w.length > 3 && !/(ee|ie)$/.test(w)){   /* horse, house, nurse: final e is silent */
+    return {parts: w.slice(0, -1).match(RX) || [w], vce: null, silentE: true};
+  }
+  return {parts: w.match(RX) || [w], vce: null};
 }
-const sayPart = p => /_e$/.test(p) ? NAME[p[0]] : (TEAM[p] || '[[' + p + ']]');
+const sayPart = (p, w) => /_e$/.test(p) ? NAME[p[0]] : p === 'ow' ? (OW_SAYS_OW.has(w) ? 'ow' : 'oh') : (TEAM[p] || '[[' + p + ']]');
 const chunkHTML = (w, c) => '<div class="say">' + c.parts.map(p => /_e$/.test(p) ? '<b class="ph">' + p[0] + '</b>' : (p.length > 1 ? '<b class="ph">' + H(p) + '</b>' : H(p))).join(' · ') +
-  (c.vce ? ' · <span style="opacity:.45">e</span>' : '') + '</div>';
+  ((c.vce || c.silentE) ? ' · <span style="opacity:.45">e</span>' : '') + '</div>';
 const explain15 = window.V87 && window.V87.explain;
 if(window.V87) window.V87.explain = function(it, Lv, sub){
   try{
     if(it && it.v95 && it.readWord && (it.kind === 'choice' || it.kind === 'pic')){
       const w = it.readWord, c = chunks(w);
-      const sounds = c.parts.map(sayPart).join(', ') + '. ' + w + '.';
-      const note = c.vce ? ' The e at the end is silent. It makes the ' + c.vce + ' say its name, ' + NAME[c.vce] + '.' : '';
+      const sounds = c.parts.map(p => sayPart(p, w)).join(', ') + '. ' + w + '.';
+      const note = c.vce ? ' The e at the end is silent. It makes the ' + c.vce + ' say its name, ' + NAME[c.vce] + '.' : c.silentE ? ' The e at the end is silent.' : '';
       const top = it.words ? '<div class="v85pic">' + it.pic + '</div><div class="ln-words">' + it.words.map(x => '<span>' + H(x) + '</span>').join('') + '</div>'
                            : '<div class="v95big">' + H(w) + '</div>';
       return [

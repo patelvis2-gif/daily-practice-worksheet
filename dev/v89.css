@@ -93,3 +93,22 @@
 .v95big{font-size:2.4rem;font-weight:800;margin-top:10px;letter-spacing:.03em}
 .v95blank{display:inline-block;min-width:2.6em;border-bottom:3px solid currentColor;color:transparent;line-height:1}
 .v85box{width:min(64px,calc((100vw - 64px) / 6));height:min(76px,calc((100vw - 64px) / 6 * 1.2));font-size:min(2.4rem,9vw)}
+/* V9.6 math pictures */
+.v96tfs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.v96tf{display:grid;grid-template-columns:repeat(5,28px);grid-auto-rows:28px;gap:3px;padding:4px;border:3px solid var(--ink);border-radius:8px;background:#fff}
+.v96tf i{border:1px solid #c9cfd8;border-radius:50%;background:#fff}
+.v96tf i.a{background:#1e6fd9;border-color:#1e6fd9}.v96tf i.b{background:#f08c00;border-color:#f08c00}
+.v96pv{display:flex;gap:14px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.v96pv span{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;max-width:100%}
+.v96pv .flat{width:54px;height:54px;background:repeating-linear-gradient(90deg,#4dabf7 0 4.5px,#1c7ed6 4.5px 5.4px),#4dabf7;border:2px solid #1864ab;border-radius:3px}
+.v96pv .rod{width:8px;height:54px;background:#f59f00;border:1.5px solid #c77700;border-radius:2px}
+.v96pv .one{width:9px;height:9px;background:#40c057;border:1.5px solid #2b8a3e;border-radius:2px}
+.v96shape{width:min(180px,55vw);height:auto;display:block;margin:6px auto 10px}
+.v96shape polygon,.v96shape rect{fill:#e7f0ff;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.v96frac{width:min(200px,60vw);height:auto;display:block;margin:6px auto 10px}
+.v96frac .on{fill:#f08c00;stroke:var(--ink);stroke-width:3}.v96frac .off{fill:#fff;stroke:var(--ink);stroke-width:3}.v96frac .bg{fill:#fff}
+.v96bar{width:min(320px,78vw);height:auto;display:block;margin:6px auto 10px}
+.v96bar .grid{stroke:#dee2e6;stroke-width:1}.v96bar .ax{font-size:13px;text-anchor:end;fill:#495057}.v96bar .cat{font-size:22px;text-anchor:middle}
+.v96bar .bar{fill:#3b5bdb}
+.v96bills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.v96bills .bill{display:inline-grid;place-items:center;width:74px;height:38px;border-radius:6px;background:#d3f9d8;border:2px solid #2b8a3e;color:#2b8a3e;font-weight:800}
