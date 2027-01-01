@@ -37,7 +37,7 @@ function thousandths(){
   const x = (1000 + rnd(9000)) / 1000, to = pick([0, 1, 2]), word = ['whole number', 'tenth', 'hundredth'][to];
   const f = Math.pow(10, to), r = Math.round(x * f) / f, right = r.toFixed(to), other = ((Math.round(x * f) === Math.floor(x * f) ? Math.floor(x * f) + 1 : Math.floor(x * f)) / f).toFixed(to);
   if(Math.abs(x * f - Math.floor(x * f) - .5) < 1e-9) return thousandths();
-  return ch(big(x.toFixed(3)) + 'Round to the nearest ' + word + '.', uniq3(right, [other, x.toFixed(to + 1)]), right, 'th3:' + x.toFixed(3) + ':' + to, 'Round ' + x.toFixed(3) + ' to the nearest ' + word + '.');
+  return ch(big(x.toFixed(3)) + 'Round to the nearest ' + word + '.', uniq3(right, [other, x.toFixed(to + 1), (r + (r >= x ? -2 : 2) / f).toFixed(to)].filter(c => Math.abs(+c - r) > 1e-9)), right, 'th3:' + x.toFixed(3) + ':' + to, 'Round ' + x.toFixed(3) + ' to the nearest ' + word + '.');
 }
 /* ---------- G-5c 3-digit × 2-digit (write the answer) ---------- */
 function mult32(){ const it = mkNum(101 + rnd(899), 11 + rnd(88), '×'); it.v99 = 1; return it; }
@@ -56,7 +56,7 @@ function addSubDec(){
   const r = add ? a + b : a - b, right = dec(r, 2);
   /* real mistake: lining up the last digits instead of the decimal points */
   const mis = (() => { const A = a.toFixed(2).replace('.', ''), B = dec(b, 2).replace('.', '').replace(/^0+/, '') || '0'; const v = add ? (+A + +B) / 100 : (+A - +B) / 100; return dec(v, 2); })();
-  return ch(big(dec(a, 2) + (add ? ' + ' : ' − ') + dec(b, 2) + ' = ?'), uniq3(right, [mis, dec(r + (add ? .1 : -.1), 2), dec(r + 1, 2)]), right, 'ad:' + a + (add ? '+' : '-') + b, dec(a, 2) + (add ? ' plus ' : ' minus ') + dec(b, 2) + '.',
+  return ch(big(dec(a, 2) + (add ? ' + ' : ' − ') + dec(b, 2) + ' = ?'), uniq3(right, [mis, dec(add ? r + .1 : (r > .1 ? r - .1 : r + .1), 2), dec(r + 1, 2)]), right, 'ad:' + a + (add ? '+' : '-') + b, dec(a, 2) + (add ? ' plus ' : ' minus ') + dec(b, 2) + '.',
     {why:'Line up the decimal points, not the last digits. Fill empty places with zeros.'});
 }
 /* ---------- G-5f multiply and divide decimals ---------- */
@@ -71,7 +71,7 @@ function mulDivDec(){
 }
 /* ---------- G-5g volume ---------- */
 function prism(l, w, h){
-  const u = 26, dx = 13, dy = 10; let s = '<svg class="v99vol" viewBox="-4 -' + (w * dy + 4) + ' ' + (l * u + w * dx + 12) + ' ' + (h * u + w * dy + 8) + '" width="' + Math.min(300, l * u + w * dx + 12) + '" style="max-width:85vw">';
+  const u = 34, dx = 17, dy = 13; let s = '<svg class="v99vol" viewBox="-4 -' + (w * dy + 4) + ' ' + (l * u + w * dx + 12) + ' ' + (h * u + w * dy + 8) + '" width="' + Math.min(340, l * u + w * dx + 12) + '" style="max-width:85vw">';
   for(let z = 0; z < h; z++) for(let y = w - 1; y >= 0; y--) for(let x = 0; x < l; x++){
     const X = x * u + y * dx, Y = (h - 1 - z) * u - y * dy;
     if(y === 0 || z === h - 1 || x === l - 1){
@@ -84,7 +84,7 @@ function prism(l, w, h){
 function volume(){
   const l = 2 + rnd(4), w = 2 + rnd(3), h = 2 + rnd(3), V = l * w * h;
   if(Math.random() < .5)
-    return ch('<div class="v99clkw">' + prism(l, w, h) + '</div>The box is ' + l + ' cubes long, ' + w + ' cubes deep and ' + h + ' cubes tall. What is its volume?', uniq3(V + ' cubic units', [(l * w + w * h + l * h) + ' cubic units', (l + w + h) + ' cubic units', (l * w) + ' cubic units', (V + l * w) + ' cubic units']), V + ' cubic units', 'vo1:' + l + w + h,
+    return ch('<div class="v99clkw">' + prism(l, w, h) + '</div>' + (Math.random() < .5 ? 'The box is ' + l + ' cubes long, ' + w + ' cubes deep and ' + h + ' cubes tall. ' : 'Count the cubes along each edge. ') + 'What is its volume?', uniq3(V + ' cubic units', [(l * w + w * h + l * h) + ' cubic units', (l + w + h) + ' cubic units', (l * w) + ' cubic units', (V + l * w) + ' cubic units']), V + ' cubic units', 'vo1:' + l + w + h,
       'The box is ' + l + ' cubes long, ' + w + ' deep and ' + h + ' tall. What is its volume?', {why:'Volume = length × width × height = ' + l + ' × ' + w + ' × ' + h + ' = ' + V + ' cubic units. One layer has ' + l * w + ' cubes, and there are ' + h + ' layers.'});
   const L = 4 + rnd(9), W = 2 + rnd(6), Hh = 2 + rnd(8), v = L * W * Hh, u = pick(['cm', 'in', 'ft']);
   if(Math.random() < .5) return ch(big('V = ' + L + ' × ' + W + ' × ' + Hh) + 'A box is ' + L + ' ' + u + ' long, ' + W + ' ' + u + ' wide and ' + Hh + ' ' + u + ' tall. What is its volume?', uniq3(v + ' cubic ' + u, [(L + W + Hh) + ' cubic ' + u, (L * W) + ' cubic ' + u, 2 * (L * W + W * Hh + L * Hh) + ' cubic ' + u]), v + ' cubic ' + u, 'vo2:' + L + 'x' + W + 'x' + Hh, 'What is the volume of a box ' + L + ' by ' + W + ' by ' + Hh + '?');
@@ -118,18 +118,18 @@ function metric(){
 const L = (id, skill, gen, sct, lesson) => ({id, skill, n:SHEET_N, sct, v99:1, gen, lesson});
 const les = (title, sub, demo, steps, tip) => ({title, sub, demo:'<div class="say">' + demo + '</div>', steps, tip});
 const NEW = [
-  L('G-5a', 'Powers of ten', powers10, 330, les('Powers of ten', 'Moving digits, not the decimal point', '10³ = 1,000 &nbsp; 3.45 × 100 = 345', ['10 to a power is a 1 followed by that many zeros.','× 10, × 100, × 1,000: digits move 1, 2, 3 places to the left.','÷ 10, ÷ 100, ÷ 1,000: digits move to the right.'], 'A place-value chart makes this visible: slide the digits, the decimal point stays put.')),
-  L('G-5b', 'Decimals to thousandths', thousandths, 360, les('Thousandths', 'Three places after the point', '2.345 → 3 tenths, 4 hundredths, 5 thousandths', ['Name the places: tenths, hundredths, thousandths.','To compare, write both with the same number of places.','To round, look one place to the right.'], 'Money goes to hundredths; thousandths show up in science and sports timing.')),
-  L('G-5c', '3-digit × 2-digit', mult32, 540, les('Bigger multiplication', 'Two rows, then add', '324 × 26 = 8,424', ['Multiply by the ones digit.','Multiply by the tens digit — remember the 0 placeholder.','Add the two rows.'], 'Estimate first: 324 × 26 is about 300 × 30 = 9,000. A wild answer is easy to spot.')),
-  L('G-5d', 'Divide by a 2-digit number', div2, 540, les('Dividing by 2-digit numbers', 'Estimate, then adjust', '864 ÷ 24 = 36', ['Round the divisor to estimate how many times it fits.','Multiply, subtract, and bring down.','If the estimate was too big or small, adjust by 1.'], 'Make a quick list of multiples of the divisor (24, 48, 72…) before starting.')),
-  L('G-5e', 'Add and subtract decimals', addSubDec, 360, les('Adding decimals', 'Line up the points', '12.5 + 3.47 = 15.97', ['Line up the decimal points.','Fill empty places with zeros.','Add or subtract as usual and bring the point straight down.'], 'The most common mistake is lining up the last digits. Grid paper helps.')),
-  L('G-5f', 'Multiply and divide decimals', mulDivDec, 390, les('Multiplying decimals', 'Whole-number facts, then place the point', '0.3 × 0.4 = 0.12', ['Multiply as if there were no decimal points.','Count the decimal places in the numbers you multiplied.','Put that many places in the answer.'], 'Estimate: 0.3 × 0.4 should be smaller than both numbers, since you take part of a part.')),
-  L('G-5g', 'Volume', volume, 390, les('Volume', 'How many cubes fill it?', 'V = length × width × height', ['Count the cubes in one layer: length × width.','Count the layers: the height.','Multiply. Volume is in cubic units.'], 'Build boxes with sugar cubes or blocks. Volume is layers of area.')),
-  L('G-5h', 'The coordinate plane', coords, 330, les('Coordinates', 'Across, then up', '(3, 5): 3 across, 5 up', ['Start at (0, 0), where the axes meet.','The first number tells how far across.','The second number tells how far up.'], '“Walk along the hall, then up the stairs” — x before y.')),
-  L('G-5i', 'Metric conversions', metric, 330, les('Metric units', 'Everything is powers of ten', '2.5 m = 250 cm', ['Know the links: 100 cm in a meter, 1,000 m in a kilometer, 1,000 mL in a liter, 1,000 g in a kilogram.','Big to small: multiply.','Small to big: divide.'], 'Metric conversions are the powers-of-ten step in disguise.'))
+  L('G5-a', 'Powers of ten', powers10, 330, les('Powers of ten', 'Moving digits, not the decimal point', '10³ = 1,000 &nbsp; 3.45 × 100 = 345', ['10 to a power is a 1 followed by that many zeros.','× 10, × 100, × 1,000: digits move 1, 2, 3 places to the left.','÷ 10, ÷ 100, ÷ 1,000: digits move to the right.'], 'A place-value chart makes this visible: slide the digits, the decimal point stays put.')),
+  L('G5-b', 'Decimals to thousandths', thousandths, 360, les('Thousandths', 'Three places after the point', '2.345 → 3 tenths, 4 hundredths, 5 thousandths', ['Name the places: tenths, hundredths, thousandths.','To compare, write both with the same number of places.','To round, look one place to the right.'], 'Money goes to hundredths; thousandths show up in science and sports timing.')),
+  L('G5-c', '3-digit × 2-digit', mult32, 540, les('Bigger multiplication', 'Two rows, then add', '324 × 26 = 8,424', ['Multiply by the ones digit.','Multiply by the tens digit — remember the 0 placeholder.','Add the two rows.'], 'Estimate first: 324 × 26 is about 300 × 30 = 9,000. A wild answer is easy to spot.')),
+  L('G5-d', 'Divide by a 2-digit number', div2, 540, les('Dividing by 2-digit numbers', 'Estimate, then adjust', '864 ÷ 24 = 36', ['Round the divisor to estimate how many times it fits.','Multiply, subtract, and bring down.','If the estimate was too big or small, adjust by 1.'], 'Make a quick list of multiples of the divisor (24, 48, 72…) before starting.')),
+  L('G5-e', 'Add and subtract decimals', addSubDec, 360, les('Adding decimals', 'Line up the points', '12.5 + 3.47 = 15.97', ['Line up the decimal points.','Fill empty places with zeros.','Add or subtract as usual and bring the point straight down.'], 'The most common mistake is lining up the last digits. Grid paper helps.')),
+  L('G5-f', 'Multiply and divide decimals', mulDivDec, 390, les('Multiplying decimals', 'Whole-number facts, then place the point', '0.3 × 0.4 = 0.12', ['Multiply as if there were no decimal points.','Count the decimal places in the numbers you multiplied.','Put that many places in the answer.'], 'Estimate: 0.3 × 0.4 should be smaller than both numbers, since you take part of a part.')),
+  L('G5-g', 'Volume', volume, 390, les('Volume', 'How many cubes fill it?', 'V = length × width × height', ['Count the cubes in one layer: length × width.','Count the layers: the height.','Multiply. Volume is in cubic units.'], 'Build boxes with sugar cubes or blocks. Volume is layers of area.')),
+  L('G5-h', 'The coordinate plane', coords, 330, les('Coordinates', 'Across, then up', '(3, 5): 3 across, 5 up', ['Start at (0, 0), where the axes meet.','The first number tells how far across.','The second number tells how far up.'], '“Walk along the hall, then up the stairs” — x before y.')),
+  L('G5-i', 'Metric conversions', metric, 330, les('Metric units', 'Everything is powers of ten', '2.5 m = 250 cm', ['Know the links: 100 cm in a meter, 1,000 m in a kilometer, 1,000 mL in a liter, 1,000 g in a kilogram.','Big to small: multiply.','Small to big: divide.'], 'Metric conversions are the powers-of-ten step in disguise.'))
 ];
 function install(){
-  if(MATH.some(l => l.id === 'G-5a')) return;
+  if(MATH.some(l => l.id === 'G5-a')) return;
   const i = MATH.findIndex(l => l.id === 'G-4'); if(i >= 0) MATH.splice(i + 1, 0, ...NEW);
 }
 install();
@@ -146,4 +146,5 @@ window.initStages = initStages = function(){
 };
 try{ initStages(); }catch(e){}
 window.V105_MATH = NEW;
+try{ MATH_BAND.G5 = 5; }catch(e){}
 })();

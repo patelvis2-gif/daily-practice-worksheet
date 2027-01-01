@@ -21,6 +21,10 @@ rep("padCard(it, 150)", "padCard(it, (it.rows || 2) > 2 ? it.rows * 52 : 150)")
 rep("  if(!sentence || !new RegExp('\\\\b'+w+'\\\\b','i').test(sentence)) return '';", "  if(!sentence || /^Here is the word /.test(sentence) || !new RegExp('\\\\b'+w+'\\\\b','i').test(sentence)) return '';")
 # a hidden passage marker keeps a Read & prove sheet grouped with its story without showing the text twice
 rep("        const p = document.createElement('div'); p.className = 'passage';", "        const p = document.createElement('div'); p.className = 'passage' + (it.v98hide ? ' v98hide' : '');")
+# wide stacked problems (4+ digits) get fewer columns so nothing runs off the screen
+rep("    const g = document.createElement('div'); g.className = 'grid';", "    const g = document.createElement('div'); g.className = 'grid'; if(sheet.items.some(it => it.kind === 'math' && (String(it.top).length >= 4 || String(it.a).length >= 5))) g.classList.add('wide');")
+# integers: a negative answer's distractor is its opposite, never "--4"
+rep("opts=shuffle([x[1],'-'+x[1],String(i)])", "opts=shuffle([...new Set([x[1],x[1].startsWith('-')?x[1].slice(1):'-'+x[1],String(i+10)])])")
 # version
 rep('Daily Practice — V8.8', 'Daily Practice — V10.5')
 rep('Daily Practice V8.8', 'Daily Practice V10.5')

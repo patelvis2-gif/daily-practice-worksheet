@@ -161,3 +161,4 @@
 .v99ang .ray2{stroke:#1f3a68;stroke-width:3;stroke-linecap:round}.v99ang .arc{fill:none;stroke:#1f3a68;stroke-width:2}.v99ang .arc2{fill:none;stroke:#f08c00;stroke-width:2.5}.v99ang .sq{fill:none;stroke:#1f3a68;stroke-width:1.5}.v99ang .kn{font:800 14px system-ui;fill:#1f3a68}
 .v99vol{display:block;margin:6px auto}.v99vol .f{fill:#a5d8ff;stroke:#1f3a68;stroke-width:1.2}.v99vol .t{fill:#d0ebff;stroke:#1f3a68;stroke-width:1.2}.v99vol .s{fill:#74c0fc;stroke:#1f3a68;stroke-width:1.2}
 .v99cp{display:block;max-width:340px;margin:6px auto}.v99cp .gl{stroke:#d0dbe8;stroke-width:1}.v99cp .ax{stroke:#1f3a68;stroke-width:2.5}.v99cp text{font:700 11px system-ui;fill:#1f3a68}.v99cp .pt{fill:#f08c00}.v99cp .lb{font-size:15px;fill:#f08c00}
+.grid.wide{grid-template-columns:minmax(0,1fr)!important}@media(min-width:620px){.grid.wide{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
