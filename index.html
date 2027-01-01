@@ -8811,7 +8811,7 @@ window.migrate = migrate = function(){
 .v99nl .xm{font:800 13px system-ui;fill:#f08c00}
 .v99jug{display:block;margin:6px auto}.v99jug .g{fill:none;stroke:#1f3a68;stroke-width:3}.v99jug .w{fill:#a5d8ff}.v99jug line{stroke:#1f3a68;stroke-width:2}.v99jug text{font:700 13px system-ui;fill:#1f3a68}
 .v99tbl{border-collapse:collapse;margin:8px auto 10px;font-weight:700}.v99tbl td,.v99tbl th{border:2px solid #1f3a68;padding:6px 10px;text-align:center}.v99tbl th{background:#e7f0ff}
-.v99rq{max-width:100%;height:auto}.v99rq rect{fill:#e7f0ff;stroke:#1f3a68;stroke-width:2}.v99rq line{stroke:#9fb3c8;stroke-width:1}
+.v99rq{max-width:100%;height:auto}.v99rq rect{fill:#e7f0ff;stroke:#1f3a68;stroke-width:2}.v99rq line{stroke:#7f98b5;stroke-width:1}
 .passage{white-space:pre-line}
 .v99mx{display:inline-flex;align-items:center;gap:4px;font-weight:800}.v99mx b{font-size:1.3em}
 .v99ang{display:block;margin:6px auto}.v99ang .pr{fill:#f1f6ff;stroke:#1f3a68;stroke-width:2}.v99ang .tk{stroke:#1f3a68;stroke-width:1.5}.v99ang text{font:700 12px system-ui;fill:#1f3a68}.v99ang .ray{stroke:#f08c00;stroke-width:4;stroke-linecap:round}
@@ -13453,7 +13453,7 @@ function patterns(){
     pick3(ask * m, [ask + m, ask * m + m, 4 * m + m]), ask * m, 'pt3:' + m + ask, 'Find the rule. How many cookies are in ' + ask + ' boxes?');
 }
 /* ---------- D-8k same perimeter, different area ---------- */
-function rect(w, h){ const u = 10; let g = ''; for(let x = 1; x < w; x++) g += '<line x1="' + x * u + '" y1="0" x2="' + x * u + '" y2="' + h * u + '"/>'; for(let y = 1; y < h; y++) g += '<line x1="0" y1="' + y * u + '" x2="' + w * u + '" y2="' + y * u + '"/>';
+function rect(w, h){ const u = 15; let g = ''; for(let x = 1; x < w; x++) g += '<line x1="' + x * u + '" y1="0" x2="' + x * u + '" y2="' + h * u + '"/>'; for(let y = 1; y < h; y++) g += '<line x1="0" y1="' + y * u + '" x2="' + w * u + '" y2="' + y * u + '"/>';
   return '<svg viewBox="-4 -4 ' + (w * u + 8) + ' ' + (h * u + 8) + '" width="' + (w * u + 8) + '" height="' + (h * u + 8) + '" class="v99rq"><rect x="0" y="0" width="' + w * u + '" height="' + h * u + '"/>' + g + '</svg>'; }
 function samePerim(){
   const P2 = pick([8, 9, 10, 12]), opts = [];   /* half the perimeter */
@@ -13657,7 +13657,7 @@ function convert(){
     return ch(big(n + ' ' + c[0] + ' = ▢ ' + c[1]) + '1 ' + (c[0] === 'feet' ? 'foot' : c[0].replace(/s$/, '')) + ' = ' + fmt(c[2]) + ' ' + c[1] + '. How many ' + c[1] + ' in ' + n + ' ' + c[0] + '?', pick3(ans, [n + c[2], Math.round(ans / 10), ans + c[2]]).map(fmt), fmt(ans), 'cv:' + c[0] + n, 'How many ' + c[1] + ' are in ' + n + ' ' + c[0] + '?',
       {why:'Bigger unit to smaller unit: multiply by ' + c[2] + '.'});
   const m = 1 + rnd(c[2] - 1), tot = n * c[2] + m;
-  const unit1 = m === 1 ? (c[1] === 'feet' ? 'foot' : c[1].replace(/s$/, '')) : c[1];
+  const SING = {feet:'foot', inches:'inch'}, unit1 = m === 1 ? (SING[c[1]] || c[1].replace(/s$/, '')) : c[1];
   return ch(big(n + ' ' + c[0] + ' ' + m + ' ' + unit1) + 'How many ' + c[1] + ' is that in all?', pick3(tot, [n + m, n * c[2], tot + c[2]]).map(fmt), fmt(tot), 'cv2:' + c[0] + n + m, 'How many ' + c[1] + ' is ' + n + ' ' + c[0] + ' and ' + m + ' ' + c[1] + '?');
 }
 /* ---------- G-4d area and perimeter formulas ---------- */
@@ -13718,12 +13718,14 @@ window.finish = finish = function(){
   const lv = sheet && sheet.level, sub = sheet && sheet.subject;
   const r = finish102.apply(this, arguments);
   try{
-    const due = me && me.testDue && me.testDue[sub];
-    if(due && (me.badges || []).some(b => b.subject === sub && b.stage === due)){
+    const due = me && me.testDue && me.testDue[sub], stg = due && stagesFor(sub).find(st => st.name === due);
+    /* no test for an already-passed stage, or for a stage of just one step (mastering it already proved it) */
+    if(due && ((me.badges || []).some(b => b.subject === sub && b.stage === due) || (stg && stg.ids.length === 1))){
       delete me.testDue[sub];
       const list = ladder(sub), i = list.findIndex(l => l.id === lv);
       if(i >= 0 && i < list.length - 1 && me[sub] === lv) me[sub] = list[i + 1].id;
       save();
+      const m = document.getElementById('rMsg'); if(m) m.textContent = m.textContent.replace(/A mixed stage test[^.]*\./, 'Stage test already passed — on to ' + me[sub] + '.');
     }
   }catch(e){}
   return r;

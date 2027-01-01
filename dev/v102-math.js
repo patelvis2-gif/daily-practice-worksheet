@@ -150,7 +150,7 @@ function convert(){
     return ch(big(n + ' ' + c[0] + ' = ▢ ' + c[1]) + '1 ' + (c[0] === 'feet' ? 'foot' : c[0].replace(/s$/, '')) + ' = ' + fmt(c[2]) + ' ' + c[1] + '. How many ' + c[1] + ' in ' + n + ' ' + c[0] + '?', pick3(ans, [n + c[2], Math.round(ans / 10), ans + c[2]]).map(fmt), fmt(ans), 'cv:' + c[0] + n, 'How many ' + c[1] + ' are in ' + n + ' ' + c[0] + '?',
       {why:'Bigger unit to smaller unit: multiply by ' + c[2] + '.'});
   const m = 1 + rnd(c[2] - 1), tot = n * c[2] + m;
-  const unit1 = m === 1 ? (c[1] === 'feet' ? 'foot' : c[1].replace(/s$/, '')) : c[1];
+  const SING = {feet:'foot', inches:'inch'}, unit1 = m === 1 ? (SING[c[1]] || c[1].replace(/s$/, '')) : c[1];
   return ch(big(n + ' ' + c[0] + ' ' + m + ' ' + unit1) + 'How many ' + c[1] + ' is that in all?', pick3(tot, [n + m, n * c[2], tot + c[2]]).map(fmt), fmt(tot), 'cv2:' + c[0] + n + m, 'How many ' + c[1] + ' is ' + n + ' ' + c[0] + ' and ' + m + ' ' + c[1] + '?');
 }
 /* ---------- G-4d area and perimeter formulas ---------- */
@@ -211,12 +211,14 @@ window.finish = finish = function(){
   const lv = sheet && sheet.level, sub = sheet && sheet.subject;
   const r = finish102.apply(this, arguments);
   try{
-    const due = me && me.testDue && me.testDue[sub];
-    if(due && (me.badges || []).some(b => b.subject === sub && b.stage === due)){
+    const due = me && me.testDue && me.testDue[sub], stg = due && stagesFor(sub).find(st => st.name === due);
+    /* no test for an already-passed stage, or for a stage of just one step (mastering it already proved it) */
+    if(due && ((me.badges || []).some(b => b.subject === sub && b.stage === due) || (stg && stg.ids.length === 1))){
       delete me.testDue[sub];
       const list = ladder(sub), i = list.findIndex(l => l.id === lv);
       if(i >= 0 && i < list.length - 1 && me[sub] === lv) me[sub] = list[i + 1].id;
       save();
+      const m = document.getElementById('rMsg'); if(m) m.textContent = m.textContent.replace(/A mixed stage test[^.]*\./, 'Stage test already passed — on to ' + me[sub] + '.');
     }
   }catch(e){}
   return r;

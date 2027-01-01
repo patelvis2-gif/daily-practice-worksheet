@@ -68,7 +68,7 @@ function patterns(){
     pick3(ask * m, [ask + m, ask * m + m, 4 * m + m]), ask * m, 'pt3:' + m + ask, 'Find the rule. How many cookies are in ' + ask + ' boxes?');
 }
 /* ---------- D-8k same perimeter, different area ---------- */
-function rect(w, h){ const u = 10; let g = ''; for(let x = 1; x < w; x++) g += '<line x1="' + x * u + '" y1="0" x2="' + x * u + '" y2="' + h * u + '"/>'; for(let y = 1; y < h; y++) g += '<line x1="0" y1="' + y * u + '" x2="' + w * u + '" y2="' + y * u + '"/>';
+function rect(w, h){ const u = 15; let g = ''; for(let x = 1; x < w; x++) g += '<line x1="' + x * u + '" y1="0" x2="' + x * u + '" y2="' + h * u + '"/>'; for(let y = 1; y < h; y++) g += '<line x1="0" y1="' + y * u + '" x2="' + w * u + '" y2="' + y * u + '"/>';
   return '<svg viewBox="-4 -4 ' + (w * u + 8) + ' ' + (h * u + 8) + '" width="' + (w * u + 8) + '" height="' + (h * u + 8) + '" class="v99rq"><rect x="0" y="0" width="' + w * u + '" height="' + h * u + '"/>' + g + '</svg>'; }
 function samePerim(){
   const P2 = pick([8, 9, 10, 12]), opts = [];   /* half the perimeter */
