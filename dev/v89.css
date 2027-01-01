@@ -138,3 +138,9 @@
 .v98flbar .primary,.v98flres .primary{min-height:52px;padding:0 26px;border-radius:14px;border:0;background:#1f3a68;color:#fff;font-size:1.1rem;font-weight:700}
 .v98clock{font-size:1.6rem;font-weight:800;margin-right:auto}
 .v98flres{text-align:center}.v98flres .v98big{font-size:3.4rem;font-weight:800;color:#1f3a68;background:none}.v98flnorm{font-size:.92rem;opacity:.8}
+
+/* V9.9 — 3rd-grade math pictures */
+.v99g{display:block;margin:6px auto 10px;max-width:100%;height:auto}.v99g .sq{fill:#e7f0ff;stroke:#1f3a68;stroke-width:1.5}.v99g .out{fill:#e7f0ff;stroke:#1f3a68;stroke-width:3}.v99g text{font:700 15px system-ui;fill:#1f3a68}
+.v99nl{display:block;margin:6px auto 10px;max-width:420px}.v99nl line{stroke:#1f3a68;stroke-width:3}.v99nl text{font:700 14px system-ui;fill:#1f3a68}.v99nl .pt{fill:#f08c00}
+.v99f{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-weight:800}.v99f i{font-style:normal}.v99f i:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.v99bar{display:flex;gap:4px;margin:8px 0 10px;max-width:420px}.v99bar span{flex:1;min-height:34px;border:2px solid #1f3a68;border-radius:6px;background:#e7f0ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;padding:2px 4px}.v99bar .take{background:#ffe3e3;flex:.6}.v99bar .add{background:#e6fcf5;flex:.8}
