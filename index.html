@@ -8817,6 +8817,7 @@ window.migrate = migrate = function(){
 .v99ang{display:block;margin:6px auto}.v99ang .pr{fill:#f1f6ff;stroke:#1f3a68;stroke-width:2}.v99ang .tk{stroke:#1f3a68;stroke-width:1.5}.v99ang text{font:700 12px system-ui;fill:#1f3a68}.v99ang .ray{stroke:#f08c00;stroke-width:4;stroke-linecap:round}
 .v99ln2{width:min(110px,24vw);height:auto}.v99ln2 line{stroke:#1f3a68;stroke-width:4;stroke-linecap:round}
 .v99am{border-collapse:collapse;margin:8px auto 10px;font-weight:700}.v99am th,.v99am td{border:2px solid #1f3a68;padding:8px 12px;text-align:center}.v99am th{background:#fff3bf;font-size:1rem}.v99am td{background:#e7f0ff}
+.v99ang .ray2{stroke:#1f3a68;stroke-width:3;stroke-linecap:round}.v99ang .arc{fill:none;stroke:#1f3a68;stroke-width:2}.v99ang .arc2{fill:none;stroke:#f08c00;stroke-width:2.5}.v99ang .sq{fill:none;stroke:#1f3a68;stroke-width:1.5}.v99ang .kn{font:800 14px system-ui;fill:#1f3a68}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -13767,8 +13768,8 @@ function areaModel(){
   }
   const n = 1000 + rnd(8999), m = 3 + rnd(7), th = Math.floor(n / 1000) * 1000, hu = Math.floor(n % 1000 / 100) * 100, te = Math.floor(n % 100 / 10) * 10, on = n % 10, ans = n * m;
   const cells = [th, hu, te, on].filter(Boolean);
-  const box = '<table class="v99am"><tr><th></th>' + cells.map(c => '<th>' + fmt(c) + '</th>').join('') + '</tr><tr><th>' + m + '</th>' + cells.map(c => '<td>' + fmt(c * m) + '</td>').join('') + '</tr></table>';
-  return ch(big(fmt(n) + ' × ' + m) + box + 'Add the parts. What is ' + fmt(n) + ' × ' + m + '?', pick3(ans, [ans - on * m, ans + m * 10, th * m + hu * m]).map(fmt), fmt(ans), 'am1:' + n + 'x' + m, fmt(n) + ' times ' + m + '. Add the parts of the area model.');
+  const box = '<table class="v99am"><tr><th></th>' + cells.map(c => '<th>' + fmt(c) + '</th>').join('') + '</tr><tr><th>' + m + '</th>' + cells.map((c, i) => '<td>' + (i === cells.length - 1 ? '?' : fmt(c * m)) + '</td>').join('') + '</tr></table>';
+  return ch(big(fmt(n) + ' × ' + m) + box + 'Fill in the last box, then add the parts. What is ' + fmt(n) + ' × ' + m + '?', pick3(ans, [ans - on * m, ans + m * 10, th * m + hu * m]).map(fmt), fmt(ans), 'am1:' + n + 'x' + m, fmt(n) + ' times ' + m + '. Add the parts of the area model.');
 }
 /* ---------- F-6c 4-digit ÷ 1-digit with remainders ---------- */
 function bigDiv(){
@@ -13809,18 +13810,18 @@ function fracWords(){
   if(k === 1){ const a = 2 + rnd(d - 2), b = 1 + rnd(a - 1), right = (a - b) + '/' + d;
     const o = shuffle([...new Set([right, (a + b) + '/' + d, (a - b) + '/' + (d * 2 === d ? d + 1 : 2 * d)])]);
     return ch(big('🎀') + who + ' had ' + a + '/' + d + ' of a yard of ribbon and used ' + b + '/' + d + ' of a yard. How much ribbon is left?', o, right, 'fw2:' + a + '-' + b + '/' + d, who + ' had ' + a + ' over ' + d + ' of a yard of ribbon and used ' + b + ' over ' + d + '. How much is left?'); }
-  const n = 1, m = 3 + rnd(6), t = n * m, W = Math.floor(t / d), N = t % d, right = W ? (N ? W + ' ' + N + '/' + d : String(W)) : t + '/' + d;
+  const n = Math.random() < .5 ? 1 : 2 + rnd(Math.max(1, d - 2)), m = 3 + rnd(6), t = n * m, W = Math.floor(t / d), N = t % d, right = W ? (N ? W + ' ' + N + '/' + d : String(W)) : t + '/' + d;
   const o = shuffle([...new Set([right, n + '/' + (d * m), (m + n) + '/' + d])]);
-  return ch(big('🥛 ' + m + ' × ' + n + '/' + d + ' L') + who + ' drinks ' + n + '/' + d + ' of a liter of milk each day for ' + m + ' days. How much milk is that?', o.map(x => x + ' L'), right + ' L', 'fw3:' + m + 'x1/' + d, who + ' drinks 1 over ' + d + ' of a liter each day for ' + m + ' days. How much milk?');
+  return ch(big('🥛') + who + ' drinks ' + n + '/' + d + ' of a liter of milk each day for ' + m + ' days. How much milk is that?', o.map(x => x + ' L'), right + ' L', 'fw3:' + m + 'x' + n + '/' + d, who + ' drinks ' + n + ' over ' + d + ' of a liter each day for ' + m + ' days. How much milk?');
 }
 /* ---------- G-3b decimals: tenths + hundredths, compare, number line ---------- */
 function decimals2(){
   const k = rnd(3);
   if(k === 0){ const t = 1 + rnd(9), h = 1 + rnd(9), right = (t * 10 + h) + '/100';
-    const o = shuffle([right, (t + h) + '/100', (t + h) + '/110']);
+    const o = shuffle([...new Set([right, (t + h) + '/100', (t + h) + '/10'])]);
     return ch('<div class="ln-big">' + frac(t, 10) + ' + ' + frac(h, 100) + ' = ?</div>Change tenths to hundredths first.', o.map(x => { const [a, b] = x.split('/'); return frac(a, b); }), frac(t * 10 + h, 100), 'dth:' + t + '+' + h, t + ' tenths plus ' + h + ' hundredths.', {why:t + '/10 = ' + t * 10 + '/100, so the answer is ' + (t * 10 + h) + '/100 = ' + ((t * 10 + h) / 100).toFixed(2) + '.'}); }
   if(k === 1){ let a = (1 + rnd(9)) / 10, b = (10 + rnd(90)) / 100; if(Math.abs(a - b) < 1e-9) b += 0.01; const A = a.toFixed(1), B = b.toFixed(2), sym = a > b ? '&gt;' : '&lt;';
-    return ch(big(A + ' &nbsp;▢&nbsp; ' + B) + 'Which sign goes in the box?', ['&gt;', '&lt;', '='], sym, 'dcm:' + A + ':' + B, 'Compare ' + A + ' and ' + B + '.', {why:'Write both with two places: ' + a.toFixed(2) + ' and ' + B + '. Longer does not mean bigger.'}); }
+    return ch(big(A + ' &nbsp;▢&nbsp; ' + B) + 'Which sign goes in the box?', ['&gt; greater than', '&lt; less than', '= equal'], sym === '&gt;' ? '&gt; greater than' : '&lt; less than', 'dcm:' + A + ':' + B, 'Compare ' + A + ' and ' + B + '.', {why:'Write both with two places: ' + a.toFixed(2) + ' and ' + B + '. Longer does not mean bigger.'}); }
   const h = 5 + rnd(90), W = 280;
   let s = '<svg class="v99nl" viewBox="-14 -26 ' + (W + 28) + ' 66" width="100%"><line x1="0" y1="10" x2="' + W + '" y2="10"/>';
   for(let i = 0; i <= 10; i++){ const x = i * W / 10; s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="20"/>' + (i % 5 ? '' : '<text x="' + x + '" y="38" text-anchor="middle">' + (i / 10).toFixed(1) + '</text>'); }
@@ -13830,21 +13831,36 @@ function decimals2(){
   return ch(s + 'What decimal is at the dot?', o, right, 'dnl:' + tenth, 'What decimal is at the dot?');
 }
 /* ---------- G-4e unknown angles ---------- */
+function angleFig(total, known){
+  const c = [40, 120], R = 100, rad = x => x * Math.PI / 180, pt = a => [c[0] + R * Math.cos(rad(-a)), c[1] + R * Math.sin(rad(-a))];
+  const straight = total === 180, cx = straight ? 150 : 40, C = [cx, 120], P = a => [C[0] + R * Math.cos(rad(-a)), C[1] + R * Math.sin(rad(-a))];
+  const [kx, ky] = P(known), [ex, ey] = P(total), arc = (a0, a1, r) => { const [x0, y0] = [C[0] + r * Math.cos(rad(-a0)), C[1] + r * Math.sin(rad(-a0))], [x1, y1] = [C[0] + r * Math.cos(rad(-a1)), C[1] + r * Math.sin(rad(-a1))]; return 'M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 0 ' + x1 + ' ' + y1; };
+  const mid = (a0, a1, r) => [C[0] + r * Math.cos(rad(-(a0 + a1) / 2)), C[1] + r * Math.sin(rad(-(a0 + a1) / 2))];
+  const [lx, ly] = mid(0, known, 58), [qx, qy] = mid(known, total, 58);
+  let s = '<svg class="v99ang" viewBox="' + (straight ? '30 0 240 140' : '0 0 180 140') + '" width="' + (straight ? 300 : 220) + '" style="max-width:90vw">';
+  s += '<line x1="' + C[0] + '" y1="' + C[1] + '" x2="' + (C[0] + R + 10) + '" y2="' + C[1] + '" class="ray"/>';
+  s += '<line x1="' + C[0] + '" y1="' + C[1] + '" x2="' + ex + '" y2="' + ey + '" class="ray"/>';
+  s += '<line x1="' + C[0] + '" y1="' + C[1] + '" x2="' + kx + '" y2="' + ky + '" class="ray2"/>';
+  if(!straight) s += '<path d="M' + (C[0] + 14) + ' ' + C[1] + ' V' + (C[1] - 14) + ' H' + C[0] + '" class="sq"/>';
+  s += '<path d="' + arc(0, known, 34) + '" class="arc"/><path d="' + arc(known, total, 40) + '" class="arc2"/>';
+  s += '<text x="' + lx + '" y="' + (ly + 5) + '" text-anchor="middle" class="kn">' + known + '°</text><text x="' + qx + '" y="' + (qy + 5) + '" text-anchor="middle" class="kn">?</text>';
+  return s + '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="4"/></svg>';
+}
 function unknownAngle(){
-  const k = rnd(2);
-  if(k === 0){ const a = 20 + 5 * rnd(11), b = 90 - a;
-    return ch(big(a + '° + ? = 90°') + 'A right angle is split into two parts. One part is ' + a + '°. What is the other part?', pick3(b, [180 - a, a, b + 10]).map(v => v + '°'), b + '°', 'ua1:' + a, 'A right angle is split into two parts. One part is ' + a + ' degrees. What is the other part?'); }
-  const a = 30 + 5 * rnd(25), b = 180 - a;
-  return ch(big(a + '° + ? = 180°') + 'Two angles together make a straight line. One is ' + a + '°. What is the other?', pick3(b, [90 - a > 0 ? 90 - a : a + 10, a, b - 10]).map(v => v + '°'), b + '°', 'ua2:' + a, 'Two angles make a straight line. One is ' + a + ' degrees. What is the other?');
+  if(Math.random() < .5){ const a = 15 + rnd(61), b = 90 - a;
+    return ch('<div class="v99clkw">' + angleFig(90, a) + '</div>The whole angle is a right angle. What is the missing angle?', pick3(b, [180 - a, a, b + 10]).map(v => v + '°'), b + '°', 'ua1:' + a, 'The whole angle is a right angle. One part is ' + a + ' degrees. What is the missing angle?', {why:'A right angle is 90°. 90° − ' + a + '° = ' + b + '°.'}); }
+  const a = 25 + rnd(131), b = 180 - a;
+  return ch('<div class="v99clkw">' + angleFig(180, a) + '</div>The two angles make a straight line. What is the missing angle?', pick3(b, [90 - a > 0 ? 90 - a : a + 10, a, b - 10]).map(v => v + '°'), b + '°', 'ua2:' + a, 'The two angles make a straight line. One is ' + a + ' degrees. What is the missing angle?', {why:'A straight line is 180°. 180° − ' + a + '° = ' + b + '°.'});
 }
 /* ---------- F-6d "times as many" and multi-step ---------- */
 function timesAsMany(){
   const who = pick(NAMES), other = pick(NAMES.filter(x => x !== who)), k = rnd(3), s = 3 + rnd(9), t = 2 + rnd(7);
-  if(k === 0) return ch(big(s + ' × ' + t) + other + ' has ' + s + ' stickers. ' + who + ' has ' + t + ' times as many. How many stickers does ' + who + ' have?', pick3(s * t, [s + t, s * t - s, s * (t + 1)]), s * t, 'tm1:' + s + 'x' + t, other + ' has ' + s + ' stickers. ' + who + ' has ' + t + ' times as many. How many?');
+  if(k === 0) return ch(big('⭐') + other + ' has ' + s + ' stickers. ' + who + ' has ' + t + ' times as many. How many stickers does ' + who + ' have?', pick3(s * t, [s + t, s * t - s, s * (t + 1)]), s * t, 'tm1:' + s + 'x' + t, other + ' has ' + s + ' stickers. ' + who + ' has ' + t + ' times as many. How many?');
   if(k === 1){ const big2 = s * t;
-    return ch(big(big2 + ' ÷ ' + t) + who + ' read ' + big2 + ' pages. That is ' + t + ' times as many as ' + other + '. How many pages did ' + other + ' read?', pick3(s, [big2 - t, big2 * t, s + 1]), s, 'tm2:' + big2 + ':' + t, who + ' read ' + big2 + ' pages, ' + t + ' times as many as ' + other + '. How many did ' + other + ' read?'); }
-  const price = 4 + rnd(9), n = 3 + rnd(6), paid = Math.ceil(price * n / 10) * 10 + 10, change = paid - price * n;
-  return ch(big('$' + price + ' × ' + n + ', pay $' + paid) + who + ' buys ' + n + ' tickets for $' + price + ' each and pays with $' + paid + '. How much change does ' + who + ' get?', pick3(change, [price * n, paid - price, change + price]).map(v => '$' + v), '$' + change, 'tm3:' + price + 'x' + n + ':' + paid, who + ' buys ' + n + ' tickets for ' + price + ' dollars each and pays with ' + paid + ' dollars. How much change?');
+    return ch(big('📚') + who + ' read ' + big2 + ' pages. That is ' + t + ' times as many as ' + other + '. How many pages did ' + other + ' read?', pick3(s, [big2 - t, big2 * t, s + 1]), s, 'tm2:' + big2 + ':' + t, who + ' read ' + big2 + ' pages, ' + t + ' times as many as ' + other + '. How many did ' + other + ' read?'); }
+  const price = 4 + rnd(9), n = 3 + rnd(6), cost = price * n, paid = [20, 50, 100].find(v => v > cost) || 100, change = paid - cost;
+  if(paid <= cost) return timesAsMany();
+  return ch(big('🎟️') + who + ' buys ' + n + ' tickets for $' + price + ' each and pays with $' + paid + '. How much change does ' + who + ' get?', pick3(change, [price * n, paid - price, change + price]).map(v => '$' + v), '$' + change, 'tm3:' + price + 'x' + n + ':' + paid, who + ' buys ' + n + ' tickets for ' + price + ' dollars each and pays with ' + paid + ' dollars. How much change?');
 }
 
 const L = (id, skill, gen, sct, lesson) => ({id, skill, n:SHEET_N, sct, v99:1, gen, lesson});
@@ -13853,7 +13869,7 @@ const NEW = {
   'F-4':[L('F-4a', 'Multiply with an area model', areaModel, 390, les('The area model', 'Split numbers by place value, multiply each part', '23 × 14 → 200 + 80 + 30 + 12 = 322', ['Split each number into tens and ones (or thousands, hundreds…).','Multiply each pair of parts to fill the boxes.','Add all the parts.'], 'The area model shows why the standard method works. Once it makes sense, the column method is just a shortcut.'))],
   'F-6b':[L('F-6c', '4-digit ÷ 1-digit with remainders', bigDiv, 420, les('Dividing big numbers', 'Divide, multiply, subtract, bring down', '4,573 ÷ 6 = 762 R1', ['Start with the biggest place that 6 fits into.','Divide, multiply, subtract, bring down the next digit.','Whatever is left at the end is the remainder.'], 'Check: quotient × divisor + remainder should give back the starting number.')),
          L('F-6d', '“Times as many” and multi-step problems', timesAsMany, 390, les('Times as many', 'Compare by multiplying', '3 times as many as 5 → 15', ['“Times as many” means multiply.','If you know the bigger amount, divide to find the smaller.','For two steps, solve one part, then use it.'], 'Draw one bar for the smaller amount and several equal bars for the bigger amount.'))],
-  'G-2c':[L('G-2b', 'Add and subtract fractions and mixed numbers', addSubFrac, 390, les('Adding and subtracting fractions', 'Same-size pieces', '2 3⁄4 + 1 2⁄4 = 4 1⁄4', ['Add or subtract the tops; the bottom stays the same.','With mixed numbers, add the wholes and the parts.','If the parts make more than a whole, regroup.'], 'Use fraction strips: you can only add pieces of the same size.')),
+  'G-2a':[L('G-2b', 'Add and subtract fractions and mixed numbers', addSubFrac, 390, les('Adding and subtracting fractions', 'Same-size pieces', '2 3⁄4 + 1 2⁄4 = 4 1⁄4', ['Add or subtract the tops; the bottom stays the same.','With mixed numbers, add the wholes and the parts.','If the parts make more than a whole, regroup.'], 'Use fraction strips: you can only add pieces of the same size.')),
          L('G-2d', 'Fraction word problems', fracWords, 390, les('Fractions in stories', 'Add, subtract, or multiply', '3 × 1⁄4 liter = 3⁄4 liter', ['Read what happens: put together, take away, or the same amount many times?','Add, subtract, or multiply the fraction.','Write the answer with its unit.'], 'Ask her to draw the pie, ribbon or jug before solving.'))],
   'G-3a':[L('G-3b', 'Decimals: add, compare, number line', decimals2, 360, les('More with decimals', 'Tenths and hundredths', '0.3 + 0.04 = 0.34 &nbsp; 0.5 &gt; 0.45', ['To add tenths and hundredths, change tenths to hundredths.','To compare, line up the decimal points and write both with two places.','On a number line, each small jump is one tenth.'], 'Longer is not bigger: 0.5 is more than 0.45. Money makes it clear: 50¢ vs 45¢.'))],
   'G-4b':[L('G-4e', 'Finding unknown angles', unknownAngle, 330, les('Angles add up', 'A right angle is 90°, a straight line is 180°', '35° + ? = 90° → 55°', ['Find the whole: 90° for a right angle, 180° for a straight line.','Subtract the part you know.','Check: the parts add up to the whole.'], 'Fold a paper corner into two parts and measure both — they always make 90°.'))]
