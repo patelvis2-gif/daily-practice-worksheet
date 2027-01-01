@@ -13525,6 +13525,16 @@ window.V106_PAIRS.forEach(p => { const f = G[p.t]; if(!f) return; ['diff','v'].f
   window.V106_ARGS.forEach(p => { const f = R[p.t]; if(!f) return; if(f.c) p.c[0] = f.c; if(f.cc) p.cc[0] = f.cc; if(f.r) p.r[1] = f.r; if(f.v) p.v[1] = f.v; });
   window.V106_PAIRS.forEach(p => { const f = R[p.b.t]; if(!f) return; if(f.both) p.both[0] = f.both; if(f.diff) p.diff[1] = f.diff; if(f.onlyA) p.onlyA[1] = f.onlyA; if(f.v) p.v[1] = f.v; if(f.vw) p.v = [p.v[0], p.v[1]].concat(f.vw); });
 })();
+/* "Where does it say this?" — a statement for each pair, in Text 1, Text 2, or both */
+(function(){ const W = {
+  'Taking to the Skies':['Passengers must arrive early to go through security.', 1],
+  'The Price of the Moon':['The mission became a moment of national pride.', 2],
+  'The Case for Dogs':['They can be left alone during the day.', 0],
+  'Grizzly Bears':['The bears have a layer of fat.', 2],
+  'Storm Causes Damage Across County':['More than 12,000 homes lost power.', 1],
+  'Growing Out: Family Farms':['Plants grow under LED lights instead of sunlight.', 0]};
+  window.V106_PAIRS.forEach(p => { if(W[p.b.t]) p.w = W[p.b.t]; });
+})();
 
 /* =====================================================================
    V10.6 — G-3 compare two texts and H-3 claims, reasons and evidence, rebuilt with real passages.
@@ -13565,7 +13575,7 @@ function pairSheet(){
     ch('What is true of <b>both</b> passages?', p.both[0], p.both.slice(1), 'v98pb:' + k),
     ch(H(p.diff[0]), p.diff[1], p.diff.slice(2), 'v98pd:' + k),
     ch(H(p.onlyA[0]), p.onlyA[1], p.onlyA.slice(2), 'v98po:' + k),
-    where(p.onlyA[1], 0, 'v98pw1:'),
+    p.w ? where(p.w[0], p.w[1], 'v98pw1:') : where(p.onlyA[1], 0, 'v98pw1:'),
     ch('What does <b>' + H(p.v[0]) + '</b> mean in these passages?', p.v[1], p.v.slice(2), 'v98pv:' + k)];
 }
 function install(){
@@ -13580,11 +13590,11 @@ function install(){
       tip:'Ask: "How do you know that is true?" Strong evidence can be checked; opinions cannot.'}; }
 }
 install();
-/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day, unless a parent chose a number */
+/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day (1 on grade-3 F-3/F-4/F-4b and on G-3/H-3, whose banks are smallest), unless a parent chose a number */
 const pd106 = v87PerDay;
 window.v87PerDay = function(sub){
   const base = pd106(sub);
-  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^[GH]-3$/.test(L.id) ? 1 : 2); } }catch(e){}
+  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^([GH]-3|F-3|F-4b?)$/.test(L.id) ? 1 : 2); } }catch(e){}
   return base;
 };
 /* short G-3 / H-3 sheets allow one slip, like longer sheets */

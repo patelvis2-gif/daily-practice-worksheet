@@ -37,7 +37,7 @@ function pairSheet(){
     ch('What is true of <b>both</b> passages?', p.both[0], p.both.slice(1), 'v98pb:' + k),
     ch(H(p.diff[0]), p.diff[1], p.diff.slice(2), 'v98pd:' + k),
     ch(H(p.onlyA[0]), p.onlyA[1], p.onlyA.slice(2), 'v98po:' + k),
-    where(p.onlyA[1], 0, 'v98pw1:'),
+    p.w ? where(p.w[0], p.w[1], 'v98pw1:') : where(p.onlyA[1], 0, 'v98pw1:'),
     ch('What does <b>' + H(p.v[0]) + '</b> mean in these passages?', p.v[1], p.v.slice(2), 'v98pv:' + k)];
 }
 function install(){
@@ -52,11 +52,11 @@ function install(){
       tip:'Ask: "How do you know that is true?" Strong evidence can be checked; opinions cannot.'}; }
 }
 install();
-/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day, unless a parent chose a number */
+/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day (1 on grade-3 F-3/F-4/F-4b and on G-3/H-3, whose banks are smallest), unless a parent chose a number */
 const pd106 = v87PerDay;
 window.v87PerDay = function(sub){
   const base = pd106(sub);
-  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^[GH]-3$/.test(L.id) ? 1 : 2); } }catch(e){}
+  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^([GH]-3|F-3|F-4b?)$/.test(L.id) ? 1 : 2); } }catch(e){}
   return base;
 };
 /* short G-3 / H-3 sheets allow one slip, like longer sheets */

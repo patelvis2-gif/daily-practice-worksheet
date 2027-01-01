@@ -133,3 +133,13 @@ window.V106_PAIRS.forEach(p => { const f = G[p.t]; if(!f) return; ['diff','v'].f
   window.V106_ARGS.forEach(p => { const f = R[p.t]; if(!f) return; if(f.c) p.c[0] = f.c; if(f.cc) p.cc[0] = f.cc; if(f.r) p.r[1] = f.r; if(f.v) p.v[1] = f.v; });
   window.V106_PAIRS.forEach(p => { const f = R[p.b.t]; if(!f) return; if(f.both) p.both[0] = f.both; if(f.diff) p.diff[1] = f.diff; if(f.onlyA) p.onlyA[1] = f.onlyA; if(f.v) p.v[1] = f.v; if(f.vw) p.v = [p.v[0], p.v[1]].concat(f.vw); });
 })();
+/* "Where does it say this?" — a statement for each pair, in Text 1, Text 2, or both */
+(function(){ const W = {
+  'Taking to the Skies':['Passengers must arrive early to go through security.', 1],
+  'The Price of the Moon':['The mission became a moment of national pride.', 2],
+  'The Case for Dogs':['They can be left alone during the day.', 0],
+  'Grizzly Bears':['The bears have a layer of fat.', 2],
+  'Storm Causes Damage Across County':['More than 12,000 homes lost power.', 1],
+  'Growing Out: Family Farms':['Plants grow under LED lights instead of sunlight.', 0]};
+  window.V106_PAIRS.forEach(p => { if(W[p.b.t]) p.w = W[p.b.t]; });
+})();
