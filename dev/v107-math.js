@@ -182,4 +182,5 @@ window.initStages = initStages = function(){
 };
 try{ initStages(); }catch(e){}
 window.V107_MATH = NEW;
+window.V107H = {fq, show, frac, key, gcd, num};
 })();
