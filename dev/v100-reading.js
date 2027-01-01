@@ -24,7 +24,7 @@ const Q = {
   u: p => ch('Which is the best summary?', p.u[0], p.u.slice(1), 'v98xu:' + p.t),
   th: p => p.th ? ch('Which is the best theme, or lesson, of this story?', p.th[0], p.th.slice(1), 'v98xth:' + p.t) : null,
   fl: p => p.fl ? ch('In “' + H(p.t) + '”, what does <b>“' + H(p.fl[0]) + '”</b> mean?', p.fl[1], p.fl.slice(2), 'v98xfl:' + p.t) : null,
-  fd: p => p.fd ? (() => { const right = p.fd[1], o = shuffle([right].concat(shuffle(DEV.filter(x => x !== right)).slice(0, 2)));
+  fd: p => p.fd ? (() => { const right = p.fd[1], not = p.fd[2] || [], o = shuffle([right].concat(shuffle(DEV.filter(x => x !== right && !not.includes(x))).slice(0, 2)));
       return {kind:'choice', v98:1, v100:1, q:'<b>“' + H(p.fd[0]) + '”</b> is an example of…', opts:o, a:o.indexOf(right), key:'v98xfd:' + p.t,
         why:{simile:'A simile compares two things using "like" or "as."', metaphor:'A metaphor says one thing IS another.', personification:'Personification gives human actions to something that is not human.', hyperbole:'Hyperbole is a huge exaggeration.'}[right]}; })() : null,
   ts: p => p.ts ? ch('Which text structure does this passage mostly use?', p.ts[0], p.ts.slice(1), 'v98xts:' + p.t) : null,
