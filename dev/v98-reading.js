@@ -123,10 +123,12 @@ window.buildTest = buildTest = function(subject){
           const b = sheetOf(L0), starts = b.map((it, k) => it.kind === 'passage' ? k : -1).filter(k => k >= 0);
           if(!starts.length && b[0]) starts.push(0);
           /* each sheet has two passages: take the first one not already in this test */
-          const k0 = starts.find(k => !inTest.has(b[k].title));
+          const k0 = starts.find(k => !inTest.has(b[k].title) && (k === 0 || b[k - 1].kind !== 'passage'));
           if(k0 === undefined) return;
-          const grp = [b[k0]];
-          for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
+          const grp = [b[k0]]; let k = k0 + 1;
+          while(k < b.length && b[k].kind === 'passage'){ grp.push(b[k]); k++; }   /* two passages read together (compare) stay together */
+          for(; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
+          if(!grp.some(i => i.kind !== 'passage')) return;   /* never a passage without questions */
           inTest.add(grp[0].title);
           got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
         }catch(e){}

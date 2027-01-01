@@ -27,7 +27,7 @@ const Q = {
   fd: p => p.fd ? (() => { const right = p.fd[1], o = shuffle([right].concat(shuffle(DEV.filter(x => x !== right)).slice(0, 2)));
       return {kind:'choice', v98:1, v100:1, q:'<b>“' + H(p.fd[0]) + '”</b> is an example of…', opts:o, a:o.indexOf(right), key:'v98xfd:' + p.t,
         why:{simile:'A simile compares two things using "like" or "as."', metaphor:'A metaphor says one thing IS another.', personification:'Personification gives human actions to something that is not human.', hyperbole:'Hyperbole is a huge exaggeration.'}[right]}; })() : null,
-  ts: p => p.ts ? ch('How is this passage organized?', p.ts[0], p.ts.slice(1), 'v98xts:' + p.t) : null,
+  ts: p => p.ts ? ch('Which text structure does this passage mostly use?', p.ts[0], p.ts.slice(1), 'v98xts:' + p.t) : null,
   ap: p => p.ap ? ch('Why did the author most likely write this passage?', p.ap[0], p.ap.slice(1), 'v98xap:' + p.t) : null
 };
 const SPEC = {
@@ -40,10 +40,11 @@ const SPEC = {
   'H-1':{gr:5, genres:['info','info'], plan:['ts','ap','m','d']},
   'H-2':{gr:5, genres:['story','story'], plan:['fd','fl','th','v']}
 };
-function pickPassage(pool){
+function pickPassage(pool, own){
   const used = (me && (me.v98used = me.v98used || {})) || {}, now = Date.now();
   const age = p => (!used[p.t] || used[p.t] > now) ? Infinity : now - used[p.t];
-  const fresh = pool.filter(p => age(p) > 10 * 86400000);
+  const ownFresh = (own || []).filter(p => age(p) > 10 * 86400000);
+  const fresh = ownFresh.length ? ownFresh : pool.filter(p => age(p) > 10 * 86400000);   /* her own grade first while it lasts */
   const p = fresh.length ? pick(fresh) : pick(pool.slice().sort((a, b) => age(b) - age(a)).slice(0, Math.max(1, Math.ceil(pool.length / 3))));
   if(me) used[p.t] = now;
   return p;
@@ -52,12 +53,13 @@ function sheetFor(id, n){
   const sp = SPEC[id], per = Math.max(1, Math.floor((n - 2) / 2)), out = [], got = [];
   sp.genres.forEach(g => {
     /* her grade first, then the grade below, so there are always fresh passages */
-    let pool = P.filter(p => p.g === g && p.lv === sp.gr && !got.includes(p));
-    const below = P.filter(p => p.g === g && p.lv === sp.gr - 1 && !got.includes(p));
-    if(pool.length < 4) pool = pool.concat(below);
-    const p = pickPassage(pool); got.push(p);
+    /* her grade and every grade below it (from 3), so a passage does not come back for well over a week */
+    let pool = P.filter(p => p.g === g && p.lv <= sp.gr && !got.includes(p) && (id !== 'H-2' || p.fd));
+    const own = pool.filter(p => p.lv === sp.gr);
+    const p = pickPassage(pool, own); got.push(p);
+    const usedK = new Set(sp.plan.filter(k => Q[k](p)));
     let qs = sp.plan.map(k => Q[k](p)).filter(Boolean);
-    ['d','m','v','u','i'].forEach(k => { if(qs.length < per) qs.push(Q[k](p)); });
+    ['d','m','v','u','i','th','fl'].forEach(k => { if(qs.length < per && !usedK.has(k)){ const q = Q[k](p); if(q){ qs.push(q); usedK.add(k); } } });
     qs = qs.slice(0, per);
     out.push(Object.assign({kind:'passage', title:p.t, text:p.x, v98:1}, qs[0] && qs[0].kind === 'read' ? {v98hide:1} : {}));
     out.push(...qs);
@@ -74,11 +76,11 @@ const LESSON = {
   'G-1':['Word meaning and figurative phrases','Use the words around it','The wind howled like a hungry wolf → loud and fierce',
     ['Find the word or phrase in the passage.','Read the sentences around it.','Try each answer in its place; picture what the author means.'],'When a phrase does not make sense literally, it probably means something more.'],
   'G-2':['Summarizing','The big parts, beginning to end','Who or what + what happened + how it ended',
-    ['Read the whole passage.','A summary tells the most important parts, including the ending.','Skip answers that stop early or get a detail wrong.'],'Have her retell a chapter "in two sentences." It is hard — that is what makes it useful.'],
+    ['Read the whole passage.','A summary tells the most important parts, including the ending.','Skip answers that stop early or get a detail wrong.'],'Ask for a chapter retold "in two sentences." It is hard — that is what makes it useful.'],
   'G-2b':['Theme and character','The lesson, and how characters show it','A theme is a lesson for anyone, not a detail of this story',
     ['Think about what the main character learned.','Say it as a lesson for anyone.','Check: does the whole story support it?'],'A theme is never a single event. "Be brave even when scared" — not "Leo played the piano."'],
   'H-1':['Text structure and author’s purpose','How is it built, and why was it written?','describe · sequence · compare · cause and effect · problem and solution · opinion',
-    ['Look at how the ideas are connected.','Signal words help: because, first, unlike, however.','Ask why the author wrote it: to inform, persuade, or entertain.'],'Knowing the structure helps her find information fast in textbooks.'],
+    ['Look at how the ideas are connected.','Signal words help: because, first, unlike, however.','Ask why the author wrote it: to inform, persuade, or entertain.'],'Knowing the structure helps a reader find information fast in textbooks.'],
   'H-2':['Figurative language','Meaning beyond the literal words','like/as → simile · is → metaphor · human actions → personification · huge exaggeration → hyperbole',
     ['Find the phrase.','Name the kind: simile, metaphor, personification, or hyperbole.','Explain what the author really means.'],'Naming the device matters less than explaining the meaning. Ask "what is the author telling us?"']
 };
@@ -101,4 +103,8 @@ function install(){
 }
 install();
 window.V100_SPEC = SPEC;
+/* H-1 and H-2 get a stage (and a stage test) of their own */
+try{ ENG_STAGE_NAMES.H = 'Reading like a writer'; initStages(); }catch(e){}
+/* old one-passage questions from before V10.0 are never repeated without their passage */
+try{ const u0 = usable; window.usable = usable = function(it){ return !(it && /^(main:|infer:|sum:)/.test(it.key || '')) && u0(it); }; }catch(e){}
 })();
