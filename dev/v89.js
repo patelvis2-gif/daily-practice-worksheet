@@ -328,6 +328,7 @@ function readCell(it, i, single, n){
   box.innerHTML = '<div class="v89ttl">' + H(it.title) + '</div>';
   const txt = document.createElement('div'); txt.className = 'v89text';
   it.sents.forEach((s, k) => {
+    if(k && it.paraAt && it.paraAt.includes(k)){ txt.appendChild(document.createElement('br')); txt.appendChild(document.createElement('br')); }   /* keep the passage's paragraphs */
     const sp = document.createElement('span');
     let cls = 'v89s';
     if(proving && !locked) cls += ' tap';

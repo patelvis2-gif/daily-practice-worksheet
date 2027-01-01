@@ -12,7 +12,8 @@ const P = window.V100_PASSAGES || [], S = window.V98_SPLIT;
 const H = s => esc(String(s == null ? '' : s));
 const ch = (q, right, wrongs, key) => { const o = shuffle([right].concat(wrongs)); return {kind:'choice', v98:1, v100:1, q, opts:o.map(H), a:o.indexOf(right), key}; };
 const readItem = (p, f, key) => { const src = p[f], o = shuffle([src[1], src[2], src[3]]);
-  return {kind:'read', v98:1, v100:1, title:p.t, sents:S(p.x), q:src[0], opts:o, a:o.indexOf(src[1]), ev:src[4].slice(), pick:null, evPick:null, given:'', key:key + p.t}; };
+  let acc = 0; const paraAt = p.x.split('\n\n').map(part => { const at = acc; acc += S(part).length; return at; });
+  return {kind:'read', v98:1, v100:1, paraAt, title:p.t, sents:S(p.x), q:src[0], opts:o, a:o.indexOf(src[1]), ev:src[4].slice(), pick:null, evPick:null, given:'', key:key + p.t}; };
 const DEV = ['simile','metaphor','personification','hyperbole'];
 const Q = {
   m: p => ch(p.g === 'story' ? 'What is this story mostly about?' : 'What is the main idea?', p.m[0], p.m.slice(1), 'v98xm:' + p.t),
