@@ -26,6 +26,7 @@ rep("    const g = document.createElement('div'); g.className = 'grid';", "    c
 # integers: a negative answer's distractor is its opposite, never "--4"
 rep("opts=shuffle([x[1],'-'+x[1],String(i)])", "opts=shuffle([...new Set([x[1],x[1].startsWith('-')?x[1].slice(1):'-'+x[1],String(i+10)])])")
 # version
+rep("row('perDayEngRow', [1,2,3,4,5,6], v87PerDay('english'), n => me.perDayEng = n);", "row('perDayEngRow', [1,2,3,4,5,6], v87PerDay('english'), n => { me.perDayEng = n; me.perDayEngSet = 1; });")
 rep('Daily Practice — V8.8', 'Daily Practice — V10.6')
 rep('Daily Practice V8.8', 'Daily Practice V10.6')
 
