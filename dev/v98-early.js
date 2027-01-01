@@ -130,11 +130,12 @@ function kShapes(){
   return {kind:'pic', v98:1, q:'Tap the ' + t[0] + '.', opts:opts.map(s => vary(s[1])), a:opts.indexOf(t), key:'ksp:' + t[0], say:'Tap the ' + t[0] + '.', spkLabel:'Hear it', mode:'story', audioRate:0.85};
 }
 function kLength(){
-  let a = 2 + rnd(7), b = 2 + rnd(7); while(b === a) b = 2 + rnd(7);
+  const off = Math.random() < .4 ? [rnd(3), rnd(3)] : [0, 0];
+  /* uneven starts only with a clear difference, so the longer one is easy to see once both ends are checked */
+  let a = 2 + rnd(7), b = 2 + rnd(7); while(b === a || (off[0] + off[1] && (Math.abs(a - b) < 2 || (a > b) !== (a + off[0] > b + off[1])))) { a = 2 + rnd(7); b = 2 + rnd(7); }
   const longer = Math.random() < .6, word = longer ? 'longer' : 'shorter';
   const ans = longer ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
   /* sometimes the two do not start at the same place: look at both ends */
-  const off = Math.random() < .4 ? [rnd(3), rnd(3)] : [0, 0];
   let k = 0;
   const bar = (d, c) => '<span style="display:inline-block;width:' + (off[k++] * 26) + 'px"></span>' + ring(d, c);
   return {kind:'pic', v98:1, q:'Which one is ' + word + '?', opts:[bar(a, '#f08c00'), bar(b, '#3b5bdb')], a:ans, key:'kl:' + a + ':' + b + word,

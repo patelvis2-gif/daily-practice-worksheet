@@ -35,8 +35,9 @@ function pickPassage(pool){
   if(!me) return pick(pool);
   const used = me.v98used = me.v98used || {}, now = Date.now();
   /* any text not seen in 10 days, at random; if every one was seen, the one seen longest ago */
-  const fresh = pool.filter(p => !used[p.t] || now - used[p.t] > 10 * 86400000);
-  const p = fresh.length ? pick(fresh) : pool.slice().sort((a, b) => (used[a.t] || 0) - (used[b.t] || 0))[0];
+  const age = p => (!used[p.t] || used[p.t] > now) ? Infinity : now - used[p.t];   /* a date in the future (clock changed) counts as old */
+  const fresh = pool.filter(p => age(p) > 10 * 86400000);
+  const p = fresh.length ? pick(fresh) : pick(pool.slice().sort((a, b) => age(b) - age(a)).slice(0, Math.max(1, Math.ceil(pool.length / 4))));
   used[p.t] = Date.now();
   return p;
 }
@@ -97,6 +98,7 @@ try{ ENG_BAND['2A'] = 2; ENG_BAND.C = 2; ENG_BAND.D = 2.5; }catch(e){}   /* the 
 /* ---------- stage tests: every step in a long stage gets a question; passages capped at 3 ---------- */
 const test18 = buildTest;
 window.buildTest = buildTest = function(subject){
+  const keepUsed = me && me.v98used ? Object.assign({}, me.v98used) : null;   /* building a test must not use up the story bank */
   const sh = test18(subject);
   try{
     const st = sh && me && stageOf(subject, me[subject]);
@@ -113,11 +115,14 @@ window.buildTest = buildTest = function(subject){
       const sheetOf = L0 => { if(!built.has(L0)) built.set(L0, (L0.build(10) || []).filter(i => !i.v95rev)); return built.get(L0); };
       const hasText = L0 => { try{ return typeof L0.gen !== 'function' && sheetOf(L0).some(i => i.kind === 'passage' || i.kind === 'read'); }catch(e){ return false; } };
       const textLv = chosen.filter(hasText), plainLv = chosen.filter(l => !textLv.includes(l));
-      const tn = textLv.length, spread = tn <= 3 ? textLv : [textLv[tn - 1]].concat(shuffle(textLv.slice(0, tn - 1)).slice(0, 2));   /* newest step always, two others at random */
+      const tn = textLv.length, spread = tn ? [textLv[tn - 1]].concat(shuffle(textLv.slice(0, tn - 1))) : [];   /* newest step always, then others at random */
+      const inTest = new Set();
       spread.forEach(L0 => {
         try{
           const b = sheetOf(L0), k0 = b.findIndex(i => i.kind === 'passage' || i.kind === 'read'), grp = [b[k0]];
           for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
+          if(inTest.size >= 3 || inTest.has(grp[0].title)) return;   /* at most 3 stories, never the same one twice */
+          inTest.add(grp[0].title);
           got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
         }catch(e){}
       });
@@ -142,6 +147,7 @@ window.buildTest = buildTest = function(subject){
       }
     }
   }catch(e){ console.warn('v98 test', e); }
+  try{ if(me && keepUsed){ me.v98used = keepUsed; (sh && sh.items || []).forEach(i => { if((i.kind === 'passage' || i.kind === 'read') && i.title) me.v98used[i.title] = Date.now(); }); } }catch(e){}
   return sh;
 };
 

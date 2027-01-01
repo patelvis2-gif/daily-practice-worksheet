@@ -55,7 +55,7 @@ function untype(sh){
      above them (cap turned off) it stays as it was */
   const atGrade = ENG.findIndex(l => l.id === sh.level) <= ENG.findIndex(l => l.id === CAP.english);
   const before = sh.items.length;
-  sh.items = sh.items.map(it => typed(it) ? (tapAnswer(it) || (atGrade ? null : it)) : it).filter(Boolean);
+  sh.items = sh.items.map(it => { if(!typed(it)) return it; const t = tapAnswer(it); if(t && it.lv && !t.lv) t.lv = it.lv; return t || (atGrade ? null : it); }).filter(Boolean);
   if(sh.items.length < before){
     /* a story (or a run of stories) with no questions left after it is dropped too */
     const keep = sh.items.map(() => true);

@@ -9951,7 +9951,7 @@ const INTRO = {
   together:{tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'A few words and one sentence, written by hand',
     demo:'<div class="v89demo">c · a · t</div><div class="cap">Say each sound, write a letter for each one.</div>',
     steps:['Listen to the word, say it slowly.','Write one letter for each sound.','Write the sentence you hear, with a capital and a period.','The grown-up checks each one at the end.'],
-    tip:'Sit with her for these. Let her say the sounds out loud before she writes. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
+    tip:'Sit together for these. Have the sounds said out loud before writing. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
 };
 INTRO.para = {tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'Two spelling words and a short paragraph, written by hand',
   demo:'<div class="v89demo">Topic sentence → detail → detail → ending</div><div class="cap">Four sentences that all tell about one thing.</div>',
@@ -10604,7 +10604,7 @@ function untype(sh){
      above them (cap turned off) it stays as it was */
   const atGrade = ENG.findIndex(l => l.id === sh.level) <= ENG.findIndex(l => l.id === CAP.english);
   const before = sh.items.length;
-  sh.items = sh.items.map(it => typed(it) ? (tapAnswer(it) || (atGrade ? null : it)) : it).filter(Boolean);
+  sh.items = sh.items.map(it => { if(!typed(it)) return it; const t = tapAnswer(it); if(t && it.lv && !t.lv) t.lv = it.lv; return t || (atGrade ? null : it); }).filter(Boolean);
   if(sh.items.length < before){
     /* a story (or a run of stories) with no questions left after it is dropped too */
     const keep = sh.items.map(() => true);
@@ -11876,7 +11876,7 @@ window.V98_PASSAGES = [
  u:['A caterpillar hatches from an egg, eats and grows, changes inside a chrysalis, and comes out a butterfly.','After it hatches from a tiny egg on a leaf, a caterpillar eats until it grows very big.','A caterpillar eats flowers until its body grows wings and it turns into a bird.']},
 {t:'Washing Your Hands', g:'how', x:'Germs are too small to see, but they are on almost everything we touch. Washing your hands the right way gets rid of them. First, wet your hands with clean, warm water. Next, rub soap all over your hands until you make bubbles. Scrub the backs of your hands, between your fingers, and under your nails. Keep scrubbing for about twenty seconds, which is as long as singing the birthday song two times. Then rinse off all the soap under the water. Finally, dry your hands with a clean towel. Wash before you eat and after you use the bathroom.',
  d:['How long should you scrub?','about twenty seconds','about two seconds','about two minutes'], s:['Wet your hands with warm water.','Scrub for about twenty seconds.','Dry your hands with a clean towel.'],
- m:['The text explains the steps for washing germs off your hands.','You should scrub under your nails with soap.','Germs are big enough to see on your hands.'],
+ m:['The text explains the steps for washing germs off your hands.','You should dry your hands with a clean towel.','Germs are big enough to see on your hands.'],
  i:['Why should you scrub under your nails too?','germs can hide there','to make more bubbles','to keep your nails short',[0,4]], v:['rinse','wash off with water','rub in more','wipe with paper'],
  u:['Wet your hands, scrub with soap for twenty seconds, rinse, and dry them to get rid of germs.','Wet your hands with warm water and rub soap all over them to make bubbles.','Wipe your hands on your shirt, then sing a song so the germs go away.']},
 {t:'Making a Bird Feeder', g:'how', x:'You can help birds in winter by making a pinecone bird feeder. First, tie a long piece of string around the top of a big pinecone. Next, use a spoon to spread sunflower butter all over the pinecone, pushing it into the gaps. Then pour birdseed onto a plate and roll the sticky pinecone in it until it is covered. Press the seeds in with your hands so they stay. After that, hang your feeder from a tree branch near a window. Finally, sit quietly inside and watch. Within a few days, hungry birds will come to peck at the seeds.',
@@ -11943,8 +11943,9 @@ function pickPassage(pool){
   if(!me) return pick(pool);
   const used = me.v98used = me.v98used || {}, now = Date.now();
   /* any text not seen in 10 days, at random; if every one was seen, the one seen longest ago */
-  const fresh = pool.filter(p => !used[p.t] || now - used[p.t] > 10 * 86400000);
-  const p = fresh.length ? pick(fresh) : pool.slice().sort((a, b) => (used[a.t] || 0) - (used[b.t] || 0))[0];
+  const age = p => (!used[p.t] || used[p.t] > now) ? Infinity : now - used[p.t];   /* a date in the future (clock changed) counts as old */
+  const fresh = pool.filter(p => age(p) > 10 * 86400000);
+  const p = fresh.length ? pick(fresh) : pick(pool.slice().sort((a, b) => age(b) - age(a)).slice(0, Math.max(1, Math.ceil(pool.length / 4))));
   used[p.t] = Date.now();
   return p;
 }
@@ -12005,6 +12006,7 @@ try{ ENG_BAND['2A'] = 2; ENG_BAND.C = 2; ENG_BAND.D = 2.5; }catch(e){}   /* the 
 /* ---------- stage tests: every step in a long stage gets a question; passages capped at 3 ---------- */
 const test18 = buildTest;
 window.buildTest = buildTest = function(subject){
+  const keepUsed = me && me.v98used ? Object.assign({}, me.v98used) : null;   /* building a test must not use up the story bank */
   const sh = test18(subject);
   try{
     const st = sh && me && stageOf(subject, me[subject]);
@@ -12021,11 +12023,14 @@ window.buildTest = buildTest = function(subject){
       const sheetOf = L0 => { if(!built.has(L0)) built.set(L0, (L0.build(10) || []).filter(i => !i.v95rev)); return built.get(L0); };
       const hasText = L0 => { try{ return typeof L0.gen !== 'function' && sheetOf(L0).some(i => i.kind === 'passage' || i.kind === 'read'); }catch(e){ return false; } };
       const textLv = chosen.filter(hasText), plainLv = chosen.filter(l => !textLv.includes(l));
-      const tn = textLv.length, spread = tn <= 3 ? textLv : [textLv[tn - 1]].concat(shuffle(textLv.slice(0, tn - 1)).slice(0, 2));   /* newest step always, two others at random */
+      const tn = textLv.length, spread = tn ? [textLv[tn - 1]].concat(shuffle(textLv.slice(0, tn - 1))) : [];   /* newest step always, then others at random */
+      const inTest = new Set();
       spread.forEach(L0 => {
         try{
           const b = sheetOf(L0), k0 = b.findIndex(i => i.kind === 'passage' || i.kind === 'read'), grp = [b[k0]];
           for(let k = k0 + 1; k < b.length && grp.filter(i => i.kind !== 'passage').length < 4 && b[k].kind !== 'passage'; k++) grp.push(b[k]);
+          if(inTest.size >= 3 || inTest.has(grp[0].title)) return;   /* at most 3 stories, never the same one twice */
+          inTest.add(grp[0].title);
           got.set(L0, grp.map(i => Object.assign({lv:L0.id}, i)));
         }catch(e){}
       });
@@ -12050,6 +12055,7 @@ window.buildTest = buildTest = function(subject){
       }
     }
   }catch(e){ console.warn('v98 test', e); }
+  try{ if(me && keepUsed){ me.v98used = keepUsed; (sh && sh.items || []).forEach(i => { if((i.kind === 'passage' || i.kind === 'read') && i.title) me.v98used[i.title] = Date.now(); }); } }catch(e){}
   return sh;
 };
 
@@ -12369,11 +12375,12 @@ function kShapes(){
   return {kind:'pic', v98:1, q:'Tap the ' + t[0] + '.', opts:opts.map(s => vary(s[1])), a:opts.indexOf(t), key:'ksp:' + t[0], say:'Tap the ' + t[0] + '.', spkLabel:'Hear it', mode:'story', audioRate:0.85};
 }
 function kLength(){
-  let a = 2 + rnd(7), b = 2 + rnd(7); while(b === a) b = 2 + rnd(7);
+  const off = Math.random() < .4 ? [rnd(3), rnd(3)] : [0, 0];
+  /* uneven starts only with a clear difference, so the longer one is easy to see once both ends are checked */
+  let a = 2 + rnd(7), b = 2 + rnd(7); while(b === a || (off[0] + off[1] && (Math.abs(a - b) < 2 || (a > b) !== (a + off[0] > b + off[1])))) { a = 2 + rnd(7); b = 2 + rnd(7); }
   const longer = Math.random() < .6, word = longer ? 'longer' : 'shorter';
   const ans = longer ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
   /* sometimes the two do not start at the same place: look at both ends */
-  const off = Math.random() < .4 ? [rnd(3), rnd(3)] : [0, 0];
   let k = 0;
   const bar = (d, c) => '<span style="display:inline-block;width:' + (off[k++] * 26) + 'px"></span>' + ring(d, c);
   return {kind:'pic', v98:1, q:'Which one is ' + word + '?', opts:[bar(a, '#f08c00'), bar(b, '#3b5bdb')], a:ans, key:'kl:' + a + ':' + b + word,

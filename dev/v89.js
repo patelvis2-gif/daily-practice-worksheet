@@ -798,7 +798,7 @@ const INTRO = {
   together:{tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'A few words and one sentence, written by hand',
     demo:'<div class="v89demo">c · a · t</div><div class="cap">Say each sound, write a letter for each one.</div>',
     steps:['Listen to the word, say it slowly.','Write one letter for each sound.','Write the sentence you hear, with a capital and a period.','The grown-up checks each one at the end.'],
-    tip:'Sit with her for these. Let her say the sounds out loud before she writes. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
+    tip:'Sit together for these. Have the sounds said out loud before writing. Mark a word right if every letter is readable and in the right order. For the sentence, look for the capital letter, spaces between words, and the period.'}
 };
 INTRO.para = {tag:'WRITE TOGETHER', title:'Writing, with you next to her', sub:'Two spelling words and a short paragraph, written by hand',
   demo:'<div class="v89demo">Topic sentence → detail → detail → ending</div><div class="cap">Four sentences that all tell about one thing.</div>',
