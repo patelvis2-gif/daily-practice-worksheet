@@ -345,7 +345,7 @@ const steady16 = window.v94mathSteady;
 window.v94mathSteady = () => { try{ if(me && me.v96return && FACT.includes(me.math)) return false; }catch(e){} return steady16 ? steady16() : false; };
 (function(){ const b = document.getElementById('v85SetLv'); if(b) b.addEventListener('click', () => { try{
     if(!me) return;
-    const i = MATH.findIndex(l => l.id === me.math), c0 = MATH.findIndex(l => l.id === 'C-0a'), d6 = MATH.findIndex(l => l.id === (MATH.some(x => x.id === 'D-8g') ? 'D-8g' : 'D-6'));
+    const i = MATH.findIndex(l => l.id === me.math), c0 = MATH.findIndex(l => l.id === 'C-0a'), d6 = MATH.findIndex(l => l.id === (MATH.some(x => x.id === 'D-8k') ? 'D-8k' : 'D-6'));
     if(me.v96return && !FACT.includes(me.math)) delete me.v96return;
     if(me.v96skip && me.math !== 'E-1' && me.math !== 'E-2') delete me.v96skip;
     if(me.v96needE && !(i >= c0 && i <= d6)) delete me.v96needE;
@@ -376,10 +376,10 @@ window.finish = finish = function(){
       /* older children who had 3-digit work after division: finish it, then carry on at F-1 */
       if(me.v96skip && (moved || test) && (lv === 'E-1' || lv === 'E-2')){
         const has = id => (me.history || []).some(h => h.subject === 'math' && h.level === id && h.mastered);
-        me.math = lv === 'E-1' ? 'E-2' : (!MATH.some(x => x.id === 'D-8g') || has('D-8g')) ? 'F-1' : has('D-7h') ? 'D-8a' : 'D-7a'; if(lv === 'E-2') delete me.v96skip; if(me.testDue) delete me.testDue.math; save();
+        me.math = lv === 'E-1' ? 'E-2' : (!MATH.some(x => x.id === 'D-8k') || has('D-8k')) ? 'F-1' : has('D-7h') ? 'D-8a' : 'D-7a'; if(lv === 'E-2') delete me.v96skip; if(me.testDue) delete me.testDue.math; save();
         note('Next time: ' + me.math + '.');
       }
-      if(me.v96needE && (moved || test) && lv === (MATH.some(x => x.id === 'D-8g') ? 'D-8g' : 'D-6')){
+      if(me.v96needE && (moved || test) && lv === (MATH.some(x => x.id === 'D-8k') ? 'D-8k' : 'D-6')){
         me.math = 'E-1'; me.v96skip = 1; delete me.v96needE; if(me.testDue) delete me.testDue.math; save();
         note('Next time: E-1 — 3-digit addition, then on to F-1.');
       }

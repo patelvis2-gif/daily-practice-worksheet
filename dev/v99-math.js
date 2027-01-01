@@ -234,7 +234,7 @@ window.initStages = initStages = function(){
 try{ initStages(); }catch(e){}
 
 /* older children already past division: a one-time detour through the new 3rd-grade steps, then straight back */
-const D7 = { includes: id => /^D-[78][a-h]$/.test(id || '') };   /* the whole 3rd-grade detour: D-7a … D-8g */
+const D7 = { includes: id => /^D-[78][a-k]$/.test(id || '') };   /* the whole 3rd-grade detour: D-7a … D-8g */
 const migrate19 = migrate;
 window.migrate = migrate = function(){
   migrate19();
@@ -257,7 +257,7 @@ window.finish = finish = function(){
     if(me && me.v99return && sub === 'math'){
       const moved = me.math !== lv, due = me.testDue && me.testDue.math;
       /* done when D-7h is mastered (its stage test comes due) or the stage test is passed */
-      if((lv === 'D-8g' && (moved || due)) || (test && lv && /^D-8/.test(lv) && !D7.includes(me.math))){
+      if((lv === 'D-8k' && (moved || due)) || (test && lv && /^D-8/.test(lv) && !D7.includes(me.math))){
         me.math = me.v99return; delete me.v99return; if(me.testDue) delete me.testDue.math; save();
         const m = document.getElementById('rMsg'); if(m) m.textContent = m.textContent.replace(/A mixed stage test[^.]*\./, '').replace(/Next time: [^.]*\./, '').trim() + ' 3rd-grade measurement done — back to ' + me.math + '.';
       } else if(!D7.includes(me.math) && me.math !== 'D-6'){ delete me.v99return; save(); }
