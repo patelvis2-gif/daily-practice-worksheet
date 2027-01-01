@@ -32,7 +32,7 @@ function placeValue(){
     const to = pick([1000, 10000, 100000].filter(t => t < n)), r = Math.round(n / to) * to, lo = Math.floor(n / to) * to, other = r === lo ? lo + to : lo;
     if(n % to === 0) return placeValue();
     const word = {1000:'thousand', 10000:'ten thousand', 100000:'hundred thousand'}[to];
-    return ch(big(fmt(n)) + 'Round to the nearest ' + word + '.', pick3(r, [other, Math.round(n / (to / 10)) * (to / 10)]).map(fmt), fmt(r), 'rn:' + n + ':' + to, 'Round ' + fmt(n) + ' to the nearest ' + word + '.');
+    return ch(big(fmt(n)) + 'Round to the nearest ' + word + '.', pick3(r, [other, r === lo ? r + 2 * to : r - 2 * to]).map(fmt), fmt(r), 'rn:' + n + ':' + to, 'Round ' + fmt(n) + ' to the nearest ' + word + '.');
   }
   let m = n + (rnd(2) ? 1 : -1) * Math.pow(10, rnd(4)) * (1 + rnd(9)); if(m === n || m < 1000) m = n + 1000;
   const sym = n > m ? '>' : '<';
@@ -56,7 +56,7 @@ function factorsQ(){
   return ch(big(n) + 'How many factors does ' + n + ' have? (Count 1 and ' + n + ' too.)', pick3(f, [f - 2, f + 1, f - 1]), f, 'nf:' + n, 'How many factors does ' + n + ' have?');
 }
 /* ---------- F-6a long division 3-digit ÷ 1-digit ---------- */
-function longDiv(){ const b = 2 + rnd(8), q = 12 + rnd(Math.floor(999 / b) - 12); const it = mkNum(b * q, b, '÷'); it.v99 = 1; return it; }
+function longDiv(){ const b = 2 + rnd(8), lo = Math.max(12, Math.ceil(100 / b)), q = lo + rnd(Math.floor(999 / b) - lo + 1); const it = mkNum(b * q, b, '÷'); it.v99 = 1; return it; }
 /* ---------- F-6b remainders in word problems ---------- */
 function remainders(){
   const k = rnd(4), who = pick(NAMES);
@@ -110,10 +110,10 @@ function decFrac(){
 /* ---------- G-4a angles ---------- */
 function angleSvg(deg, withProt){
   const c = [110, 110], R = 90, rad = x => x * Math.PI / 180, end = a => [c[0] + R * Math.cos(rad(-a)), c[1] + R * Math.sin(rad(-a))];
-  let s = '<svg class="v99ang" viewBox="0 0 220 130" width="260">';
+  let s = '<svg class="v99ang" viewBox="-8 -8 236 144" width="320" style="max-width:92vw">';
   if(withProt){ s += '<path d="M20 110 A90 90 0 0 1 200 110" class="pr"/>';
     for(let k = 0; k <= 180; k += 10){ const [x1, y1] = [c[0] + 90 * Math.cos(rad(-k)), c[1] + 90 * Math.sin(rad(-k))], [x2, y2] = [c[0] + (k % 30 ? 82 : 76) * Math.cos(rad(-k)), c[1] + (k % 30 ? 82 : 76) * Math.sin(rad(-k))];
-      s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="tk"/>' + (k % 30 ? '' : '<text x="' + (c[0] + 66 * Math.cos(rad(-k))) + '" y="' + (c[1] + 66 * Math.sin(rad(-k)) + 4) + '" text-anchor="middle">' + k + '</text>'); } }
+      s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="tk"/>' + (k % 30 ? '' : '<text x="' + (c[0] + 103 * Math.cos(rad(-k))) + '" y="' + (c[1] + 103 * Math.sin(rad(-k)) + 4) + '" text-anchor="middle">' + k + '</text>'); } }
   const [x, y] = end(deg);
   s += '<line x1="' + c[0] + '" y1="' + c[1] + '" x2="200" y2="110" class="ray"/><line x1="' + c[0] + '" y1="' + c[1] + '" x2="' + x + '" y2="' + y + '" class="ray"/><circle cx="110" cy="110" r="4"/></svg>';
   return s;
@@ -133,8 +133,9 @@ function linesQ(){
   const k = rnd(3);
   if(k === 0){ const S = {parallel:'<line x1="10" y1="30" x2="110" y2="30"/><line x1="10" y1="70" x2="110" y2="70"/>', perpendicular:'<line x1="60" y1="10" x2="60" y2="90"/><line x1="10" y1="50" x2="110" y2="50"/>', intersecting:'<line x1="10" y1="20" x2="110" y2="80"/><line x1="10" y1="70" x2="110" y2="40"/>'};
     const t = pick(Object.keys(S)), o = shuffle(Object.keys(S));
-    return {kind:'pic', v99:1, q:'Tap the ' + t + ' lines.<div class="cap">' + {parallel:'Parallel lines never meet.', perpendicular:'Perpendicular lines meet at a right angle.', intersecting:'Intersecting lines cross, but not at a right angle here.'}[t] + '</div>',
-      opts:o.map(n => '<svg viewBox="0 0 120 100" class="v99ln2">' + S[n] + '</svg>'), a:o.indexOf(t), key:'ln:' + t + rnd(9), say:'Tap the ' + t + ' lines.', spkLabel:'Hear it', mode:'story', audioRate:0.9}; }
+    const label = t === 'intersecting' ? 'lines that cross but are not perpendicular' : t + ' lines';
+    return {kind:'pic', v99:1, q:'Tap the ' + label + '.<div class="cap">' + {parallel:'Parallel lines never meet.', perpendicular:'Perpendicular lines meet at a right angle.', intersecting:'These lines cross, but not at a right angle.'}[t] + '</div>',
+      opts:o.map(n => '<svg viewBox="0 0 120 100" class="v99ln2">' + S[n] + '</svg>'), a:o.indexOf(t), key:'ln:' + t + rnd(9), say:'Tap the ' + label + '.', spkLabel:'Hear it', mode:'story', audioRate:0.9}; }
   if(k === 1){ const Sh = [['a square', 4], ['a rectangle (not a square)', 2], ['an equilateral triangle', 3], ['a regular hexagon', 6], ['the letter A', 1], ['the letter H', 2]];
     const s = pick(Sh); return ch(big('⟷ ↕') + 'How many lines of symmetry does ' + s[0] + ' have?', pick3(s[1], [s[1] + 2, s[1] - 1 > 0 ? s[1] - 1 : s[1] + 1, s[1] * 2]), s[1], 'sy:' + s[0], 'How many lines of symmetry does ' + s[0] + ' have?'); }
   const T = [['A triangle with one right angle is a…','right triangle','acute triangle','obtuse triangle'],['A triangle with all angles smaller than a right angle is a…','acute triangle','right triangle','obtuse triangle'],
@@ -146,14 +147,15 @@ function convert(){
   const C = [['feet','inches',12],['yards','feet',3],['hours','minutes',60],['minutes','seconds',60],['kilograms','grams',1000],['liters','milliliters',1000],['meters','centimeters',100],['pounds','ounces',16],['gallons','quarts',4]];
   const c = pick(C), n = 2 + rnd(c[2] >= 100 ? 8 : 9), ans = n * c[2];
   if(Math.random() < .7)
-    return ch(big(n + ' ' + c[0] + ' = ▢ ' + c[1]) + '1 ' + c[0].replace(/s$/, '') + ' = ' + fmt(c[2]) + ' ' + c[1] + '. How many ' + c[1] + ' in ' + n + ' ' + c[0] + '?', pick3(ans, [n + c[2], Math.round(ans / 10), ans + c[2]]).map(fmt), fmt(ans), 'cv:' + c[0] + n, 'How many ' + c[1] + ' are in ' + n + ' ' + c[0] + '?',
+    return ch(big(n + ' ' + c[0] + ' = ▢ ' + c[1]) + '1 ' + (c[0] === 'feet' ? 'foot' : c[0].replace(/s$/, '')) + ' = ' + fmt(c[2]) + ' ' + c[1] + '. How many ' + c[1] + ' in ' + n + ' ' + c[0] + '?', pick3(ans, [n + c[2], Math.round(ans / 10), ans + c[2]]).map(fmt), fmt(ans), 'cv:' + c[0] + n, 'How many ' + c[1] + ' are in ' + n + ' ' + c[0] + '?',
       {why:'Bigger unit to smaller unit: multiply by ' + c[2] + '.'});
   const m = 1 + rnd(c[2] - 1), tot = n * c[2] + m;
-  return ch(big(n + ' ' + c[0] + ' ' + m + ' ' + c[1]) + 'How many ' + c[1] + ' is that in all?', pick3(tot, [n + m, n * c[2], tot + c[2]]).map(fmt), fmt(tot), 'cv2:' + c[0] + n + m, 'How many ' + c[1] + ' is ' + n + ' ' + c[0] + ' and ' + m + ' ' + c[1] + '?');
+  const unit1 = m === 1 ? (c[1] === 'feet' ? 'foot' : c[1].replace(/s$/, '')) : c[1];
+  return ch(big(n + ' ' + c[0] + ' ' + m + ' ' + unit1) + 'How many ' + c[1] + ' is that in all?', pick3(tot, [n + m, n * c[2], tot + c[2]]).map(fmt), fmt(tot), 'cv2:' + c[0] + n + m, 'How many ' + c[1] + ' is ' + n + ' ' + c[0] + ' and ' + m + ' ' + c[1] + '?');
 }
 /* ---------- G-4d area and perimeter formulas ---------- */
 function areaFormula(){
-  let w, h; do{ w = 6 + rnd(19); h = 3 + rnd(12); } while(w * h === 2 * (w + h) || w === h);
+  let w, h; do{ w = 6 + rnd(19); h = 3 + rnd(12); } while(w * h === 2 * (w + h) || w <= h);   /* length is the longer side */
   const A = w * h, P = 2 * (w + h), k = rnd(4), u = pick(['m', 'ft', 'cm']);
   if(k === 0) return ch(big('length ' + w + ' ' + u + ', width ' + h + ' ' + u) + 'A rectangular garden is ' + w + ' ' + u + ' long and ' + h + ' ' + u + ' wide. What is its area?', shuffle([A + ' sq ' + u, P + ' sq ' + u, (w + h) + ' sq ' + u]), A + ' sq ' + u, 'af1:' + w + 'x' + h, 'What is the area of a rectangle ' + w + ' by ' + h + '?');
   if(k === 1) return ch(big('length ' + w + ' ' + u + ', width ' + h + ' ' + u) + 'What is the perimeter of this rectangle?', shuffle([P + ' ' + u, A + ' ' + u, (w + h) + ' ' + u]), P + ' ' + u, 'af2:' + w + 'x' + h, 'What is the perimeter of a rectangle ' + w + ' by ' + h + '?');
@@ -183,4 +185,40 @@ function install(){
 }
 install();
 window.V102_MATH = [].concat(...Object.values(NEW));
+/* 4th-grade geometry and measurement come before order of operations (5th grade) and are a stage of their own */
+(function(){
+  const g = ['G-4a','G-4b','G-4c','G-4d'].map(id => MATH.find(l => l.id === id)).filter(Boolean);
+  g.forEach(l => MATH.splice(MATH.indexOf(l), 1));
+  const i4 = MATH.findIndex(l => l.id === 'G-4'); if(i4 >= 0) MATH.splice(i4, 0, ...g);
+})();
+try{ MATH_BAND.G = 4.5; }catch(e){}
+const G4 = ['G-4a','G-4b','G-4c','G-4d'];
+const is102 = initStages;
+window.initStages = initStages = function(){
+  is102();
+  try{
+    const k = MATH_STAGES.findIndex(st => st.ids.some(id => G4.includes(id))); if(k < 0) return;
+    const st = MATH_STAGES[k]; if(st.ids.every(id => G4.includes(id))) return;
+    const before = st.ids.slice(0, st.ids.indexOf('G-4a')), after = st.ids.filter(id => !G4.includes(id) && !before.includes(id));
+    const parts = [{name:st.name, ids:before}, {name:'Geometry and measurement', ids:G4.slice()}, {name:'Order of operations', ids:after}].filter(p => p.ids.length);
+    MATH_STAGES.splice(k, 1, ...parts);
+  }catch(e){}
+};
+try{ initStages(); }catch(e){}
+/* a stage test that was already passed before new steps were added is not taken again */
+const finish102 = finish;
+window.finish = finish = function(){
+  const lv = sheet && sheet.level, sub = sheet && sheet.subject;
+  const r = finish102.apply(this, arguments);
+  try{
+    const due = me && me.testDue && me.testDue[sub];
+    if(due && (me.badges || []).some(b => b.subject === sub && b.stage === due)){
+      delete me.testDue[sub];
+      const list = ladder(sub), i = list.findIndex(l => l.id === lv);
+      if(i >= 0 && i < list.length - 1 && me[sub] === lv) me[sub] = list[i + 1].id;
+      save();
+    }
+  }catch(e){}
+  return r;
+};
 })();

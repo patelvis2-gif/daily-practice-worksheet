@@ -14,23 +14,24 @@ const inch = q => { const w = Math.floor(q / 4), r = q % 4; return (w ? w : (r ?
 
 /* ---------- D-8h line plots ---------- */
 function linePlot(){
-  const lo = 4 + rnd(3), span = 6 + rnd(3), vals = [];   /* in quarter inches */
+  const lo = 12 + rnd(5), span = 6 + rnd(3), vals = [];   /* in quarter inches: crayons about 3 to 5 inches long */
   const n = 8 + rnd(5); for(let k = 0; k < n; k++) vals.push(lo + rnd(span));
   const W = 300, step = W / span, cnt = {};
   vals.forEach(v => { cnt[v] = (cnt[v] || 0) + 1; });
-  let s = '<svg class="v99nl" viewBox="-16 -' + (14 * 6 + 10) + ' ' + (W + 32) + ' ' + (14 * 6 + 50) + '" width="100%"><line x1="0" y1="0" x2="' + W + '" y2="0"/>';
+  const top = 14 * Math.max(6, ...Object.values(cnt)) + 10;
+  let s = '<svg class="v99nl" viewBox="-16 -' + top + ' ' + (W + 32) + ' ' + (top + 40) + '" width="100%"><line x1="0" y1="0" x2="' + W + '" y2="0"/>';
   for(let k = 0; k <= span; k++){ const x = k * step, q = lo + k;
     s += '<line x1="' + x + '" y1="-6" x2="' + x + '" y2="6"/><text x="' + x + '" y="24" text-anchor="middle">' + inch(q) + '</text>';
     for(let j = 0; j < (cnt[q] || 0); j++) s += '<text x="' + x + '" y="' + (-12 - j * 14) + '" text-anchor="middle" class="xm">✕</text>'; }
-  s += '</svg><div class="cap">Lengths of pencils, in inches. Each ✕ is one pencil.</div>';
+  s += '</svg><div class="cap">Lengths of crayons, in inches. Each ✕ is one crayon.</div>';
   const keys = Object.keys(cnt).map(Number), k = rnd(3);
   if(k === 0){ const v = pick(keys), c = cnt[v];
-    return ch(s + 'How many pencils are ' + inch(v) + ' inches long?', pick3(c, [c + 1, n - c, c - 1]), c, 'lp1:' + vals.join('.') + '.' + v, 'How many pencils are ' + inch(v) + ' inches long?'); }
+    return ch(s + 'How many crayons are ' + inch(v) + ' inches long?', pick3(c, [c + 1, n - c, c - 1]), c, 'lp1:' + vals.join('.') + '.' + v, 'How many crayons are ' + inch(v) + ' inches long?'); }
   if(k === 1){ const max = Math.max(...keys), min = Math.min(...keys), d = max - min;
     const right = inch(d), o = [right]; [inch(d + 1), inch(Math.max(1, d - 1)), inch(d + 2)].forEach(x => { if(o.length < 3 && !o.includes(x)) o.push(x); });
-    return ch(s + 'How much longer is the longest pencil than the shortest?', shuffle(o.map(x => x + ' in')), right + ' in', 'lp2:' + vals.join('.'), 'How much longer is the longest pencil than the shortest?'); }
+    return ch(s + 'How much longer is the longest crayon than the shortest?', shuffle(o.map(x => x + ' in')), right + ' in', 'lp2:' + vals.join('.'), 'How much longer is the longest crayon than the shortest?'); }
   const cut = lo + 2 + rnd(span - 3), c = vals.filter(v => v > cut).length;
-  return ch(s + 'How many pencils are longer than ' + inch(cut) + ' inches?', pick3(c, [vals.filter(v => v >= cut).length, n - c, c + 1]), c, 'lp3:' + vals.join('.') + '.' + cut, 'How many pencils are longer than ' + inch(cut) + ' inches?');
+  return ch(s + 'How many crayons are longer than ' + inch(cut) + ' inches?', pick3(c, [vals.filter(v => v >= cut).length, n - c, c + 1]), c, 'lp3:' + vals.join('.') + '.' + cut, 'How many crayons are longer than ' + inch(cut) + ' inches?');
 }
 /* ---------- D-8i reading scales and jugs ---------- */
 function jug(L, max, lab){
@@ -59,21 +60,23 @@ function patterns(){
   if(k === 0){ const st = 2 + rnd(8), d = pick([3, 4, 6, 7, 8, 9]), seq = [0, 1, 2, 3].map(i => st + i * d), ans = st + 4 * d;
     return ch('<div class="ln-big">' + seq.join(', ') + ', ▢</div>What number comes next?', pick3(ans, [ans + 1, ans - d + 1, ans + d]), ans, 'pt1:' + st + d, 'What number comes next? ' + seq.join(', ')); }
   if(k === 1){
-    const F = [['even + even','even','odd'],['odd + odd','even','odd'],['even + odd','odd','even'],['4 × any number','even','odd'],['any number × 2','even','odd'],['odd × odd','odd','even'],['5 × any number','ends in 0 or 5','ends in 3 or 8']];
-    const f = pick(F); return ch('<div class="ln-big">' + f[0] + ' = ?</div>The answer is always…', shuffle([f[1], f[2], 'sometimes one, sometimes the other']), f[1], 'pt2:' + f[0], f[0] + ': the answer is always what?'); }
+    const F = [['3 × any number','sometimes one, sometimes the other','even'],['any number + 1','sometimes one, sometimes the other','even'],['any number × 5','sometimes one, sometimes the other','odd'],['even + even','even','odd'],['odd + odd','even','odd'],['even + odd','odd','even'],['4 × any number','even','odd'],['any number × 2','even','odd'],['odd × odd','odd','even'],['5 × any number','ends in 0 or 5','ends in 3 or 8']];
+    const f = pick(F); const opts3 = [...new Set(f[1] === 'sometimes one, sometimes the other' ? ['even', 'odd', f[1]] : [f[1], f[2], 'sometimes one, sometimes the other'])];
+    return ch('<div class="ln-big">' + f[0] + ' = ?</div>The answer is always…', shuffle(opts3), f[1], 'pt2:' + f[0], f[0] + ': the answer is always what?'); }
   const m = pick([2, 3, 4, 5, 6, 9]), rows = [1, 2, 3, 4].map(i => [i, i * m]), ask = 6 + rnd(4);
   return ch('<table class="v99tbl"><tr><th>Boxes</th>' + rows.map(r => '<td>' + r[0] + '</td>').join('') + '<td>' + ask + '</td></tr><tr><th>Cookies</th>' + rows.map(r => '<td>' + r[1] + '</td>').join('') + '<td>?</td></tr></table>Find the rule. How many cookies are in ' + ask + ' boxes?',
     pick3(ask * m, [ask + m, ask * m + m, 4 * m + m]), ask * m, 'pt3:' + m + ask, 'Find the rule. How many cookies are in ' + ask + ' boxes?');
 }
 /* ---------- D-8k same perimeter, different area ---------- */
-function rect(w, h){ const u = 14; return '<svg viewBox="-4 -4 ' + (w * u + 8) + ' ' + (h * u + 8) + '" class="v99rq"><rect x="0" y="0" width="' + w * u + '" height="' + h * u + '"/></svg>'; }
+function rect(w, h){ const u = 10; let g = ''; for(let x = 1; x < w; x++) g += '<line x1="' + x * u + '" y1="0" x2="' + x * u + '" y2="' + h * u + '"/>'; for(let y = 1; y < h; y++) g += '<line x1="0" y1="' + y * u + '" x2="' + w * u + '" y2="' + y * u + '"/>';
+  return '<svg viewBox="-4 -4 ' + (w * u + 8) + ' ' + (h * u + 8) + '" width="' + (w * u + 8) + '" height="' + (h * u + 8) + '" class="v99rq"><rect x="0" y="0" width="' + w * u + '" height="' + h * u + '"/>' + g + '</svg>'; }
 function samePerim(){
   const P2 = pick([8, 9, 10, 12]), opts = [];   /* half the perimeter */
   for(let w = 1; w < P2; w++){ const h = P2 - w; if(w <= h && w * 14 <= 160 && h * 14 <= 170) opts.push([w, h]); }
   const pickd = shuffle(opts).slice(0, 3); while(pickd.length < 3) pickd.push([1, P2 - 1]);
   const uniq = [...new Map(pickd.map(r => [r.join('x'), r])).values()]; if(uniq.length < 3) return samePerim();
   const big = Math.random() < .6, best = uniq.slice().sort((a, b) => (b[0] * b[1]) - (a[0] * a[1]))[big ? 0 : 2], lab = r => r[0] + ' by ' + r[1];
-  return {kind:'pic', v99:1, q:'All three rectangles have a perimeter of ' + 2 * P2 + ' units. Tap the one with the ' + (big ? 'greatest' : 'smallest') + ' area.<div class="cap">From left to right: ' + uniq.map(lab).join(' · ') + '</div>',
+  return {kind:'pic', v99:1, q:'All three rectangles have a perimeter of ' + 2 * P2 + ' units. Tap the one with the ' + (big ? 'greatest' : 'smallest') + ' area.' + (Math.random() < .5 ? '<div class="cap">From left to right: ' + uniq.map(lab).join(' · ') + '</div>' : '<div class="cap">Each small square is 1 square unit.</div>'),
     opts:uniq.map(r => rect(r[0], r[1])), a:uniq.indexOf(best), key:'spa:' + P2 + (big ? 'g' : 's') + uniq.map(r => r.join('x')).join('.'),
     say:'All three rectangles have a perimeter of ' + 2 * P2 + '. Tap the one with the ' + (big ? 'greatest' : 'smallest') + ' area.', spkLabel:'Hear it', mode:'story', audioRate:0.88};
 }

@@ -143,9 +143,12 @@ window.buildTest = buildTest = function(subject){
       chosen.forEach(L0 => { if(got.has(L0)) items.push(...got.get(L0)); });
       /* top up from steps without passages */
       let guard = 0;
+      const seenQ = new Set(items.map(i => (i.key || '') + JSON.stringify(i.opts || i.a || '')));   /* never the same question twice in one test */
       while(plainLv.length && items.filter(i => i.kind !== 'passage').length < Math.min(N, 12) && guard++ < 40){
         const L0 = pick(plainLv);
-        try{ const q = typeof L0.gen === 'function' ? L0.gen() : (L0.build(6) || []).find(i => i.kind !== 'passage' && i.kind !== 'read' && !i.v95rev); if(q) items.push(Object.assign({stack:L0.stack, lv:L0.id}, q)); }catch(e){}
+        try{ const q = typeof L0.gen === 'function' ? L0.gen() : (L0.build(6) || []).find(i => i.kind !== 'passage' && i.kind !== 'read' && !i.v95rev);
+          const sig = q && ((q.key || '') + JSON.stringify(q.opts || q.a || ''));
+          if(q && !seenQ.has(sig)){ seenQ.add(sig); items.push(Object.assign({stack:L0.stack, lv:L0.id}, q)); } }catch(e){}
       }
       if(items.filter(i => i.kind !== 'passage').length >= (plainLv.length ? 10 : 6)){
         items.forEach(it => { if(it.kind !== 'read') it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; });

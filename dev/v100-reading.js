@@ -33,12 +33,12 @@ const Q = {
 const SPEC = {
   'F-3':{gr:3, genres:['story','info'], plan:['m','d','v','u']},
   'F-4':{gr:3, genres:['story','info'], plan:['ip','d','v','m']},
-  'F-4b':{gr:3, genres:['story','story'], plan:['cp','th','d','fl']},
+  'F-4b':{gr:3, genres:['story'], plan:['cp','th','d','fl','m','v','i','u']},
   'G-1':{gr:4, genres:['story','info'], plan:['v','fl','d','m']},
   'G-2':{gr:4, genres:['story','info'], plan:['u','m','d','v']},
-  'G-2b':{gr:4, genres:['story','story'], plan:['th','cp','u','i']},
+  'G-2b':{gr:4, genres:['story'], plan:['th','cp','u','i','d','v','fl','m']},
   'H-1':{gr:5, genres:['info','info'], plan:['ts','ap','m','d']},
-  'H-2':{gr:5, genres:['story','story'], plan:['fd','fl','th','v']}
+  'H-2':{gr:5, genres:['story'], plan:['fd','th','v','cp','d','m','i','u']}
 };
 function pickPassage(pool, own){
   const used = (me && (me.v98used = me.v98used || {})) || {}, now = Date.now();
@@ -50,7 +50,7 @@ function pickPassage(pool, own){
   return p;
 }
 function sheetFor(id, n){
-  const sp = SPEC[id], per = Math.max(1, Math.floor((n - 2) / 2)), out = [], got = [];
+  const sp = SPEC[id], per = Math.max(1, Math.floor((n - sp.genres.length) / sp.genres.length)), out = [], got = [];
   sp.genres.forEach(g => {
     /* her grade first, then the grade below, so there are always fresh passages */
     /* her grade and every grade below it (from 3), so a passage does not come back for well over a week */
