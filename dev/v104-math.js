@@ -98,9 +98,9 @@ function decimals2(){
 function unknownAngle(){
   const k = rnd(2);
   if(k === 0){ const a = 20 + 5 * rnd(11), b = 90 - a;
-    return ch(big('∟ ' + a + '° + ? = 90°') + 'A right angle is split into two parts. One part is ' + a + '°. What is the other part?', pick3(b, [180 - a, a, b + 10]).map(v => v + '°'), b + '°', 'ua1:' + a, 'A right angle is split into two parts. One part is ' + a + ' degrees. What is the other part?'); }
+    return ch(big(a + '° + ? = 90°') + 'A right angle is split into two parts. One part is ' + a + '°. What is the other part?', pick3(b, [180 - a, a, b + 10]).map(v => v + '°'), b + '°', 'ua1:' + a, 'A right angle is split into two parts. One part is ' + a + ' degrees. What is the other part?'); }
   const a = 30 + 5 * rnd(25), b = 180 - a;
-  return ch(big('— ' + a + '° + ? = 180° —') + 'Two angles together make a straight line. One is ' + a + '°. What is the other?', pick3(b, [90 - a > 0 ? 90 - a : a + 10, a, b - 10]).map(v => v + '°'), b + '°', 'ua2:' + a, 'Two angles make a straight line. One is ' + a + ' degrees. What is the other?');
+  return ch(big(a + '° + ? = 180°') + 'Two angles together make a straight line. One is ' + a + '°. What is the other?', pick3(b, [90 - a > 0 ? 90 - a : a + 10, a, b - 10]).map(v => v + '°'), b + '°', 'ua2:' + a, 'Two angles make a straight line. One is ' + a + ' degrees. What is the other?');
 }
 /* ---------- F-6d "times as many" and multi-step ---------- */
 function timesAsMany(){
