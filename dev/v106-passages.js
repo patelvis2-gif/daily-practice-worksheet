@@ -76,6 +76,30 @@ window.V106_PAIRS = [
  v:['independent','able to do things without help','very small','always hungry']}
 ];
 
+window.V106_PAIRS.push(
+{t:'Two Kinds of Bears', lv:5,
+ a:{t:'Polar Bears', x:'Polar bears live in the Arctic, where they spend much of their lives on floating sea ice. Their thick white fur and a layer of fat up to four inches thick keep them warm in freezing temperatures. Polar bears are excellent swimmers and hunt mainly seals, waiting beside holes in the ice where seals come up to breathe. As the Arctic warms and sea ice melts earlier each year, polar bears have less time to hunt.'},
+ b:{t:'Grizzly Bears', x:'Grizzly bears live in forests, mountains, and meadows in western North America. They eat almost anything, from berries, roots, and insects to fish and small animals. In late summer, many grizzlies gather at rivers to catch salmon swimming upstream. Before winter, a grizzly eats huge amounts of food to build up fat, then sleeps in a den for several months until spring.'},
+ both:['Both tell where a kind of bear lives and what it eats.','Both passages say the bears hunt seals out on the sea ice.','Both passages say the bears sleep in dens all winter long.'],
+ diff:['How are the diets of the two bears different?','polar bears eat mostly seals, while grizzlies eat many kinds of food','polar bears eat mostly berries, while grizzlies eat only seals','both bears eat only salmon from rivers'],
+ onlyA:['Which detail appears only in “Polar Bears”?','melting sea ice gives them less time to hunt','they catch salmon swimming upstream','they sleep in a den until spring'],
+ v:['upstream','toward where a river starts','down under the thick ice','deep into the forest']},
+{t:'Two Accounts of a Storm', lv:6,
+ a:{t:'A Night I Will Never Forget', x:'I woke up at midnight to a sound like a freight train. The windows rattled, and the lights flickered and died. My little brother crawled into my bed, shaking. We listened to branches slam against the roof for what felt like hours. In the morning, the big maple in our yard lay across the driveway, and our street looked like a giant had thrown trees everywhere. I had never been so scared, or so glad to see the sun.'},
+ b:{t:'Storm Causes Damage Across County', x:'A powerful storm swept through the county late Tuesday night, bringing winds of up to 70 miles per hour. The National Weather Service reported that more than 12,000 homes lost power. Crews worked through Wednesday to clear fallen trees from roads. No serious injuries were reported. Officials advised residents to stay away from downed power lines and to report damage to the county office.'},
+ both:['Both passages describe the same kind of event: a damaging storm at night.','Both passages give exact wind speeds and power numbers.','Both passages are told by a child who lived through the storm.'],
+ diff:['How is the first account different from the second?','the first shares personal feelings; the second reports facts and numbers','the first reports facts and numbers; the second shares personal feelings','the first is a news report; the second is a diary'],
+ onlyA:['Which detail appears only in “A Night I Will Never Forget”?','a maple tree fell across the driveway','more than 12,000 homes lost power','crews cleared fallen trees from roads'],
+ v:['advised','gave helpful tips','ordered people to leave','made fun of people']},
+{t:'Two Ways to Grow Food', lv:6,
+ a:{t:'Growing Up: Vertical Farms', x:'In some cities, food now grows inside tall buildings called vertical farms. Plants are stacked on shelves from floor to ceiling and grow under special LED lights instead of sunlight. Instead of soil, their roots sit in water mixed with nutrients. Vertical farms use much less water than regular farms and can grow food all year, close to the people who eat it. However, the lights use a lot of electricity, which makes the food more expensive.'},
+ b:{t:'Growing Out: Family Farms', x:'On a traditional family farm, crops grow in open fields under the sun. Farmers plant seeds in soil, depend on rain or irrigation, and harvest once or twice a year. Family farms can grow large amounts of grain, fruit, and vegetables, and the sunlight is free. But they need a lot of land and water, and a drought, flood, or early frost can ruin a season’s crop.'},
+ both:['Both describe a way to grow food, with pros and cons.','Both passages say the plants grow without any light at all.','Both passages say the food is grown inside tall buildings.'],
+ diff:['What is one difference between the two kinds of farms?','vertical farms use LED lights, while family farms use sunlight','vertical farms use sunlight, while family farms use LED lights','both kinds of farms depend on rain'],
+ onlyA:['Which detail appears only in “Growing Up: Vertical Farms”?','roots sit in water mixed with nutrients','a drought can ruin a season’s crop','farmers harvest once or twice a year'],
+ v:['nutrients','what plants need to grow','special kinds of LED lights','tall city buildings']}
+);
+
 /* wrong answers as long and as specific as the right ones, so length never gives it away */
 (function(){ const F = {
  'Every Student Should Learn to Swim':{cc:['Swimming is too dangerous to teach at school.','Students should learn to cross streets first.'], e:['swimming works almost every muscle in the body','swimming lessons can cost hundreds of dollars'], v:['places where people swim','different kinds of muscles']},
