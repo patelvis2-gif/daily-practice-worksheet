@@ -375,7 +375,8 @@ window.finish = finish = function(){
       } else if(me.v96return && !FACT.includes(lv)){ delete me.v96return; save(); }
       /* older children who had 3-digit work after division: finish it, then carry on at F-1 */
       if(me.v96skip && (moved || test) && (lv === 'E-1' || lv === 'E-2')){
-        me.math = lv === 'E-1' ? 'E-2' : ((!MATH.some(x => x.id === 'D-8g') || (me.history || []).some(h => h.subject === 'math' && h.level === 'D-8g' && h.mastered)) ? 'F-1' : 'D-7a'); if(lv === 'E-2') delete me.v96skip; if(me.testDue) delete me.testDue.math; save();
+        const has = id => (me.history || []).some(h => h.subject === 'math' && h.level === id && h.mastered);
+        me.math = lv === 'E-1' ? 'E-2' : (!MATH.some(x => x.id === 'D-8g') || has('D-8g')) ? 'F-1' : has('D-7h') ? 'D-8a' : 'D-7a'; if(lv === 'E-2') delete me.v96skip; if(me.testDue) delete me.testDue.math; save();
         note('Next time: ' + me.math + '.');
       }
       if(me.v96needE && (moved || test) && lv === (MATH.some(x => x.id === 'D-8g') ? 'D-8g' : 'D-6')){

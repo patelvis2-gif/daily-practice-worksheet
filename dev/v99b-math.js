@@ -19,7 +19,7 @@ const NAMES = ['Mia','Leo','Ana','Sam','Priya','Omar','Zoe','Kai','Nora','Dev','
 /* ---------- D-8a × multiples of 10 ---------- */
 function times10(){
   const a = 2 + rnd(8), t = 2 + rnd(8);
-  const it = mkNum(t * 10, a, '×'); it.v99 = 1; return it;
+  const it = mkNum(t * 10, a, '×'); it.v99 = 1; if(Math.random() < .5) delete it.stack; return it;
 }
 /* ---------- D-8b equivalent fractions on two number lines ---------- */
 function twoLines(d1, d2, n1){
@@ -27,16 +27,18 @@ function twoLines(d1, d2, n1){
     for(let k = 0; k <= d; k++){ const x = k * W / d; s += '<line x1="' + x + '" y1="' + (y - 9) + '" x2="' + x + '" y2="' + (y + 9) + '"/>'; }
     if(mark !== null) s += '<circle cx="' + (mark * W / d) + '" cy="' + y + '" r="7" class="pt"/>';
     return s; };
-  return '<svg class="v99nl" viewBox="-14 -12 ' + (W + 28) + ' 110" width="100%">' + line(d1, 10, n1) + line(d2, 62, null) +
-    '<text x="0" y="100" text-anchor="middle">0</text><text x="' + W + '" y="100" text-anchor="middle">1</text></svg>';
+  return '<svg class="v99nl" viewBox="-14 -12 ' + (W + 28) + ' 128" width="100%">' + line(d1, 10, n1) + line(d2, 72, null) +
+    '<text x="0" y="40" text-anchor="middle">0</text><text x="' + W + '" y="40" text-anchor="middle">1</text><text x="0" y="104" text-anchor="middle">0</text><text x="' + W + '" y="104" text-anchor="middle">1</text></svg>';
 }
 function equivLines(){
-  const pair = pick([[2, 4], [2, 6], [2, 8], [3, 6], [4, 8]]), d1 = pair[0], d2 = pair[1], k = d2 / d1, n1 = 1 + rnd(d1 - 1), right = (n1 * k) + '/' + d2;
+  const pair = pick([[2, 4], [2, 6], [2, 8], [3, 6], [4, 8], [6, 3], [8, 4], [4, 2], [8, 2], [6, 2]]), d1 = pair[0], d2 = pair[1];
+  /* from a finer line to a coarser one, the dot must land on a shared point */
+  const step = d1 > d2 ? d1 / d2 : 1, n1 = Math.random() < .1 ? d1 : step * (1 + rnd(Math.max(1, d1 / step - 1))), n2 = n1 * d2 / d1, right = n2 + '/' + d2;
   const val = c => { const [a, b] = c.split('/').map(Number); return a / b; };
-  const cands = [n1 + '/' + d2, (n1 * k + 1) + '/' + d2, (n1 * k - 1) + '/' + d2].filter(c => Math.abs(val(c) - n1 / d1) > 1e-9 && val(c) > 0 && val(c) < 1);
+  const cands = [n1 + '/' + d2, (n2 + 1) + '/' + d2, (n2 - 1) + '/' + d2, (n2 + 2) + '/' + d2].filter(c => Math.abs(val(c) - n1 / d1) > 1e-9 && val(c) > 0 && val(c) <= 1);
   const o = shuffle([right].concat([...new Set(cands)].slice(0, 2)));
   return {kind:'choice', v99:1, q:twoLines(d1, d2, n1) + 'The dot on the top line is at ' + frac(n1, d1) + '. Which fraction on the bottom line is at the same place?',
-    opts:o.map(x => { const [a, b] = x.split('/'); return frac(a, b); }), a:o.indexOf(right), key:'eq:' + n1 + '/' + d1 + '=' + right,
+    opts:o.map(x => { const [a, b] = x.split('/'); return frac(a, b); }), a:o.indexOf(right), key:'eq:' + n1 + '/' + d1 + '=' + right + ':' + rnd(9),
     say:'The dot on the top line is at ' + n1 + ' over ' + d1 + '. Which fraction on the bottom line is at the same place?', spkLabel:'Hear it', audioRate:0.88};
 }
 /* ---------- D-8c compare fractions ---------- */
@@ -45,9 +47,9 @@ function compareFrac(){
   const kind = rnd(3); let a, b, c, d;
   if(kind === 0){ b = d = pick([3, 4, 5, 6, 8]); a = 1 + rnd(b); do{ c = 1 + rnd(d); } while(c === a); }        /* same bottom number */
   else if(kind === 1){ a = c = 1 + rnd(3); b = a + 1 + rnd(5); do{ d = a + 1 + rnd(5); } while(d === b); }      /* same top number */
-  else { b = pick([2, 3, 4, 6]); a = b; c = d = 1; if(Math.random() < .4){ a = 1 + rnd(b - 1); } }   /* a fraction compared with 1 whole */
+  else { b = pick([2, 3, 4, 6]); a = b; c = d = 1; const r = Math.random(); if(r < .35) a = 1 + rnd(b - 1); else if(r < .65) a = b + 1 + rnd(b); }   /* compared with 1 whole: less, equal, or more */
   const v1 = a / b, v2 = c / d, sym = Math.abs(v1 - v2) < 1e-9 ? '=' : v1 > v2 ? '>' : '<';
-  const pic = kind === 1 || Math.random() < .5 ? '<div class="v99fbs">' + bars(a, b) + bars(c * (kind === 2 ? b : 1), kind === 2 ? b : d) + '</div>' : '';
+  const pic = a <= b && (kind === 1 || Math.random() < .5) ? '<div class="v99fbs">' + bars(a, b) + bars(c * (kind === 2 ? b : 1), kind === 2 ? b : d) + '</div>' : '';
   return ch('<div class="ln-big">' + frac(a, b) + ' &nbsp;▢&nbsp; ' + (kind === 2 ? '1' : frac(c, d)) + '</div>' + pic + 'Which sign goes in the box?',
     ['&gt; greater than', '&lt; less than', '= equal'], {'>':'&gt; greater than', '<':'&lt; less than', '=':'= equal'}[sym], 'cf:' + a + '/' + b + c + '/' + d,
     a + ' over ' + b + ', compared with ' + (kind === 2 ? 'one whole' : c + ' over ' + d) + '. Which sign goes in the box?',
@@ -56,8 +58,8 @@ function compareFrac(){
 /* ---------- D-8d scaled bar graphs ---------- */
 function barGraph(){
   const scale = pick([2, 5, 10]), cats = shuffle([['🍎','apples'],['🍌','bananas'],['🍇','grapes'],['🍊','oranges'],['🍓','berries']]).slice(0, 4);
-  const vals = cats.map(() => scale * (1 + rnd(6)));
-  const top = Math.max(...vals), lines = top / scale, H = 150, W = 260, bw = 40;
+  const vals = cats.map(() => scale * (1 + rnd(6)) + (scale === 10 && Math.random() < .3 ? 5 : 0));   /* some bars end halfway between lines */
+  const top = Math.ceil(Math.max(...vals) / scale) * scale, lines = top / scale, H = 150, W = 260, bw = 40;
   let s = '<svg class="v99bg" viewBox="-34 -10 ' + (W + 44) + ' ' + (H + 50) + '" width="100%">';
   for(let k = 0; k <= lines; k++){ const y = H - k * H / lines; s += '<line x1="0" y1="' + y + '" x2="' + W + '" y2="' + y + '" class="gl"/><text x="-8" y="' + (y + 5) + '" text-anchor="end">' + k * scale + '</text>'; }
   cats.forEach((c, k) => { const h = vals[k] / top * H, x = 14 + k * (W / 4); s += '<rect x="' + x + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" class="b"/><text x="' + (x + bw / 2) + '" y="' + (H + 26) + '" text-anchor="middle" class="em">' + c[0] + '</text>'; });
@@ -71,7 +73,7 @@ function barGraph(){
 /* ---------- D-8e time to the minute ---------- */
 function clockFace(h, m){
   const R = 80, c = 90, ang = a => (a - 90) * Math.PI / 180, pt = (a, r) => [c + r * Math.cos(ang(a)), c + r * Math.sin(ang(a))];
-  let s = '<svg class="v99clk" viewBox="0 0 180 180" width="190"><circle cx="90" cy="90" r="' + R + '" class="face"/>';
+  let s = '<svg class="v99clk" viewBox="0 0 180 180" width="240" style="max-width:70vw"><circle cx="90" cy="90" r="' + R + '" class="face"/>';
   for(let k = 0; k < 60; k++){ const [x1, y1] = pt(k * 6, k % 5 ? R - 5 : R - 11), [x2, y2] = pt(k * 6, R - 1); s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="' + (k % 5 ? 'tk' : 'tk5') + '"/>'; }
   for(let k = 1; k <= 12; k++){ const [x, y] = pt(k * 30, R - 24); s += '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle">' + k + '</text>'; }
   const [hx, hy] = pt((h % 12) * 30 + m / 2, 42), [mx, my] = pt(m * 6, 66);
@@ -79,10 +81,10 @@ function clockFace(h, m){
   return s;
 }
 function toMinute(){
-  const h = 1 + rnd(12); let m; do{ m = 1 + rnd(58); } while(m % 5 === 0);
+  const h = 1 + rnd(12); let m; do{ m = 1 + rnd(59); } while(m % 5 === 0);
   const t = (hh, mm) => hh + ':' + String(mm).padStart(2, '0'), right = t(h, m), h12 = x => ((x - 1) % 12 + 12) % 12 + 1;
   /* real mistakes: hour hand read as the next hour, minutes counted by ones at the number, off by 5 */
-  const c = [t(m > 30 ? h12(h + 1) : h12(h - 1), m), t(h, (Math.floor(m / 5) + (m % 5 > 2 ? 1 : 0)) || 12), t(h, (m + 5) % 60 || 5), t(h, m >= 5 ? m - 5 : m + 10)];
+  const c = [t(m > 30 ? h12(h + 1) : h12(h - 1), m), t(h, m % 5 > 2 ? m - 1 : m + 1), t(h, (m + 5) % 60 || 5), t(h, m >= 5 ? m - 5 : m + 10)];
   const o = [right]; c.forEach(x => { if(o.length < 3 && !o.includes(x)) o.push(x); });
   return ch('<div class="v99clkw">' + clockFace(h, m) + '</div>What time does the clock show?', shuffle(o), right, 'tm:' + right, 'What time does the clock show?');
 }
@@ -91,7 +93,7 @@ function massVol(){
   if(Math.random() < .55){
     const E = [['an apple','150 grams','150 kilograms','150 liters'],['a paper clip','1 gram','1 kilogram','1 liter'],['a bike','12 kilograms','12 grams','12 liters'],
       ['a bag of flour','2 kilograms','2 grams','2 liters'],['a pencil','5 grams','5 kilograms','5 liters'],['a dog','20 kilograms','20 grams','20 liters'],
-      ['the water in a bathtub','150 liters','150 grams','15 liters'],['the juice in a juice box','about a quarter of a liter','20 liters','200 kilograms'],['the water in a bucket','10 liters','10 grams','100 liters'],
+      ['the water in a bathtub','150 liters','150 grams','15 liters'],['the water in a big bottle','1 liter','1 gram','100 liters'],['a watermelon','5 kilograms','5 grams','50 kilograms'],['a coin','5 grams','5 kilograms','5 liters'],['the water in a bucket','10 liters','10 grams','100 liters'],
       ['the milk in a big jug','4 liters','4 grams','40 liters']];
     const e = pick(E);
     return ch(big('⚖️') + 'Which is the best estimate for ' + e[0] + '?', shuffle(e.slice(1)), e[1], 'mv:' + e[0], 'Which is the best estimate for ' + e[0] + '?');
@@ -115,12 +117,13 @@ const SH = {
   pentagon:'<polygon points="50,8 92,40 76,90 24,90 8,40"/>'
 };
 const shp = n => '<svg viewBox="0 0 100 100" class="v99q">' + SH[n] + '</svg>';
-const FACT = {square:'4 equal sides and 4 square corners', rectangle:'4 square corners, opposite sides equal', rhombus:'4 equal sides, corners not square',
-  trapezoid:'exactly one pair of sides that never meet (parallel)', parallelogram:'two pairs of parallel sides, corners not square'};
+const FACT = {square:'4 equal sides and 4 square corners', rectangle:'4 square corners', rhombus:'4 equal sides',
+  trapezoid:'exactly one pair of parallel sides (sides that never meet)', parallelogram:'two pairs of parallel sides'};
 function quads(){
   const r = rnd(3);
   if(r === 0){
-    const t = pick(Object.keys(FACT)), others = shuffle(['square','rectangle','rhombus','trapezoid','parallelogram'].filter(x => x !== t)).slice(0, 2), o = shuffle([t].concat(others));
+    const SUB = {rectangle:['square'], rhombus:['square'], parallelogram:['square','rectangle','rhombus']};   /* never mark a special case of the shape as wrong */
+    const t = pick(Object.keys(FACT)), others = shuffle(['square','rectangle','rhombus','trapezoid','parallelogram','triangle','pentagon'].filter(x => x !== t && !(SUB[t] || []).includes(x))).slice(0, 2), o = shuffle([t].concat(others));
     return {kind:'pic', v99:1, q:'Tap the ' + t + '.<div class="cap">A ' + t + ' has ' + FACT[t] + '.</div>', opts:o.map(shp), a:o.indexOf(t), key:'qd:' + t, say:'Tap the ' + t + '. A ' + t + ' has ' + FACT[t] + '.', spkLabel:'Hear it', mode:'story', audioRate:0.88};
   }
   if(r === 1){
@@ -130,9 +133,11 @@ function quads(){
   }
   const Q = [['A square is also a …','rectangle','triangle','pentagon'],['A square is also a …','rhombus','trapezoid','triangle'],
     ['Every rectangle is also a …','parallelogram','rhombus','square'],['A shape with 4 equal sides and no square corners is a …','rhombus','rectangle','trapezoid'],
-    ['A shape with 4 square corners and 2 long and 2 short sides is a …','rectangle','square','rhombus']];
+    ['A shape with 4 square corners and 2 long and 2 short sides is a …','rectangle','square','rhombus'],
+    ['Which shape is both a rectangle and a rhombus?','square','trapezoid','parallelogram'],
+    ['4 sides, only one pair of parallel sides. What is it?','trapezoid','rectangle','rhombus']];
   const q = pick(Q);
-  return ch(big('◇ ▭ ▱') + q[0], shuffle(q.slice(1)), q[1], 'qdr:' + q[0].slice(0, 16) + q[1], q[0].replace('…', 'what?'));
+  return ch(q[0], shuffle(q.slice(1)), q[1], 'qdr:' + q[0].slice(0, 16) + q[1], q[0].replace('…', 'what?'));
 }
 
 const L = (id, skill, gen, sct, lesson) => ({id, skill, n:SHEET_N, sct, v99:1, gen, lesson});
@@ -180,7 +185,8 @@ window.initStages = initStages = function(){
     const k = MATH_STAGES.findIndex(st => st.ids.some(id => D8.includes(id))); if(k < 0) return;
     const st = MATH_STAGES[k], d8 = st.ids.filter(id => D8.includes(id)); if(d8.length === st.ids.length) return;
     st.ids = st.ids.filter(id => !D8.includes(id));
-    MATH_STAGES.splice(k + 1, 0, {name:'Fractions, graphs and shapes', ids:d8});
+    const after = MATH_STAGES.findIndex(x => x.ids.includes('D-7h'));
+    MATH_STAGES.splice(after >= 0 ? after + 1 : k + 1, 0, {name:'Fractions, graphs and shapes', ids:d8});
   }catch(e){}
 };
 try{ initStages(); }catch(e){}
