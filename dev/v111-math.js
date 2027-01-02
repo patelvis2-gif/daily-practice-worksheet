@@ -24,16 +24,17 @@ function fracWords(){
   const k = rnd(3), who = pick(NAMES);
   if(k === 0){ const d = pick([2, 3, 4]), n = 1 + rnd(d - 1), w = ri(2, 6); if(gcd(n, d) > 1) return fracWords();
     const top = w * d, bot = n;   /* w ÷ n/d */
-    return fq(big('🍚') + who + ' has ' + w + ' cups of rice. Each serving is ' + frac(n, d) + ' cup. How many servings can ' + who + ' make?', [top, bot], [[w * n, d], [w + n, d], [bot, top]], 'fw1:' + w + '÷' + n + '/' + d,
-      who + ' has ' + w + ' cups of rice. Each serving is ' + n + ' over ' + d + ' cup. How many servings?', 'How many ' + n + '/' + d + '-cups fit in ' + w + ' cups? ' + w + ' ÷ ' + n + '/' + d + ' = ' + w + ' × ' + d + '/' + n + '.'); }
+    return fq(big('🍚') + who + ' has ' + w + ' cups of rice. Each serving is ' + frac(n, d) + ' cup. How many servings is that?', [top, bot], [[w * n, d], [w + n, d], [bot, top]], 'fw1:' + w + '÷' + n + '/' + d,
+      who + ' has ' + w + ' cups of rice. Each serving is ' + n + ' over ' + d + ' cup. How many servings is that?', 'How many ' + n + '/' + d + '-cups fit in ' + w + ' cups? ' + w + ' ÷ ' + n + '/' + d + ' = ' + w + ' × ' + d + '/' + n + '.'); }
+  const U = (it, u1, u2) => (it.opts = it.opts.map(o => o + ' ' + (/v99mx/.test(o) || (/^\d+$/.test(o) && +o > 1) ? u2 : u1)), it);
   if(k === 1){ const b = pick([2, 3, 4, 5]), d = pick([2, 3, 4, 6, 8]), a = num(b), c = num(d);
     /* area a/b, width c/d → length = (a/b) ÷ (c/d) */
-    return fq(big('🌱') + 'A garden has an area of ' + frac(a, b) + ' square meter. It is ' + frac(c, d) + ' meter wide. How long is it?', [a * d, b * c], [[a * c, b * d], [b * c, a * d], [a + c, b + d]], 'fw2:' + a + '/' + b + '÷' + c + '/' + d,
-      'The area is ' + a + ' over ' + b + ' square meter and the width is ' + c + ' over ' + d + ' meter. How long is it?', 'Length = area ÷ width = ' + a + '/' + b + ' ÷ ' + c + '/' + d + ' = ' + a + '/' + b + ' × ' + d + '/' + c + '.'); }
+    return U(fq(big('🌱') + 'A garden has an area of ' + frac(a, b) + ' square meter. It is ' + frac(c, d) + ' meter wide. How long is it?', [a * d, b * c], [[a * c, b * d], [b * c, a * d], [a + c, b + d]], 'fw2:' + a + '/' + b + '÷' + c + '/' + d,
+      'The area is ' + a + ' over ' + b + ' square meter and the width is ' + c + ' over ' + d + ' meter. How long is it?', 'Length = area ÷ width = ' + a + '/' + b + ' ÷ ' + c + '/' + d + ' = ' + a + '/' + b + ' × ' + d + '/' + c + '.'), 'meter', 'meters'); }
   const d = pick([3, 4, 5, 6, 8]), n = num(d), p = ri(2, 5);
   /* n/d of a mile shared equally among p runners */
-  return fq(big('🏃') + 'A relay race is ' + frac(n, d) + ' of a mile. ' + p + ' runners each run the same distance. How far does each one run?', [n, d * p], [[n * p, d], [n, d + p], [d * p, n]], 'fw3:' + n + '/' + d + '÷' + p,
-    'The race is ' + n + ' over ' + d + ' of a mile, shared by ' + p + ' runners. How far does each run?', n + '/' + d + ' ÷ ' + p + ' = ' + n + '/' + d * p + ' of a mile.');
+  return U(fq(big('🏃') + 'A relay race is ' + frac(n, d) + ' of a mile. ' + p + ' runners each run the same distance. How far does each one run?', [n, d * p], [[n * p, d], [n, d + p], [d * p, n]], 'fw3:' + n + '/' + d + '÷' + p,
+    'The race is ' + n + ' over ' + d + ' of a mile, shared by ' + p + ' runners. How far does each run?', n + '/' + d + ' ÷ ' + p + ' = ' + n + '/' + d * p + ' of a mile.'), 'mile', 'miles');
 }
 /* ---------- H6-p tape diagrams and ratio graphs ---------- */
 function tape(a, b, la, lb){
@@ -58,9 +59,9 @@ function tapeGraph(){
   if(k === 1){ const m = ri(2, 6), diff = Math.abs(a - b) * m, r = b * m;
     return ch('<div class="v99clkw">' + tape(a, b, 'Red', 'Blue') + '</div>The ratio of red to blue beads is ' + a + ' : ' + b + '. There are ' + diff + ' more ' + (b > a ? 'blue' : 'red') + ' beads than ' + (b > a ? 'red' : 'blue') + '. How many blue beads are there?', uniq3(r, [a * m, diff * b, r + diff, (a + b) * m]), r, 'tp2:' + a + ',' + b + ',' + diff,
       'Red to blue is ' + a + ' to ' + b + '. How many blue beads?', {why:'The difference is ' + Math.abs(a - b) + ' part' + (Math.abs(a - b) > 1 ? 's' : '') + ' = ' + diff + ', so one part is ' + m + '. Blue is ' + b + ' parts: ' + r + '.'}); }
-  let m; do{ m = ri(2, 4); } while(a * m > 20 || b * m > 20);
+  const m = ri(2, 6);
   const r = '(' + a * m + ', ' + b * m + ')';
-  return ch('<div class="v99clkw">' + ratioGraph(a, b) + '</div>The points show equivalent ratios of x to y. Which point is also on this graph?', uniq3(r, ['(' + b * m + ', ' + a * m + ')', '(' + (a * m + 1) + ', ' + (b * m + 1) + ')', '(' + a * m + ', ' + (b * m + b) + ')']), r, 'tp3:' + a + ',' + b + ',' + m,
+  return ch('<div class="v99clkw">' + ratioGraph(a, b) + '</div>The points show equivalent ratios of x to y. If the pattern continues, which point is also on this graph?', uniq3(r, ['(' + b * m + ', ' + a * m + ')', '(' + (a * m + 1) + ', ' + (b * m + 1) + ')', '(' + a * m + ', ' + (b * m + b) + ')']), r, 'tp3:' + a + ',' + b + ',' + m,
     'Which point is also on the ratio graph?', {why:'Every point is ' + a + ' : ' + b + ' times a number. ' + a + ' × ' + m + ' = ' + a * m + ' and ' + b + ' × ' + m + ' = ' + b * m + '. Adding 1 to both does not keep the ratio.'});
 }
 /* ---------- H6-q percents over 100% and discounts ---------- */
@@ -125,7 +126,7 @@ function ineqLine(c, rel){
   const u = 22, lo = c - 5, W = 10 * u; let s = '<svg class="v108lp" viewBox="0 0 ' + (W + 40) + ' 60" width="300"><line x1="8" y1="28" x2="' + (W + 32) + '" y2="28" class="ax"/>';
   for(let i = 0; i <= 10; i++){ const X = 20 + i * u; s += '<line x1="' + X + '" y1="22" x2="' + X + '" y2="34" class="ax"/><text x="' + X + '" y="52" text-anchor="middle">' + neg(lo + i) + '</text>'; }
   const X = 20 + 5 * u, right = rel === '>' || rel === '≥', closed = rel === '≥' || rel === '≤';
-  s += '<line x1="' + X + '" y1="28" x2="' + (right ? W + 32 : 8) + '" y2="28" style="stroke:#1c7ed6;stroke-width:6"/><circle cx="' + X + '" cy="28" r="7" style="stroke:#1c7ed6;stroke-width:3;fill:' + (closed ? '#1c7ed6' : '#fff') + '"/>';
+  s += '<line x1="' + X + '" y1="28" x2="' + (right ? W + 24 : 16) + '" y2="28" style="stroke:#1c7ed6;stroke-width:6"/><path d="' + (right ? 'M' + (W + 36) + ' 28 l-14 -9 v18 z' : 'M4 28 l14 -9 v18 z') + '" fill="#1c7ed6"/><circle cx="' + X + '" cy="28" r="7" style="stroke:#1c7ed6;stroke-width:3;fill:' + (closed ? '#1c7ed6' : '#fff') + '"/>';
   return s + '</svg>';
 }
 function inequalities(){
@@ -151,9 +152,10 @@ function compArea(){
     const A = W1 * (H1 - H2) + W2 * H2, r = A + ' sq m';
     return ch('<div class="v99clkw">' + Lshape(W1, H1, W2, H2) + '</div>What is the area of this shape?', uniq3(r, [W2 * H1 + ' sq m', (W1 * H1 + W2 * H2) + ' sq m', (2 * (W2 + H1)) + ' sq m', (A + W1) + ' sq m']), r, 'ca1:' + [W1, H1, W2, H2].join(','),
       'What is the area of this shape?', {why:'Split it into two rectangles: ' + W1 + ' × ' + (H1 - H2) + ' = ' + W1 * (H1 - H2) + ' and ' + W2 + ' × ' + H2 + ' = ' + W2 * H2 + '. Add: ' + A + '. (Don’t count the overlap twice.)'}); }
-  let x1, x2, y1, y2; do{ x1 = ri(-5, 0); x2 = ri(1, 5); y1 = ri(-5, 0); y2 = ri(1, 5); } while(x2 - x1 < 2 || y2 - y1 < 2);
+  let x1, x2, y1, y2; do{ x1 = ri(-5, -1); x2 = ri(1, 5); y1 = ri(-5, -1); y2 = ri(1, 5); } while(x2 - x1 < 2 || y2 - y1 < 2);
   const w = x2 - x1, h = y2 - y1, ask = Math.random() < .5 ? 'area' : 'perimeter', r = ask === 'area' ? w * h + ' sq units' : 2 * (w + h) + ' units';
-  return ch(grid([[x1, y1, 'A'], [x2, y1, 'B'], [x2, y2, 'C'], [x1, y2, 'D']]) + 'Rectangle ABCD has corners ' + pc(x1, y1) + ', ' + pc(x2, y1) + ', ' + pc(x2, y2) + ' and ' + pc(x1, y2) + '. What is its <b>' + ask + '</b>?',
+  const G = grid([[x1, y1, 'A'], [x2, y1, 'B'], [x2, y2, 'C'], [x1, y2, 'D']]).replace('<circle', '<rect x="' + (x1 + 5) * 22 + '" y="' + (5 - y2) * 22 + '" width="' + w * 22 + '" height="' + h * 22 + '" style="fill:#d0ebff;fill-opacity:.6;stroke:#1c7ed6;stroke-width:3"/><circle');
+  return ch(G + 'Rectangle ABCD has corners ' + pc(x1, y1) + ', ' + pc(x2, y1) + ', ' + pc(x2, y2) + ' and ' + pc(x1, y2) + '. What is its <b>' + ask + '</b>?',
     uniq3(r, ask === 'area' ? [(w * h + w) + ' sq units', 2 * (w + h) + ' sq units', (Math.abs(Math.abs(x2) - Math.abs(x1)) || 1) * h + ' sq units', (w + 1) * (h + 1) + ' sq units'] : [w * h + ' units', (w + h) + ' units', 2 * (w + h + 1) + ' units']), r, 'ca2:' + [x1, y1, x2, y2].join(',') + ':' + ask,
     'What is the ' + ask + ' of the rectangle?', {why:'Width: from ' + neg(x1) + ' to ' + neg(x2) + ' is ' + w + '. Height: from ' + neg(y1) + ' to ' + neg(y2) + ' is ' + h + '.'});
 }
@@ -172,11 +174,13 @@ function stats2(){
     return ch('<div class="v99clkw">' + histo(bins, counts, 'minutes of reading') + '</div>' + (ask === 'in' ? 'How many students read for <b>' + bins[i] + '</b> minutes?' : 'How many students read for <b>' + lo + ' minutes or more</b>?'),
       uniq3(r, [counts.reduce((a, b) => a + b, 0), counts[i] + 1, ask === 'in' ? counts[(i + 1) % counts.length] : counts[i], r + counts[0], r - 1 > 0 ? r - 1 : r + 2]), r, 'hg:' + counts.join('') + ':' + i + ':' + ask,
       'Read the histogram.', {why:'Each bar’s height is how many values fall in that range.' + (ask === 'atleast' ? ' Add the bars from ' + bins[i] + ' to the right.' : '')}); }
-  if(k === 1){ let d; do{ d = Array.from({length:5}, () => ri(10, 20)); } while((d.reduce((a, b) => a + b, 0) + 0) % 6);
-    const out = ri(60, 90); let D = d.concat([out]); if(D.reduce((a, b) => a + b, 0) % 6) return stats2();
-    const s = D.slice().sort((a, b) => a - b), mean = D.reduce((a, b) => a + b, 0) / 6, med = (s[2] + s[3]) / 2, r = 'the median, because the outlier ' + out + ' pulls the mean up';
-    return ch(big('📊') + 'Data: <b>' + shuffle(D).join(', ') + '</b><br>Mean = ' + dec(mean, 2) + ', median = ' + dec(med, 1) + '.<br>Which better describes a typical value?', shuffle([r, 'the mean, because it uses every value equally', 'the mean, because the outlier ' + out + ' makes it more fair']), r, 'mo:' + D.join(','),
-      'Which better describes a typical value, the mean or the median?', {why:'One value (' + out + ') is far from the rest. It drags the mean up, but the median stays in the middle of the typical values.'}); }
+  if(k === 1){ const kind = rnd(3); let D, s, mean, med, out;
+    do{ const d = Array.from({length:5}, () => ri(20, 35)); out = kind === 0 ? ri(70, 95) : kind === 1 ? ri(1, 6) : ri(22, 33); D = d.concat([out]); s = D.slice().sort((a, b) => a - b); mean = D.reduce((a, b) => a + b, 0) / 6; med = (s[2] + s[3]) / 2; }
+    while(mean * 2 !== Math.round(mean * 2) || (kind === 2 && Math.abs(mean - med) > 1) || (kind !== 2 && Math.abs(mean - med) < 4));
+    const a1 = 'the median, because one value is far from the rest', a2 = 'the mean, because the values are evenly spread', a3 = 'the mean, because it is always more accurate';
+    const r = kind === 2 ? a2 : a1;
+    return ch(big('📊') + 'Data: <b>' + shuffle(D.slice()).join(', ') + '</b><br>Mean = ' + dec(mean, 2) + ', median = ' + dec(med, 1) + '.<br>Which better describes a typical value?', shuffle([a1, a2, a3]), r, 'mo:' + D.join(',') + ':' + kind,
+      'Which better describes a typical value, the mean or the median?', {why:kind === 2 ? 'There is no outlier and the mean and median are close, so the mean works well.' : 'The value ' + out + ' is far from the rest and pulls the mean ' + (kind === 0 ? 'up' : 'down') + '. The median is not affected as much.'}); }
   const S = [['Most values are bunched on the left, with a long tail to the right.', 'skewed right'], ['The values form a hill with a peak in the middle.', 'roughly symmetric'], ['Most values are bunched on the right, with a long tail to the left.', 'skewed left']];
   const i = rnd(3), base = i === 0 ? [7, 5, 3, 2, 1] : i === 1 ? [1, 3, 6, 3, 1] : [1, 2, 3, 5, 7], j = ri(0, 1);
   const counts = base.map((c, t) => c + (i === 1 ? (t === 2 ? j : 0) : (t === (i === 0 ? 0 : 4) ? j : 0)) + (t === 1 && i === 0 ? rnd(2) : 0) + (t === 3 && i === 2 ? rnd(2) : 0));
