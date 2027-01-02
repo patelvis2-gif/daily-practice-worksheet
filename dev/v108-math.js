@@ -38,8 +38,12 @@ function brackets(){
   if(k === 1){ const d = 1 + rnd(Math.min(9, b + c * a - 1)), v = (b + c) * a - d;
     return ch(big('[(' + b + ' + ' + c + ') × ' + a + '] − ' + d + ' = ?'), uniq3(String(v), [String(b + c * a - d), String(b + c * a + d), String(v + 2 * d), String(v + 1)]), String(v), 'bx2:' + b + ',' + c + ',' + a + ',' + d,
       'Brackets first. ' + b + ' plus ' + c + ', times ' + a + ', then take away ' + d + '.', {why:'Inside out: (' + b + ' + ' + c + ') = ' + (b + c) + ', × ' + a + ' = ' + (b + c) * a + ', − ' + d + ' = ' + v + '.'}); }
-  if(k === 2){ const r = a + ' × (' + b + ' + ' + c + ')';
-    return ch('Which expression means: <b>add ' + b + ' and ' + c + ', then multiply by ' + a + '</b>?', uniq3(r, shuffle(['(' + a + ' × ' + b + ') + ' + c, '(' + a + ' + ' + b + ') + ' + c, a + ' × ' + b + ' + ' + c, '(' + b + ' × ' + a + ') + ' + c])), r, 'bx3:' + a + ',' + b + ',' + c,
+  if(k === 2){ const r = a + ' × (' + b + ' + ' + c + ')', ev = e => Function('return ' + e.replace(/×/g, '*'))();
+    /* wrong options all have different values from the answer and from each other */
+    const seenV = new Set([ev(r)]), W = [];
+    shuffle([a + ' × ' + b + ' + ' + c, a + ' + (' + b + ' × ' + c + ')', a + ' × (' + b + ' × ' + c + ')', '(' + a + ' + ' + b + ') + ' + c, '(' + a + ' × ' + b + ') + ' + c]).forEach(e => { const v = ev(e); if(W.length < 2 && !seenV.has(v)){ seenV.add(v); W.push(e); } });
+    if(W.length < 2) return brackets();
+    return ch('Which expression means: <b>add ' + b + ' and ' + c + ', then multiply by ' + a + '</b>?', shuffle([r].concat(W)), r, 'bx3:' + a + ',' + b + ',' + c,
       'Which expression means: add ' + b + ' and ' + c + ', then multiply by ' + a + '?', {why:'The adding happens first, so it goes in brackets: ' + r + '.'}); }
   const x = 1000 + rnd(9000), y = 10 + rnd(900), r = a + ' times as large';
   return ch(big(a + ' × (' + fmt(x) + ' + ' + y + ')') + 'Without working it out: how does this compare with ' + fmt(x) + ' + ' + y + '?', uniq3(r, [a + ' more than it', 'exactly the same', a + ' less than it']), r, 'bx4:' + a,
