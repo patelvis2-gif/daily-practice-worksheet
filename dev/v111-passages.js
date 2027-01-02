@@ -15,7 +15,7 @@ const ARGS = [
  r:['Which reason does the author give for teaching cooking?','it practices math, science, and reading','it means schools need no cafeteria','it is the most fun subject in school'],
  e:['Which evidence best supports the idea that cooking helps families?','surveys link family meals to healthier eating','watching bread rise is a kind of chemistry','knives are sharp and stoves are very hot',['surveys link family meals to healthier eating']],
  cc:['Kitchens are too dangerous for children.','Cooking takes too long to learn.','Recipes are too hard to read.'],
- fo:['Doubling a recipe takes fractions.','fact'],
+ fo:['Knives are sharp and stoves are hot.','fact'],
  v:['lifetime','the whole time someone lives','a short time after dinner','a kind of kitchen tool']},
 {t:'Libraries Still Matter', lv:6, x:'Some people say that public libraries are no longer needed because everything is online. They are wrong. Libraries matter more than ever.\n\nFirst, not everyone has the internet at home. Millions of American households still lack a fast home connection, and libraries offer free computers and Wi-Fi to anyone who walks in. For a student writing a report or an adult applying for a job, that free access can make all the difference.\n\nSecond, libraries are much more than shelves of books. They offer story times for toddlers, homework help, classes on using technology, and quiet space to study. In many towns, the library is one of the few places where people can spend time without paying anything.\n\nFinally, librarians are trained to help people find reliable information. Anyone can post anything online, but a librarian can show you how to tell a trustworthy source from a false one. A town that cuts its library budget is cutting one of its best tools for learning.',
  c:['Public libraries matter more than ever.','Everything people need is online.','Libraries should only lend books.'],
@@ -72,13 +72,13 @@ const PAIRS = [
  v:['preserved','kept from being destroyed','covered with hot gas','studied by scientists'],
  w:['The ash buried the town of Pompeii.', 1]},
 {t:'Two Sides of Screen Time', lv:6,
- a:{t:'Screens Can Teach', x:'Screens are not all bad. Children can use tablets to video-call grandparents who live far away, practice reading with apps, and watch shows that teach science and history. Some video games require planning, teamwork, and problem-solving. The key is choosing good content and talking with kids about what they watch.'},
+ a:{t:'Screens Can Teach', x:'Screens are not all bad. Children can use tablets to video-call grandparents who live far away, practice reading with apps, and watch shows that teach science and history. Some apps even let children build and code their own games. The key is choosing good content and talking with kids about what they watch.'},
  b:{t:'Time to Unplug', x:'Many children spend several hours a day looking at screens. Doctors warn that screens before bedtime can make it harder to fall asleep, and hours of sitting leave less time for exercise. Playing outside, reading paper books, and talking face to face build skills that screens cannot. Families can set screen-free times, such as during meals and the hour before bed.'},
  both:['Both say families should make choices about screens.','Both say screens should be banned for children.','Both say screens help children sleep better.'],
  diff:['How do the two passages differ?','one stresses screen benefits; one stresses its costs','one is about tablets; one is about televisions only','one is for adults; one is only for doctors'],
  onlyA:['Which idea appears only in “Screens Can Teach”?','children can video-call faraway grandparents','screens before bed make sleep harder','families can have screen-free meals'],
  v:['content','what is shown or written','a kind of screen','being happy'],
- w:['Families should think about how screens are used.', 2]},
+ w:['Screens before bedtime can make it hard to fall asleep.', 1]},
 {t:'Two Kinds of Energy', lv:7,
  a:{t:'Power from the Sun', x:'Solar panels turn sunlight into electricity without burning anything, so they produce no smoke or greenhouse gases while they work. The price of solar panels has dropped sharply over the past twenty years. However, panels only make power when the sun shines, so homes and cities need batteries or other sources for nighttime and cloudy days.'},
  b:{t:'Power from the Wind', x:'Wind turbines use giant blades to turn the wind’s motion into electricity. Like solar panels, they make power without burning fuel. Turbines work day and night as long as the wind blows, and some of the strongest winds are found out at sea. But wind is not steady, turbines can be noisy, and some people object to how they look on hills and coastlines.'},
@@ -89,12 +89,12 @@ const PAIRS = [
  w:['The power supply is not always steady.', 2]},
 {t:'Two Views of Space Travel', lv:7,
  a:{t:'Reach for Mars', x:'Sending people to Mars would be one of the greatest adventures in human history. Exploring Mars could answer the question of whether life ever existed beyond Earth. Space programs also lead to new inventions, from better medical scanners to water filters. Just as the moon landing inspired a generation of scientists, a Mars mission could inspire young people today.'},
- b:{t:'Fix Earth First', x:'A crewed trip to Mars could cost hundreds of billions of dollars. Some people argue that money would do more good solving problems on Earth, such as hunger, disease, and climate change. Robots like the Perseverance rover can already explore Mars for a fraction of the cost, without putting human lives at risk on a journey that would take many months each way.'},
+ b:{t:'Let Robots Go First', x:'A trip to Mars would take many months each way, and astronauts would face serious dangers. Outside Earth’s protective magnetic field, they would be exposed to radiation that can harm the body. Months without gravity weaken bones and muscles, and help would be far away if anything went wrong. Robots like the Perseverance rover can already explore Mars without putting anyone’s life at risk, and for a fraction of the cost.'},
  both:['Both discuss whether people should go to Mars.','Both say Mars once had life on it.','Both say robots cannot explore Mars.'],
  diff:['How do the two authors disagree?','one wants astronauts on Mars; one says use robots','one wants robots on the moon; one wants them on Mars','one says Mars is too cold; one says it is too hot'],
- onlyA:['Which idea appears only in “Reach for Mars”?','a Mars trip could inspire young people','robots can explore for less money','a trip would take many months each way'],
+ onlyA:['Which idea appears only in “Reach for Mars”?','a Mars trip could inspire young people','robots can explore for less money','astronauts would face harmful radiation'],
  v:['fraction','a small part of the whole','a kind of rocket','the longest journey'],
- w:['A trip to Mars would cost a huge amount of money.', 1]}
+ w:['Astronauts would be exposed to harmful radiation.', 1]}
 ];
 /* answer lengths balanced: the right answer is never the longest */
 const FA = {

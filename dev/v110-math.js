@@ -81,6 +81,9 @@ function unitRates(){
   if(k === 1){ const h = ri(2, 6), s = ri(35, 70), d = h * s;
     return ch(big('🚗') + who + '’s family drove ' + d + ' miles in ' + h + ' hours at a steady speed. How many miles per hour is that?', uniq3(s + ' miles per hour', [d * h + ' miles per hour', (d - h) + ' miles per hour', (s + h) + ' miles per hour']), s + ' miles per hour', 'ur2:' + d + ':' + h,
       'They drove ' + d + ' miles in ' + h + ' hours. How many miles per hour?', {why:d + ' ÷ ' + h + ' = ' + s + ' miles in each hour.'}); }
+  if(k === 2 && Math.random() < .25){ const u = pick([.5, .75, 1.25, 1.5]), a = ri(3, 6), b = a + ri(2, 4), pa = u * a, pb = u * b;
+    return ch(big('🧃') + 'Pack A: ' + a + ' juice boxes for ' + money(pa) + '<br>Pack B: ' + b + ' juice boxes for ' + money(pb) + '<br>Which is the better buy (less per box)?', ['Pack A', 'Pack B', 'They cost the same per box'], 'They cost the same per box', 'ur3:' + a + ',' + pa + ',' + b + ',' + pb,
+      'Which pack costs less per juice box?', {why:'Both cost ' + money(u) + ' per box.'}); }
   if(k === 2){ let a, pa, b, pb; do{ a = ri(3, 8); b = ri(3, 8); pa = ri(2, 9) + pick([0, .5]); pb = ri(2, 9) + pick([0, .5]); } while(a === b || Math.abs(pa / a - pb / b) / Math.min(pa / a, pb / b) < .08);
     const r = pa / a < pb / b ? 'Pack A' : 'Pack B';
     return ch(big('🧃') + 'Pack A: ' + a + ' juice boxes for ' + money(pa) + '<br>Pack B: ' + b + ' juice boxes for ' + money(pb) + '<br>Which is the better buy (less per box)?', ['Pack A', 'Pack B', 'They cost the same per box'], r, 'ur3:' + a + ',' + pa + ',' + b + ',' + pb,
@@ -123,7 +126,7 @@ function negatives(){
   const k = rnd(5);
   if(k === 0){ let a, b; do{ a = -ri(1, 12); b = Math.random() < .6 ? -ri(1, 12) : ri(0, 9); } while(a === b);
     const r = neg(Math.max(a, b));
-    return ch('Which is greater: <b>' + neg(a) + '</b> or <b>' + neg(b) + '</b>?', [neg(a), neg(b), 'They are equal'], r, 'ng1:' + a + ',' + b, 'Which is greater?',
+    return ch('Which is greater: <b>' + neg(a) + '</b> or <b>' + neg(b) + '</b>?', shuffle([neg(a), neg(b), String(Math.abs(Math.min(a, b)) === Math.max(a, b) ? Math.abs(Math.min(a, b)) + 1 : Math.abs(Math.min(a, b)))]), r, 'ng1:' + a + ',' + b, 'Which is greater?',
       {why:'On a number line, the number farther to the right is greater. ' + r + ' is to the right.'}); }
   if(k === 1){ const n = -ri(2, 25), r = String(-n);
     return ch(big('|' + neg(n) + '| = ?'), uniq3(r, [neg(n), '0', String(-2 * n)]), r, 'ng2:' + n, 'The absolute value of ' + neg(n) + '.',
@@ -145,7 +148,9 @@ function grid4(pts){
   for(let i = -N; i <= N; i++){ const p = (i + N) * u; s += '<line x1="' + p + '" y1="0" x2="' + p + '" y2="' + W + '" class="gl"/><line x1="0" y1="' + p + '" x2="' + W + '" y2="' + p + '" class="gl"/>';
     if(i && i % 1 === 0){ s += '<text x="' + p + '" y="' + (N * u + 14) + '" text-anchor="middle" font-size="10">' + neg(i) + '</text><text x="' + (N * u - 4) + '" y="' + ((N - i) * u + 4) + '" text-anchor="end" font-size="10">' + neg(i) + '</text>'; } }
   s += '<line x1="0" y1="' + N * u + '" x2="' + W + '" y2="' + N * u + '" class="ax"/><line x1="' + N * u + '" y1="0" x2="' + N * u + '" y2="' + W + '" class="ax"/>';
-  pts.forEach(p => { s += '<circle cx="' + (p[0] + N) * u + '" cy="' + (N - p[1]) * u + '" r="6" class="pt"/><text x="' + ((p[0] + N) * u + (p[0] < 3 ? 9 : -9)) + '" y="' + ((N - p[1]) * u + (p[1] < 4 ? -8 : 18)) + '" class="lb" text-anchor="' + (p[0] < 3 ? 'start' : 'end') + '">' + p[2] + '</text>'; });
+  /* labels go away from both axes (so they never sit on the axis numbers), turning inward at the edges */
+  pts.forEach(p => { const right = p[0] === 5 ? false : p[0] === -5 ? true : p[0] > 0, up = p[1] === -5 ? true : p[1] === 5 ? false : p[1] > 0;
+    s += '<circle cx="' + (p[0] + N) * u + '" cy="' + (N - p[1]) * u + '" r="6" class="pt"/><text x="' + ((p[0] + N) * u + (right ? 9 : -9)) + '" y="' + ((N - p[1]) * u + (up ? -8 : 18)) + '" class="lb" text-anchor="' + (right ? 'start' : 'end') + '">' + p[2] + '</text>'; });
   return s + '</svg>';
 }
 const pc = (x, y) => '(' + neg(x) + ', ' + neg(y) + ')';
@@ -219,21 +224,22 @@ function twoVars(){
     const r = mult ? 'y = ' + m + 'x' : 'y = x + ' + c, W = mult ? ['y = x + ' + (m - 1), 'y = x + ' + m, 'y = ' + (m + 1) + 'x'] : ['y = ' + (c + 1) + 'x', 'y = x + ' + (c + 1), 'y = ' + c + 'x'];
     const fits = e => { const mm = e.match(/^y = (\d+)x$/), aa = e.match(/^y = x \+ (\d+)$/); return xs.every((x, i) => mm ? +mm[1] * x === ys[i] : x + +aa[1] === ys[i]); };
     return ch(T + 'Which equation matches the table?', uniq3(r, W.filter(w => !fits(w))), r, 'tv1:' + ys.join(','), 'Which equation matches the table?', {why:'Check every column: ' + xs.map((x, i) => x + ' → ' + ys[i]).join(', ') + '.'}); }
-  const S = [['hours worked', 'money earned'], ['number of tickets bought', 'total cost'], ['minutes spent running', 'calories burned'], ['number of pizzas ordered', 'total price'], ['days a plant grows', 'height of the plant']];
-  const s = pick(S), askInd = Math.random() < .5, r = askInd ? s[0] : s[1];
-  return ch('A table shows <b>' + s[0] + '</b> and <b>' + s[1] + '</b>. Which is the <b>' + (askInd ? 'independent' : 'dependent') + '</b> variable?', [s[0], s[1], 'neither one'], r, 'tv2:' + s[0] + (askInd ? ':i' : ':d'),
+  const S = [['hours worked', 'money earned'], ['number of tickets bought', 'total cost'], ['minutes spent running', 'calories burned'], ['number of pizzas ordered', 'total price'], ['days a plant grows', 'height of the plant'],
+    ['gallons of gas used', 'miles driven'], ['number of guests', 'slices of cake needed'], ['hours of rain', 'depth of the puddle'], ['pages read', 'minutes spent reading'], ['number of songs bought', 'amount spent']];
+  const s = pick(S), askInd = Math.random() < .5, r = askInd ? s[0] : s[1], order = Math.random() < .5 ? [s[0], s[1]] : [s[1], s[0]];
+  return ch('A table shows <b>' + order[0] + '</b> and <b>' + order[1] + '</b>. Which is the <b>' + (askInd ? 'independent' : 'dependent') + '</b> variable?', shuffle([s[0], s[1], 'neither one']), r, 'tv2:' + s[0] + (askInd ? ':i' : ':d'),
     'Which is the ' + (askInd ? 'independent' : 'dependent') + ' variable?', {why:'The dependent variable depends on the other one: ' + s[1] + ' depends on ' + s[0] + '.'});
 }
 /* ---------- H6-k area of triangles, parallelograms, trapezoids (6.G.1) ---------- */
 function shapeSVG(kind, b, h, t, s){
-  const k = 14, W = Math.max(b, t || 0) * k + 60, H = h * k + 40; let pth, lab = '';
+  const k = 14, W = Math.max(b, t || 0) * k + 60 + (s ? Math.round(Math.sqrt(s * s - h * h) * k) : 0), H = h * k + 40; let pth, lab = '';
   const x0 = 20, y0 = h * k + 14;
   if(kind === 'tri'){ const off = Math.round(b * k * .3); pth = 'M' + x0 + ' ' + y0 + ' h' + b * k + ' L' + (x0 + off) + ' ' + (y0 - h * k) + ' Z'; lab = '<line x1="' + (x0 + off) + '" y1="' + (y0 - h * k) + '" x2="' + (x0 + off) + '" y2="' + y0 + '" class="dh"/>'; }
-  if(kind === 'par'){ const off = 2 * k; pth = 'M' + x0 + ' ' + y0 + ' h' + b * k + ' l' + off + ' ' + (-h * k) + ' h' + (-b * k) + ' Z'; lab = '<line x1="' + (x0 + off) + '" y1="' + (y0 - h * k) + '" x2="' + (x0 + off) + '" y2="' + y0 + '" class="dh"/>'; }
+  if(kind === 'par'){ const off = Math.round(Math.sqrt(s * s - h * h) * k); pth = 'M' + x0 + ' ' + y0 + ' h' + b * k + ' l' + off + ' ' + (-h * k) + ' h' + (-b * k) + ' Z'; lab = '<line x1="' + (x0 + off) + '" y1="' + (y0 - h * k) + '" x2="' + (x0 + off) + '" y2="' + y0 + '" class="dh"/>'; }
   if(kind === 'trap'){ const off = Math.round((b - t) * k / 2); pth = 'M' + x0 + ' ' + y0 + ' h' + b * k + ' l' + (-off) + ' ' + (-h * k) + ' h' + (-t * k) + ' Z'; lab = '<line x1="' + (x0 + off) + '" y1="' + (y0 - h * k) + '" x2="' + (x0 + off) + '" y2="' + y0 + '" class="dh"/><text x="' + (x0 + off + t * k / 2) + '" y="' + (y0 - h * k - 5) + '" text-anchor="middle">' + t + ' cm</text>'; }
-  const hx = kind === 'trap' ? x0 + Math.round((b - t) * k / 2) : kind === 'tri' ? x0 + Math.round(b * k * .3) : x0 + 2 * k;
+  const hx = kind === 'trap' ? x0 + Math.round((b - t) * k / 2) : kind === 'tri' ? x0 + Math.round(b * k * .3) : x0 + Math.round(Math.sqrt(s * s - h * h) * k);
   return '<svg class="v110sh" viewBox="0 0 ' + (W + 30) + ' ' + (H + 10) + '" width="' + Math.min(300, W + 30) + '"><path d="' + pth + '" class="f"/>' + lab +
-    '<text x="' + (x0 + b * k / 2) + '" y="' + (y0 + 17) + '" text-anchor="middle">' + b + ' cm</text><text x="' + (hx + 5) + '" y="' + (y0 - h * k / 2 + 4) + '">' + h + ' cm</text>' + (s ? '<text x="' + (x0 + b * k + 2 * k + 4) + '" y="' + (y0 - h * k / 2) + '">' + s + ' cm</text>' : '') + '</svg>';
+    '<text x="' + (x0 + b * k / 2) + '" y="' + (y0 + 17) + '" text-anchor="middle">' + b + ' cm</text><text x="' + (hx + 5) + '" y="' + (y0 - h * k / 2 + 4) + '">' + h + ' cm</text>' + (s ? '<text x="' + (x0 + b * k + Math.round(Math.sqrt(s * s - h * h) * k / 2) + 6) + '" y="' + (y0 - h * k / 2) + '">' + s + ' cm</text>' : '') + '</svg>';
 }
 function area6(){
   const k = rnd(3);
@@ -271,9 +277,13 @@ function stats6(){
   if(k === 4){ const S = [['How many hours do students in my class sleep each night?', 'How many hours did I sleep last night?', 'What time does our school start?'],
       ['How tall are the players on our soccer team?', 'How tall is our coach?', 'What color is our team’s uniform?'],
       ['How many books did each student read this summer?', 'How many pages are in this book?', 'Who wrote this book?'],
-      ['How long does it take each classmate to get to school?', 'How long did my bus ride take today?', 'Where is the nearest bus stop?']];
+      ['How long does it take each classmate to get to school?', 'How long did my bus ride take today?', 'Where is the nearest bus stop?'],
+      ['How many pets do families on our street have?', 'How many pets does my family have?', 'Is a hamster a kind of pet?'],
+      ['What are the favorite fruits of students in 6th grade?', 'What is my favorite fruit?', 'How much does one apple cost?'],
+      ['How many minutes do students spend on homework each night?', 'How many minutes did I spend on homework?', 'When is our homework due?'],
+      ['How far can each student in the class throw a ball?', 'How far did Ana throw the ball?', 'What is the world record for throwing?']];
     const s = pick(S);
-    return ch('Which is a <b>statistical question</b> (one with answers that vary)?', shuffle(s.slice()), s[0], 'st5:' + S.indexOf(s), 'Which is a statistical question?', {why:'A statistical question expects many different answers, so you collect data to answer it.'}); }
+    return ch('Which is a <b>statistical question</b>?', shuffle(s.slice()), s[0], 'st5:' + S.indexOf(s), 'Which is a statistical question?', {why:'A statistical question expects many different answers, so you collect data to answer it.'}); }
   const d = dataSet(), st = statsOf(d), show1 = shuffle(d.slice()).join(', ');
   const ask = k === 0 ? 'mean' : k === 1 ? 'median' : k === 2 ? 'range' : 'mode';
   if(ask === 'mode' && st.mode === null) return stats6();
@@ -297,9 +307,8 @@ function plots6(){
     const ask = pick(['median', 'IQR', 'range']), r = ask === 'median' ? v[2] : ask === 'IQR' ? v[3] - v[1] : v[4] - v[0];
     return ch(big('⏱️') + '<div class="cap"><b>Minutes spent on homework</b></div>' + boxSVG(v) + 'What is the <b>' + (ask === 'IQR' ? 'interquartile range (IQR)' : ask) + '</b>?', uniq3(r, [v[2], v[3] - v[1], v[4] - v[0], v[3], r + 1].filter(x => x !== r)), r, 'bp:' + ask + ':' + v.join(','),
       'Read the box plot. What is the ' + (ask === 'IQR' ? 'interquartile range' : ask) + '?', {why:'The box runs from Q1 (' + v[1] + ') to Q3 (' + v[3] + '); the line inside is the median (' + v[2] + '); the whiskers reach the min (' + v[0] + ') and max (' + v[4] + '). IQR = Q3 − Q1.'}); }
-  if(k === 1){ const vals = [1, 2, 3, 4, 5, 6], cnt = vals.map(() => ri(0, 4)); if(cnt.reduce((a, b) => a + b, 0) < 7 || cnt.reduce((a, b) => a + b, 0) % 2 === 0) return plots6();
+  if(k === 1){ const vals = [1, 2, 3, 4, 5, 6]; let cnt; do{ cnt = vals.map(() => ri(0, 4)); } while(cnt.reduce((a, b) => a + b, 0) < 7 || cnt.reduce((a, b) => a + b, 0) % 2 === 0 || cnt.filter(c => c === Math.max(...cnt)).length > 1);
     const all = []; vals.forEach((v, i) => { for(let c = 0; c < cnt[i]; c++) all.push(v); }); const med = all[(all.length - 1) / 2], mx = Math.max(...cnt);
-    if(cnt.filter(c => c === mx).length > 1) return plots6();
     const mode = vals[cnt.indexOf(mx)], ask = Math.random() < .5 ? 'median' : 'mode', r = ask === 'median' ? med : mode;
     const W = 280, st = 44; let svg = '<svg class="v108lp" viewBox="0 0 ' + W + ' ' + (mx * 18 + 60) + '" width="320">'; const base = mx * 18 + 20;
     svg += '<line x1="10" y1="' + base + '" x2="' + (W - 10) + '" y2="' + base + '" class="ax"/>';
