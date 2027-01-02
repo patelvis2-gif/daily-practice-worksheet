@@ -21,6 +21,8 @@ const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
 const par = n => n < 0 ? '(' + neg(n) + ')' : String(n);
 const ri = (a, b) => a + rnd(b - a + 1);
 const nz = (a, b) => { let x; do{ x = ri(a, b); } while(!x); return x; };
+/* options for a signed answer: one with the sign flipped, one with the same sign and a nearby size, then a real mistake */
+const signed = (r, mistakes) => { const near = r === 0 ? 2 : r + Math.sign(r) * ri(1, 3) * (Math.random() < .5 ? 1 : -1); const n2 = r !== 0 && Math.sign(near) !== Math.sign(r) ? r + Math.sign(r) * 2 : near; return uniq3(neg(r), [r ? neg(-r) : neg(-3), neg(n2)].concat(mistakes.map(neg), [neg(r + 5 * (Math.sign(r) || 1))])); };
 const NAMES = ['Mia','Leo','Ana','Sam','Priya','Omar','Zoe','Kai','Nora','Dev','Ella','Ben'];
 /* a linear expression ax + b written the usual way: 2x − 4, −x + 3, x */
 const lin = (a, b, v) => { let s = a === 0 ? '' : a === 1 ? v : a === -1 ? '−' + v : neg(a) + v; if(b) s += s ? (b < 0 ? ' − ' + Math.abs(b) : ' + ' + b) : neg(b); return s || '0'; };
@@ -29,18 +31,18 @@ const lin = (a, b, v) => { let s = a === 0 ? '' : a === 1 ? v : a === -1 ? '−'
 function addSub(){
   const a = nz(-15, 15), b = nz(-15, 15), plus = Math.random() < .5, r = plus ? a + b : a - b;
   const q = neg(a) + (plus ? ' + ' : ' − ') + par(b) + ' = ?';
-  return ch(big(q), uniq3(neg(r), [neg(-r), neg(plus ? a - b : a + b), neg(Math.abs(a) + Math.abs(b)), neg(r + (r > 0 ? -2 : 2)), neg(r + 3), neg(r - 4)]), neg(r), 'is1:' + a + (plus ? 'p' : 'm') + b,
+  return ch(big(q), signed(r, [plus ? a - b : a + b]), neg(r), 'is1:' + a + (plus ? 'p' : 'm') + b,
     q.replace(' = ?', '').replace(/−/g, ' minus ').replace(/\(/g, '').replace(/\)/g, ''), {why:plus ? 'Adding a negative moves left on the number line; adding a positive moves right.' : 'Subtracting is adding the opposite: ' + neg(a) + ' − ' + par(b) + ' = ' + neg(a) + ' + ' + par(-b) + ' = ' + neg(r) + '.'});
 }
 /* ---------- I7-a multiplying and dividing integers (7.NS.2) ---------- */
 function mulDiv(){
   const a = nz(-12, 12), b = nz(-12, 12), k = rnd(3);
-  if(k === 0){ const r = a * b; return ch(big(neg(a) + ' × ' + par(b) + ' = ?'), uniq3(neg(r), [neg(-r), neg(a + b), neg(r + (r > 0 ? a : -a))]), neg(r), 'im1:' + a + 'x' + b,
+  if(k === 0){ const r = a * b; return ch(big(neg(a) + ' × ' + par(b) + ' = ?'), signed(r, [a + b]), neg(r), 'im1:' + a + 'x' + b,
     neg(a) + ' times ' + neg(b) + '.', {why:'Same signs give a positive; different signs give a negative.'}); }
-  if(k === 1){ const n = a * b, r = a; return ch(big(neg(n) + ' ÷ ' + par(b) + ' = ?'), uniq3(neg(r), [neg(-r), neg(n - b), neg(r + (r > 0 ? 1 : -1))]), neg(r), 'im2:' + n + 'd' + b,
+  if(k === 1){ const n = a * b, r = a; return ch(big(neg(n) + ' ÷ ' + par(b) + ' = ?'), signed(r, [n - b]), neg(r), 'im2:' + n + 'd' + b,
     neg(n) + ' divided by ' + neg(b) + '.', {why:'Division follows the same sign rule as multiplication.'}); }
   const c = nz(-5, 5), r = a * b * c;
-  return ch(big(neg(a) + ' × ' + par(b) + ' × ' + par(c) + ' = ?'), uniq3(neg(r), [neg(-r), neg(a * b + c), neg(r + 2 * Math.sign(r || 1))]), neg(r), 'im3:' + a + 'x' + b + 'x' + c,
+  return ch(big(neg(a) + ' × ' + par(b) + ' × ' + par(c) + ' = ?'), signed(r, [a * b + c]), neg(r), 'im3:' + a + 'x' + b + 'x' + c,
     neg(a) + ' times ' + neg(b) + ' times ' + neg(c) + '.', {why:'Count the negative signs: an even number gives a positive answer, an odd number a negative one.'});
 }
 /* ---------- I7-b rational numbers (7.NS.1–3, 7.NS.2d) ---------- */
@@ -48,7 +50,8 @@ const RD = [[1,3,'0.333…'],[2,3,'0.666…'],[1,6,'0.1666…'],[5,6,'0.8333…'
 function rational(){
   const k = rnd(3);
   if(k === 0){ const [n, d, r] = pick(RD), rep = /…/.test(r);
-    return ch('<div class="ln-big">' + frac(n, d) + ' = ?</div>Write it as a decimal.', uniq3(r, [dec(n / 10, 1) === r ? '0.' + d + n : '0.' + n + d, dec(d / n, 2), rep ? dec(n / d, 1) : r.replace(/(\d)$/, '$1…')]), r, 'ir1:' + n + '/' + d,
+    const w1 = rep ? '0.' + String(n).repeat(3) + '…' : r.replace(/(\d)$/, '$1…'), w2 = rep ? dec(n / d, 1) : '0.' + n + d, w3 = '0.' + n + d + (rep ? '…' : '');
+    return ch('<div class="ln-big">' + frac(n, d) + ' = ?</div>Write it as a decimal.', uniq3(r, [w1, w2, w3, dec(d / n, 2)]), r, 'ir1:' + n + '/' + d,
       n + ' over ' + d + ' as a decimal.', {why:'Divide ' + n + ' by ' + d + '. ' + (rep ? 'The digits repeat forever, so it is a repeating decimal.' : 'It stops, so it is a terminating decimal.')}); }
   if(k === 1){ const a = nz(-90, 90) / 10 * (Math.random() < .5 ? 1 : 1), b = nz(-90, 90) / 10, plus = Math.random() < .5, r = dec(plus ? a + b : a - b, 1);
     return ch(big(dec(a, 1) + (plus ? ' + ' : ' − ') + (b < 0 ? '(' + dec(b, 1) + ')' : dec(b, 1)) + ' = ?'), uniq3(r, [dec(-(plus ? a + b : a - b), 1), dec(plus ? a - b : a + b, 1), dec(Math.abs(a) + Math.abs(b), 1), dec((plus ? a + b : a - b) + 1, 1)]), r, 'ir2:' + a + (plus ? 'p' : 'm') + b,
@@ -166,15 +169,18 @@ function ineq7(){
 /* ---------- I7-h angle relationships (7.G.5) ---------- */
 function angleSVG(kind, a){
   const R = 90, cx = 130, cy = 90, rad = d => d * Math.PI / 180, pt = (d, r) => [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))];
-  let s = '<svg class="v110sh" viewBox="0 0 260 180" width="260">', lab = (d, txt) => { const [x, y] = pt(d, 34); return '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + txt + '</text>'; };
+  let s = '<svg class="v110sh" viewBox="0 0 260 180" width="260">';
+  /* a label sits in the middle of its wedge, far enough out that it clears both rays; a small arc marks the wedge */
+  const lab = (mid, wedge, txt) => { const w = txt.length * 8 + 4, r = Math.min(88, Math.max(34, (w / 2 + 8) / Math.sin(rad(wedge / 2)))), [x, y] = pt(mid, r), a0 = mid - wedge / 2, a1 = mid + wedge / 2, [ax, ay] = pt(a0, 20), [bx, by] = pt(a1, 20);
+    return '<path d="M' + ax + ' ' + ay + ' A20 20 0 0 0 ' + bx + ' ' + by + '" style="fill:none;stroke:#f08c00;stroke-width:2"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + txt + '</text>'; };
   const ray = d => { const [x, y] = pt(d, R); return '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" style="stroke:#1f3a68;stroke-width:3"/>'; };
-  if(kind === 'vert'){ const t = 20; s += ray(t) + ray(t + 180) + ray(t + a) + ray(t + a + 180) + lab(t + a / 2, a + '°') + lab(t + 180 + a / 2, 'x'); }
-  if(kind === 'supp'){ s += ray(0) + ray(180) + ray(180 - a) + lab(180 - a / 2, a + '°') + lab((180 - a) / 2, 'x'); }
-  if(kind === 'comp'){ s += ray(0) + ray(90) + ray(90 - a) + lab(90 - a / 2, a + '°') + lab((90 - a) / 2, 'x') + '<path d="M' + cx + ' ' + (cy - 14) + ' h14 v14" style="fill:none;stroke:#1f3a68;stroke-width:2"/>'; }
+  if(kind === 'vert'){ const t = 20; s += ray(t) + ray(t + 180) + ray(t + a) + ray(t + a + 180) + lab(t + a / 2, a, a + '°') + lab(t + 180 + a / 2, a, 'x'); }
+  if(kind === 'supp'){ s += ray(0) + ray(180) + ray(180 - a) + lab(180 - a / 2, a, a + '°') + lab((180 - a) / 2, 180 - a, 'x'); }
+  if(kind === 'comp'){ s += ray(0) + ray(90) + ray(90 - a) + lab(90 - a / 2, a, a + '°') + lab((90 - a) / 2, 90 - a, 'x') + '<path d="M' + (cx + 10) + ' ' + cy + ' v-10 h-10" style="fill:none;stroke:#1f3a68;stroke-width:2"/>'; }
   return s + '</svg>';
 }
 function angles(){
-  const kind = pick(['vert', 'supp', 'comp']), a = kind === 'comp' ? ri(20, 70) : ri(35, 145), r = (kind === 'vert' ? a : kind === 'supp' ? 180 - a : 90 - a);
+  const kind = pick(['vert', 'supp', 'comp']), a = kind === 'comp' ? ri(30, 60) : ri(35, 145), r = (kind === 'vert' ? a : kind === 'supp' ? 180 - a : 90 - a);
   if(kind !== 'comp' && Math.abs(180 - 2 * a) < 20) return angles();
   if(kind === 'comp' && Math.abs(90 - 2 * a) < 10) return angles();
   const name = {vert:'The two lines cross.', supp:'The angles sit on a straight line.', comp:'The angles make a right angle.'}[kind];
@@ -186,7 +192,7 @@ function circles(){
   const giveD = Math.random() < .5, r0 = ri(2, 12), d0 = 2 * r0, ask = Math.random() < .5 ? 'C' : 'A';
   const C = 2 * 3.14 * r0, A = 3.14 * r0 * r0, R = dec(ask === 'C' ? C : A, 2) + (ask === 'A' ? ' sq cm' : ' cm');
   const W = [dec(ask === 'C' ? A : C, 2) + (ask === 'A' ? ' sq cm' : ' cm'), dec(ask === 'C' ? 3.14 * r0 : 3.14 * d0 * d0, 2) + (ask === 'A' ? ' sq cm' : ' cm'), dec(ask === 'C' ? 4 * 3.14 * r0 : 2 * 3.14 * r0 * r0, 2) + (ask === 'A' ? ' sq cm' : ' cm')];
-  const svg = '<svg class="v110sh" viewBox="0 0 160 150" width="160"><circle cx="80" cy="72" r="60" class="f"/><circle cx="80" cy="72" r="3" fill="#1f3a68"/>' + (giveD ? '<line x1="20" y1="72" x2="140" y2="72" class="dh"/><text x="80" y="66" text-anchor="middle">' + d0 + ' cm</text>' : '<line x1="80" y1="72" x2="140" y2="72" class="dh"/><text x="110" y="66" text-anchor="middle">' + r0 + ' cm</text>') + '</svg>';
+  const svg = '<svg class="v110sh" viewBox="0 0 160 150" width="160"><circle cx="80" cy="72" r="60" class="f"/><circle cx="80" cy="72" r="3" fill="#1f3a68"/>' + (giveD ? '<line x1="20" y1="72" x2="140" y2="72" class="dh"/><text x="80" y="62" text-anchor="middle">' + d0 + ' cm</text>' : '<line x1="80" y1="72" x2="140" y2="72" class="dh"/><text x="110" y="66" text-anchor="middle">' + r0 + ' cm</text>') + '</svg>';
   return ch('<div class="v99clkw">' + svg + '</div>The ' + (giveD ? 'diameter' : 'radius') + ' is ' + (giveD ? d0 : r0) + ' cm. Use π ≈ 3.14. What is the <b>' + (ask === 'C' ? 'circumference' : 'area') + '</b>?', uniq3(R, W), R, 'ic6:' + r0 + ',' + ask + ',' + (giveD ? 'd' : 'r'),
     'Use pi about 3.14. What is the ' + (ask === 'C' ? 'circumference' : 'area') + '?', {why:(ask === 'C' ? 'C = 2πr = 2 × 3.14 × ' + r0 : 'A = πr² = 3.14 × ' + r0 + ' × ' + r0) + (giveD ? ' (the radius is half of ' + d0 + ')' : '') + '.'});
 }
