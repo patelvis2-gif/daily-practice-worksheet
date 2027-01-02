@@ -63,7 +63,7 @@ function sheetFor(id, n){
     const p = pickPassage(pool, own); got.push(p);
     const usedK = new Set(sp.plan.filter(k => Q[k](p)));
     let qs = sp.plan.map(k => Q[k](p)).filter(Boolean);
-    ['d','m','v','u','i','th','fl'].forEach(k => { if(qs.length < per && !usedK.has(k)){ const q = Q[k](p); if(q){ qs.push(q); usedK.add(k); } } });
+    ['d','m','v','u','i','th','fl'].forEach(k => { if(k === 'i' && usedK.has('ip')) return; if(qs.length < per && !usedK.has(k)){ const q = Q[k](p); if(q){ qs.push(q); usedK.add(k); } } });
     qs = qs.slice(0, per);
     out.push(Object.assign({kind:'passage', title:p.t, text:p.x, v98:1}, qs[0] && qs[0].kind === 'read' ? {v98hide:1} : {}));
     out.push(...qs);
