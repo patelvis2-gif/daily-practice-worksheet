@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Practice">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>Daily Practice — V11.5</title>
+<title>Daily Practice — V11.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -323,7 +323,7 @@ td{padding:7px 0;border-top:1px solid var(--rule);font-weight:600;font-variant-n
 <section id="who" class="screen on"><div class="wrap">
   <h1>Who's practicing?</h1>
   <div class="date" id="whoDate"></div>
-  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V11.5</div>
+  <div class="date" style="margin-top:4px;font-size:.72rem">Daily Practice V11.6</div>
   <div class="kids" id="kids"></div>
   <button class="linkish" id="toParent">Parent settings</button>
 </div></section>
@@ -8827,6 +8827,12 @@ window.migrate = migrate = function(){
 .v108lp{display:block;margin:4px auto 8px;max-width:92vw;height:auto}.v108lp .ax{stroke:#1f3a68;stroke-width:2.5}.v108lp text{font:700 13px system-ui;fill:#1f3a68}.v108lp .x{font-size:16px;fill:#f08c00}.v108lp .u{font-size:12px;fill:#5c6b80}
 .v110sh{display:block;margin:6px auto 8px;max-width:88vw;height:auto}.v110sh .f{fill:#e7f0ff;stroke:#1f3a68;stroke-width:2.5}.v110sh .dh{stroke:#f08c00;stroke-width:2;stroke-dasharray:5 4}.v110sh text{font:700 13px system-ui;fill:#1f3a68}
 .v111tp{display:block;margin:6px auto 8px;max-width:88vw;height:auto}.v111tp rect{stroke:#1f3a68;stroke-width:2}.v111tp .a{fill:#ffd8a8}.v111tp .b{fill:#a5d8ff}.v111tp text{font:700 13px system-ui;fill:#1f3a68}
+.v116sub{border-top:1px solid #e3e8f2;padding-top:10px;margin-top:10px}.v116sub h5{margin:0 0 4px;font-size:1rem;color:#1f3a68}
+.v116st{margin:8px 0;padding:8px 10px;border-radius:10px;background:#f6f8fc;text-align:left}.v116st.cur{background:#eef4ff;box-shadow:inset 0 0 0 2px #a5c8ff}
+.v116st small{color:#5c6b80}.v116steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.v116c{font-size:.78rem;padding:3px 7px;border-radius:999px;background:#fff;border:1px solid #d7deea;color:#5c6b80}
+.v116c.done{background:#e6f6ea;border-color:#b6e2c1;color:#2b6b3c}.v116c.now{background:#1f3a68;color:#fff;border-color:#1f3a68}.v116c.shaky{background:#fff4e0;border-color:#ffd59a;color:#8a5a00}
+.v116more{font-size:.85rem;color:#2b6b3c;text-align:left;margin:4px 0}.v116notes{text-align:left;margin:6px 0 0 18px;padding:0;font-size:.88rem;color:#1f3a68}
 </style>
 <script>
 /* ===== V8.9 reading bank: stories she reads herself, with questions she proves =====
@@ -16734,6 +16740,284 @@ window.initStages = initStages = function(){
 };
 try{ initStages(); }catch(e){}
 window.V113_MATH = Object.values(A).concat(Object.values(B));
+})();
+
+/* Level notes from the weekly review (see v116-care.js). Each entry moves one named child once:
+   {id:'2027-01-08-arya-math', kid:'Arya', sub:'math', level:'D-5a', onlyIf:'D-5', note:'Weekly review: ...'}
+   onlyIf (optional) means: only if the child is still on that level. Leave the list empty when nothing needs moving. */
+window.V116_OVERRIDES = [];
+
+/* =====================================================================
+   V11.6 — running the app for the family, not just the child:
+   1. Progress sync: every finished sheet (and a daily level snapshot) is queued on the device and sent to a private
+      Google Sheet in the parent's account through a small Apps Script web app (dev/sync/Code.gs). Nothing is sent until
+      a parent pastes the web-app link in Parent → Progress sync. The queue survives offline days.
+   2. Level notes from the weekly review: window.V116_OVERRIDES (dev/v116-overrides.js) can move one named child to a
+      named level once, with a note the parent can see. Each note applies only once.
+   3. Placement check: a short two-round check (about 14 + up to 12 questions) that finds where a child really is.
+      It only RECOMMENDS a level; a parent applies it.
+   4. Progress map: per subject, which steps are done, which look shaky, what is next, and a one-week summary.
+   ===================================================================== */
+(function(){
+'use strict';
+const H = s => esc(String(s == null ? '' : s));
+const gid = id => document.getElementById(id);
+const VERSION = (document.title.match(/V[\d.]+/) || [''])[0];
+const LS = 'dp-sync-v1';
+const store = () => { try{ return JSON.parse(localStorage.getItem(LS)) || {}; }catch(e){ return {}; } };
+const keep = s => { try{ localStorage.setItem(LS, JSON.stringify(s)); }catch(e){} };
+const today = () => dayKey();
+const subName = s => s === 'math' ? 'Math' : 'Reading';
+const lvl = (sub, id) => ladder(sub).find(l => l.id === id);
+
+/* ---------------- 1. progress sync ---------------- */
+function missedOf(){
+  try{ return live().filter(it => it.firstWrong).slice(0, 6).map(it => (it.key || '').slice(0, 40)).join(' | '); }catch(e){ return ''; }
+}
+function queue(rec){
+  const s = store(); s.queue = (s.queue || []).concat([rec]).slice(-500); keep(s);
+}
+function snapshotLevels(){
+  if(!me) return;
+  const s = store(); s.snap = s.snap || {};
+  const k = me.name + '|' + today();
+  if(s.snap[k]) return;
+  s.snap[k] = 1; Object.keys(s.snap).forEach(x => { if(!x.endsWith(today())) delete s.snap[x]; });
+  keep(s);
+  let streak = '';
+  try{ streak = overallReport().streak; }catch(e){}
+  queue({type:'levels', date:today(), kid:me.name, age:me.age || '', math:me.math, reading:me.english, stars:me.stars || 0, streak, version:VERSION});
+}
+let sending = false;
+async function flush(){
+  const s = store();
+  if(!s.url || sending || !(s.queue || []).length || !navigator.onLine) return;
+  sending = true;
+  const batch = s.queue.slice(0, 100);
+  try{
+    /* Apps Script answers with a redirect, so this is sent without reading the reply; a network error keeps the queue */
+    await fetch(s.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
+    const s2 = store(); s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
+  }catch(e){ const s2 = store(); s2.err = String(e && e.message || e); keep(s2); }
+  sending = false;
+  try{ paintSyncPanel(); }catch(e){}
+}
+window.v116flush = flush;
+const fin116 = finish;
+window.finish = finish = function(){
+  const before = me ? (me.history || []).length : 0, s0 = sheet, missed = missedOf(), first = s0 && !s0._q116;
+  const r = fin116.apply(this, arguments);
+  try{
+    if(me && s0 && first){ s0._q116 = 1;
+      const h = (me.history || [])[0];
+      const kind = s0.isPlacement ? 'placement' : s0.isCheckup ? 'checkup' : s0.isTest ? 'stage test' : 'sheet';
+      if(kind === 'placement' || kind === 'checkup' || (me.history || []).length !== before || (h && h.level === s0.level && h.d === today())){
+        const score = s0.firstScore != null ? s0.firstScore : (h ? h.score : ''), total = s0.total || (h ? h.total : '');
+        queue({type:'sheet', date:today(), kid:me.name, age:me.age || '', subject:s0.subject, level:s0.level, skill:(lvl(s0.subject, s0.level) || {}).skill || s0.skill || '',
+          kind, score, total, seconds:Math.round(s0.firstTime || elapsed || 0), mastered:h && kind === 'sheet' ? !!h.mastered : '', missed, version:VERSION});
+      }
+      snapshotLevels(); flush();
+    }
+  }catch(e){ console.error('v116 sync', e); }
+  return r;
+};
+window.addEventListener('online', () => flush());
+setTimeout(() => { try{ snapshotLevels(); flush(); }catch(e){} }, 4000);
+setInterval(() => { try{ flush(); }catch(e){} }, 5 * 60000);
+
+/* ---------------- 2. level notes from the weekly review ---------------- */
+function applyOverrides(){
+  if(!me) return;
+  const list = window.V116_OVERRIDES || []; me.ovDone = me.ovDone || [];
+  list.forEach(o => {
+    if(!o || o.kid !== me.name || me.ovDone.includes(o.id) || !lvl(o.sub, o.level)) return;
+    if(o.onlyIf && me[o.sub] !== o.onlyIf) { me.ovDone.push(o.id); return; }
+    me[o.sub] = o.level; me.ovDone.push(o.id);
+    me.notes116 = (me.notes116 || []).concat([{d:today(), text:o.note || ('Moved ' + subName(o.sub) + ' to ' + o.level + '.')}]).slice(-20);
+  });
+  save();
+}
+try{ const sw = window.startSubject; if(typeof sw === 'function'){ window.startSubject = startSubject = function(){ try{ applyOverrides(); }catch(e){} return sw.apply(this, arguments); }; } }catch(e){}
+setTimeout(() => { try{ applyOverrides(); }catch(e){} }, 3000);
+
+/* ---------------- 3. placement check ---------------- */
+const GRADE_MAX = {math:'K-1', english:'K-1'};   /* the ladder past grade 8 is not placed into */
+function stagesOf(sub){
+  const list = ladder(sub), stop = list.findIndex(l => l.id === GRADE_MAX[sub]), ids = new Set(list.slice(0, stop < 0 ? list.length : stop).map(l => l.id));
+  return (sub === 'math' ? MATH_STAGES : ENG_STAGES).map(st => ({name:st.name, ids:st.ids.filter(id => ids.has(id))})).filter(st => st.ids.length);
+}
+function unitFrom(sub, id){
+  const L = lvl(sub, id); if(!L) return [];
+  let raw = [];
+  try{ if(typeof L.gen === 'function'){ for(let g = 0; g < 4; g++) raw.push(L.gen()); } else raw = L.build(SHEET_N) || []; }catch(e){ return []; }
+  const pi = raw.findIndex(i => i && i.kind === 'passage');
+  let unit;
+  if(pi >= 0){
+    /* a question that belongs to this passage comes with it */
+    const P = raw[pi], q = raw.find(i => i && i.kind !== 'passage' && (i.key || '').endsWith(':' + P.title) && i.kind !== 'write');
+    if(!q) return [];
+    unit = [Object.assign({}, P, {v98hide:q.kind === 'read' ? 1 : P.v98hide}), q];
+  } else {
+    const ok = raw.filter(it => it && it.kind !== 'write' && it.kind !== 'trace' && it.kind !== 'draw' && it.kind !== 'say');
+    if(!ok.length) return [];
+    unit = [pick(ok)];
+  }
+  unit = JSON.parse(JSON.stringify(unit));
+  unit.forEach(it => { it.lv = id; if(it.kind !== 'passage'){ it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; } });
+  return unit;
+}
+function round1(sub){
+  const st = stagesOf(sub), cur = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  const lo = Math.max(0, Math.min(cur - 4, st.length - 8)), pickSt = st.slice(lo, lo + 8);
+  const items = []; const plan = [];
+  pickSt.forEach(s => { const ids = [s.ids[Math.floor((s.ids.length - 1) / 2)], s.ids[s.ids.length - 1]].filter((x, i, a) => a.indexOf(x) === i);
+    ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); }); plan.push({name:s.name, ids}); });
+  return {items, plan};
+}
+function round2(sub, stName){
+  const s = stagesOf(sub).find(x => x.name === stName); const items = [];
+  if(!s) return {items};
+  const ids = s.ids.length > 12 ? s.ids.filter((_, i) => i % Math.ceil(s.ids.length / 12) === 0) : s.ids;
+  ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); });
+  return {items, ids};
+}
+function startPlacement(sub, round, stName){
+  const r = round === 2 ? round2(sub, stName) : round1(sub);
+  if(!r.items.filter(i => i.kind !== 'passage').length){ alert('The placement check could not be built for this level range.'); return; }
+  sheet = {subject:sub, level:me[sub], skill:'Placement check · part ' + round, isPlacement:true, round, stName, plan:r.plan, ids:r.ids,
+    sct:Math.max(600, r.items.length * 60), single:true, items:r.items, assignedFor:today(), firstScore:undefined, firstTime:undefined};
+  workAheadDay = null; phase = 'work'; sel = sheet.items.findIndex(i => i.kind !== 'passage');
+  gid('sheetId').textContent = subName(sub) + ' placement check';
+  gid('sheetSkill').textContent = 'Part ' + round + (round === 1 ? ' of 2' : ' of 2 · almost done');
+  gid('clock').textContent = '0:00'; gid('clock').style.color = ''; gid('bar').style.width = '0%';
+  show('work'); render(); startClock(false);
+  try{ say('Placement check. Some questions are easy and some are hard. Just do your best.', 0.86); }catch(e){}
+}
+window.v116startPlacement = startPlacement;
+function byLevel(){ const out = {}; live().forEach(it => { const k = it.lv; out[k] = out[k] || {n:0, ok:0}; out[k].n++; if(!it.firstWrong) out[k].ok++; }); return out; }
+const fin116b = finish;
+window.finish = finish = function(){
+  if(!(sheet && sheet.isPlacement)) return fin116b.apply(this, arguments);
+  clearInterval(ticker);
+  const sub = sheet.subject, res = byLevel(), st = stagesOf(sub);
+  const secs = Math.round(sheet.firstTime || elapsed), score = sheet.firstScore, total = sheet.total;
+  me.placement = me.placement || {};
+  let msg, rec = null;
+  if(sheet.round === 1){
+    /* the first stage in the range where something was missed is where part 2 looks closely */
+    const order = sheet.plan;
+    let boundary = order.find(p => p.ids.some(id => res[id] && res[id].ok < res[id].n));
+    if(!boundary){ const lastI = st.findIndex(s => s.name === order[order.length - 1].name); boundary = st[Math.min(st.length - 1, lastI + 1)]; }
+    me.placement[sub] = {d:today(), part1:res, stage:boundary.name};
+    save();
+    msg = 'Part 1 done! One more short part to find exactly the right place.';
+    showResult(score, total, secs, msg, 'Start part 2', () => startPlacement(sub, 2, boundary.name));
+  } else {
+    const ids = sheet.ids || [];
+    const firstMiss = ids.find(id => res[id] && res[id].ok < res[id].n);
+    if(firstMiss) rec = firstMiss;
+    else { const s = st.find(x => x.name === sheet.stName), next = st[st.indexOf(s) + 1]; rec = next ? next.ids[0] : ids[ids.length - 1]; }
+    const p = me.placement[sub] = Object.assign(me.placement[sub] || {}, {d:today(), part2:res, rec, was:me[sub], applied:false});
+    save();
+    msg = 'Placement check finished. Thank you! A grown-up will look at the result.';
+    showResult(score, total, secs, msg, 'Back to today', () => { workAheadDay = null; show('home'); });
+  }
+  try{ me.sheets = me.sheets || []; me.sheets.unshift(snapshotSheet()); me.sheets = me.sheets.slice(0, KEEP_SHEETS); }catch(e){}
+  me.stars = (me.stars || 0) + 3; save();
+  try{ queue({type:'sheet', date:today(), kid:me.name, age:me.age || '', subject:sub, level:me[sub], skill:'placement part ' + sheet.round + (rec ? ' → ' + rec : ''), kind:'placement', score, total, seconds:secs, mastered:'', missed:missedOf(), version:VERSION}); flush(); }catch(e){}
+};
+function showResult(score, total, secs, msg, btn, go){
+  gid('stamp').textContent = '🧭'; gid('stamp').classList.toggle('pass', true);
+  gid('rScore').textContent = score + '/' + total; gid('rTime').textContent = mmss(secs); gid('rStars').textContent = '+3 ⭐';
+  gid('rMsg').textContent = msg; gid('rDone').textContent = btn; gid('rDone').onclick = go;
+  try{ SOUND.levelup(); }catch(e){}
+  show('result');
+}
+
+/* ---------------- 4. progress map and weekly summary (parent) ---------------- */
+function shakySet(sub){
+  const out = new Set();
+  const h = (me.history || []).filter(x => x.subject === sub);
+  const byL = {}; h.slice(0, 40).forEach(x => { (byL[x.level] = byL[x.level] || []).push(x); });
+  Object.keys(byL).forEach(k => { const r = byL[k].slice(0, 3); if(r.length >= 2 && r.filter(x => !x.accuracyMastered).length >= 2) out.add(k); });
+  (me.checkups || []).filter(c => c.subject === sub).slice(-2).forEach(c => (c.slipped || []).forEach(k => out.add(k)));
+  (me.misses || []).filter(m => m.subject === sub && m.n >= 3).forEach(m => out.add(m.level));
+  return out;
+}
+function weekSummary(sub){
+  const cut = dayKey(new Date(Date.now() - 6 * 86400000));
+  const h = (me.history || []).filter(x => x.subject === sub && x.d >= cut);
+  const sc = h.reduce((a, x) => a + (x.score || 0), 0), tt = h.reduce((a, x) => a + (x.total || 0), 0), mins = Math.round(h.reduce((a, x) => a + (x.secs || 0), 0) / 60);
+  const days = new Set(h.map(x => x.d)).size;
+  return {n:h.length, acc:tt ? Math.round(sc / tt * 100) : null, mins, days};
+}
+function notesFor(sub){
+  const notes = [], h = (me.history || []).filter(x => x.subject === sub);
+  if(h.length >= 2 && !h[0].accuracyMastered && !h[1].accuracyMastered && h[0].level === h[1].level) notes.push('Two weak sheets in a row on ' + h[0].level + ' — the lesson replays and the step stays until it is solid.');
+  if(h.length && h[0].accuracyMastered && h[0].onTime === false) notes.push('Accurate but slower than the target on ' + h[0].level + '; speed builds with the daily sheets.');
+  const last = h.length ? h[0].d : null;
+  if(last){ const gap = Math.round((new Date(today() + 'T12:00:00') - new Date(last + 'T12:00:00')) / 86400000); if(gap >= 3) notes.push('No ' + subName(sub).toLowerCase() + ' sheets for ' + gap + ' days.'); }
+  const p = me.placement && me.placement[sub];
+  if(p && p.rec && !p.applied && p.rec !== me[sub]) notes.push('Placement check recommends ' + p.rec + ' (now ' + me[sub] + ').');
+  return notes;
+}
+function mapHTML(sub){
+  const st = stagesOf(sub), list = ladder(sub), curI = list.findIndex(l => l.id === me[sub]), shaky = shakySet(sub);
+  const si = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  let html = '';
+  st.forEach((s, i) => {
+    const doneN = s.ids.filter(id => list.findIndex(l => l.id === id) < curI).length, all = s.ids.length;
+    if(i < si - 1 || i > si + 1){ if(i === si - 2) html += '<div class="v116more">✓ ' + (si - 1) + ' earlier stages done</div>'; return; }
+    html += '<div class="v116st' + (i === si ? ' cur' : '') + '"><b>' + H(s.name) + '</b> <small>' + doneN + '/' + all + '</small><div class="v116steps">' +
+      s.ids.map(id => { const j = list.findIndex(l => l.id === id), L = list[j];
+        const cls = j < curI ? (shaky.has(id) ? 'shaky' : 'done') : j === curI ? 'now' : 'next';
+        return '<span class="v116c ' + cls + '" title="' + H(L.skill || '') + '">' + (cls === 'done' ? '✓ ' : cls === 'shaky' ? '⚠ ' : cls === 'now' ? '● ' : '') + H(id) + '</span>'; }).join('') + '</div></div>';
+  });
+  const L = list[curI] || {}, w = weekSummary(sub), notes = notesFor(sub), p = me.placement && me.placement[sub];
+  return '<div class="v116sub"><h5>' + subName(sub) + '</h5>' +
+    '<p class="hint" style="text-align:left;margin:2px 0 8px"><b>Now:</b> ' + H(me[sub]) + ' · ' + H(L.skill || '') + '</p>' +
+    '<p class="hint" style="text-align:left;margin:0 0 8px"><b>This week:</b> ' + (w.n ? w.n + ' sheets on ' + w.days + ' day' + (w.days === 1 ? '' : 's') + ', ' + w.acc + '% first-try, ' + w.mins + ' min' : 'no sheets yet') + '</p>' +
+    html +
+    (shaky.size ? '<p class="hint" style="text-align:left;margin:8px 0 0">⚠ Shaky: ' + [...shaky].slice(0, 8).map(H).join(', ') + ' — these come back in practice.</p>' : '') +
+    (notes.length ? '<ul class="v116notes">' + notes.map(n => '<li>' + H(n) + '</li>').join('') + '</ul>' : '') +
+    (p && p.rec && !p.applied && p.rec !== me[sub] ? '<div class="rowbtns"><button data-apply116="' + sub + '">Use placement result: ' + H(p.rec) + '</button></div>' : '') +
+    '<div class="rowbtns"><button data-place116="' + sub + '">Run ' + subName(sub).toLowerCase() + ' placement check</button></div></div>';
+}
+function paintSyncPanel(){
+  const box = gid('v116sync'); if(!box) return;
+  const s = store();
+  box.querySelector('.v116stat').textContent = s.url ? ('Connected. ' + (s.sent || 0) + ' records sent' + (s.last ? ', last ' + new Date(s.last).toLocaleString() : '') + '. Waiting to send: ' + (s.queue || []).length + '.')
+    : ('Not connected yet. ' + (s.queue || []).length + ' records are saved on this device and will be sent once connected.');
+}
+function paint116(){
+  const par = gid('parent'); if(!par || !me) return;
+  let wrap = gid('v116map');
+  if(!wrap){
+    wrap = document.createElement('div'); wrap.className = 'panel'; wrap.id = 'v116map';
+    const anchor = par.querySelectorAll('.panel')[1]; anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    const sync = document.createElement('div'); sync.className = 'panel'; sync.id = 'v116sync';
+    sync.innerHTML = '<h4>Progress sync</h4><p class="hint v116stat" style="text-align:left;margin:0 0 8px"></p>' +
+      '<input class="inp" id="v116url" placeholder="Paste the Google web-app link here" autocomplete="off">' +
+      '<div class="rowbtns"><button id="v116save">Save link</button><button id="v116send">Send now</button></div>' +
+      '<p class="hint" style="text-align:left;margin-top:8px">Sends each finished sheet (name, level, score, time, missed questions) to a private Google Sheet in your account, so the weekly review can spot problems and fix them. Leave empty to keep everything on this device only.</p>';
+    wrap.parentNode.insertBefore(sync, wrap.nextSibling);
+    gid('v116save').onclick = () => { const v = gid('v116url').value.trim(); const s = store();
+      if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)){ alert('That does not look like an Apps Script web-app link. It should start with https://script.google.com/macros/s/ and end with /exec.'); return; }
+      s.url = v || ''; keep(s); gid('v116url').value = ''; snapshotLevels(); flush(); paintSyncPanel(); };
+    gid('v116send').onclick = () => { flush(); setTimeout(paintSyncPanel, 1500); };
+    wrap.addEventListener('click', e => {
+      const a = e.target.closest('[data-apply116]'), pl = e.target.closest('[data-place116]');
+      if(a){ const sub = a.dataset.apply116, p = me.placement[sub]; if(confirm('Move ' + subName(sub) + ' from ' + me[sub] + ' to ' + p.rec + '?')){ p.applied = true; me[sub] = p.rec; save(); paintParent(); } }
+      if(pl){ const sub = pl.dataset.place116; if(confirm('Start a ' + subName(sub).toLowerCase() + ' placement check for ' + me.name + ' now? It takes about 10–15 minutes and only recommends a level.')) startPlacement(sub, 1); }
+    });
+  }
+  const notes = (me.notes116 || []).slice(-3).reverse();
+  wrap.innerHTML = '<h4>Progress map</h4>' + (notes.length ? '<ul class="v116notes">' + notes.map(n => '<li>' + H(n.d + ': ' + n.text) + '</li>').join('') + '</ul>' : '') + mapHTML('math') + mapHTML('english');
+  paintSyncPanel();
+}
+const pp116 = paintParent;
+window.paintParent = paintParent = function(){ const r = pp116.apply(this, arguments); try{ paint116(); }catch(e){ console.error('v116 parent', e); } return r; };
+window.V116 = {store, queue, flush, stagesOf, unitFrom, round1, round2, mapHTML, applyOverrides};
 })();
 
 </script>
