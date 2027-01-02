@@ -71,8 +71,40 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 /* GET ?child=<id>: that child's level notes only (ids and level codes, no names or scores) */
+/* The weekly review's own access: needs the private key kept in this project's Script Properties
+   (run reportKey() once; it's never in the app or the repo). */
+function reportKey() {
+  const props = PropertiesService.getScriptProperties();
+  let k = props.getProperty('REPORT_KEY');
+  if (!k) { k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('REPORT_KEY', k); }
+  Logger.log('REPORT_KEY=' + k);
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function notesFile_() { const it = DriveApp.getFilesByName(NOTES_FILE); return it.hasNext() ? it.next() : null; }
+function review_(p) {
+  if (p.report) {
+    const days = Math.min(120, Math.max(1, Number(p.days) || 28)), since = Date.now() - days * 864e5, ss = book_(), out = {};
+    ['sheets', 'levels'].forEach(function (name) {
+      const v = tab_(ss, name).getDataRange().getValues(), head = v.shift();
+      out[name] = v.filter(function (r) { return new Date(r[0]).getTime() >= since; })
+        .map(function (r) { const o = {}; head.forEach(function (h, i) { o[h] = r[i] instanceof Date ? r[i].toISOString() : r[i]; }); return o; });
+    });
+    return json_(out);
+  }
+  if (p.notes === 'get') { const f = notesFile_(); return json_(f ? JSON.parse(f.getBlob().getDataAsString() || '[]') : []); }
+  if (p.setnotes) {
+    const list = JSON.parse(p.setnotes);
+    if (!Array.isArray(list) || list.length > 300) return ContentService.createTextOutput('error');
+    const text = JSON.stringify(list), f = notesFile_();
+    if (f) f.setContent(text); else DriveApp.createFile(NOTES_FILE, text, 'application/json');
+    return ContentService.createTextOutput('ok');
+  }
+  return ContentService.createTextOutput('error');
+}
 function doGet(e) {
-  const child = e && e.parameter && e.parameter.child;
+  const p = (e && e.parameter) || {}, key = PropertiesService.getScriptProperties().getProperty('REPORT_KEY');
+  if (p.key) return key && p.key === key ? review_(p) : ContentService.createTextOutput('error');
+  const child = p.child;
   if (!child) return ContentService.createTextOutput('Daily Practice sync is running.');
   let list = [];
   try {
