@@ -52,11 +52,11 @@ function install(){
       tip:'Ask: "How do you know that is true?" Strong evidence can be checked; opinions cannot.'}; }
 }
 install();
-/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day (1 on grade-3 F-3/F-4/F-4b and on G-3/H-3, whose banks are smallest), unless a parent chose a number */
+/* reading sheets with passages are long (10–15 minutes), and the story banks are finite: fewer a day (1 on G-3/H-3, whose banks are smallest; grade 3 went back to 2 once V10.9 added twelve passages), unless a parent chose a number */
 const pd106 = v87PerDay;
 window.v87PerDay = function(sub){
   const base = pd106(sub);
-  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^([GH]-3|F-3|F-4b?)$/.test(L.id) ? 1 : 2); } }catch(e){}
+  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^[GH]-3$/.test(L.id) ? 1 : 2); } }catch(e){}
   return base;
 };
 /* short G-3 / H-3 sheets allow one slip, like longer sheets */

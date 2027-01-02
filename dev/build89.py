@@ -27,8 +27,8 @@ rep("    const g = document.createElement('div'); g.className = 'grid';", "    c
 rep("opts=shuffle([x[1],'-'+x[1],String(i)])", "opts=shuffle([...new Set([x[1],x[1].startsWith('-')?x[1].slice(1):'-'+x[1],String(i+10)])])")
 # version
 rep("row('perDayEngRow', [1,2,3,4,5,6], v87PerDay('english'), n => me.perDayEng = n);", "row('perDayEngRow', [1,2,3,4,5,6], v87PerDay('english'), n => { me.perDayEng = n; me.perDayEngSet = 1; });")
-rep('Daily Practice — V8.8', 'Daily Practice — V10.8')
-rep('Daily Practice V8.8', 'Daily Practice V10.8')
+rep('Daily Practice — V8.8', 'Daily Practice — V10.9')
+rep('Daily Practice V8.8', 'Daily Practice V10.9')
 
 # steady reading pace: 4 good days over at least 3 days apart (age 6–7 by default)
 rep("  const passesNeeded = (earlyLearner && isEarlyNumber) ? 4 : 3;\n  const spanNeeded = (earlyLearner && isEarlyNumber) ? 3 : 2;",
@@ -67,7 +67,7 @@ tail = ('<style>\n' + (d / 'v89.css').read_text() + '</style>\n<script>\n' +
         (d / 'v94-answers.js').read_text() + '\n' + (d / 'v94.js').read_text() + '\n' +
         (d / 'v95-phonics.js').read_text() + '\n' + (d / 'v95.js').read_text() + '\n' +
         (d / 'v96-math.js').read_text() + '\n' + (d / 'v97-phonics.js').read_text() + '\n' +
-        (d / 'v98-passages.js').read_text() + '\n' + (d / 'v98-reading.js').read_text() + '\n' + (d / 'v98-early.js').read_text() + '\n' + (d / 'v99-math.js').read_text() + '\n' + (d / 'v99b-math.js').read_text() + '\n' + (d / 'v100-passages.js').read_text() + '\n' + (d / 'v100b-passages.js').read_text() + '\n' + (d / 'v100c-passages.js').read_text() + '\n' + (d / 'v100-reading.js').read_text() + '\n' + (d / 'v106-passages.js').read_text() + '\n' + (d / 'v106-reading.js').read_text() + '\n' + (d / 'v101-math.js').read_text() + '\n' + (d / 'v102-math.js').read_text() + '\n' + (d / 'v104-math.js').read_text() + '\n' + (d / 'v105-math.js').read_text() + '\n' + (d / 'v107-math.js').read_text() + '\n' + (d / 'v108-math.js').read_text() + '\n</script>\n')
+        (d / 'v98-passages.js').read_text() + '\n' + (d / 'v98-reading.js').read_text() + '\n' + (d / 'v98-early.js').read_text() + '\n' + (d / 'v99-math.js').read_text() + '\n' + (d / 'v99b-math.js').read_text() + '\n' + (d / 'v100-passages.js').read_text() + '\n' + (d / 'v100b-passages.js').read_text() + '\n' + (d / 'v100c-passages.js').read_text() + '\n' + (d / 'v109-passages.js').read_text() + '\n' + (d / 'v100-reading.js').read_text() + '\n' + (d / 'v106-passages.js').read_text() + '\n' + (d / 'v106-reading.js').read_text() + '\n' + (d / 'v101-math.js').read_text() + '\n' + (d / 'v102-math.js').read_text() + '\n' + (d / 'v104-math.js').read_text() + '\n' + (d / 'v105-math.js').read_text() + '\n' + (d / 'v107-math.js').read_text() + '\n' + (d / 'v108-math.js').read_text() + '\n</script>\n')
 assert out.count('</body>') == 1
 out = out.replace('</body>', tail + '</body>')
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else d.parent / 'index.html'

@@ -39,7 +39,7 @@ function brackets(){
     return ch(big('[(' + b + ' + ' + c + ') × ' + a + '] − ' + d + ' = ?'), uniq3(String(v), [String(b + c * a - d), String(b + c * a + d), String(v + 2 * d), String(v + 1)]), String(v), 'bx2:' + b + ',' + c + ',' + a + ',' + d,
       'Brackets first. ' + b + ' plus ' + c + ', times ' + a + ', then take away ' + d + '.', {why:'Inside out: (' + b + ' + ' + c + ') = ' + (b + c) + ', × ' + a + ' = ' + (b + c) * a + ', − ' + d + ' = ' + v + '.'}); }
   if(k === 2){ const r = a + ' × (' + b + ' + ' + c + ')';
-    return ch('Which expression means: <b>add ' + b + ' and ' + c + ', then multiply by ' + a + '</b>?', uniq3(r, [a + ' × ' + b + ' + ' + c, b + ' + ' + c + ' × ' + a, '(' + a + ' × ' + b + ') + ' + c]), r, 'bx3:' + a + ',' + b + ',' + c,
+    return ch('Which expression means: <b>add ' + b + ' and ' + c + ', then multiply by ' + a + '</b>?', uniq3(r, shuffle(['(' + a + ' × ' + b + ') + ' + c, '(' + a + ' + ' + b + ') + ' + c, a + ' × ' + b + ' + ' + c, '(' + b + ' × ' + a + ') + ' + c])), r, 'bx3:' + a + ',' + b + ',' + c,
       'Which expression means: add ' + b + ' and ' + c + ', then multiply by ' + a + '?', {why:'The adding happens first, so it goes in brackets: ' + r + '.'}); }
   const x = 1000 + rnd(9000), y = 10 + rnd(900), r = a + ' times as large';
   return ch(big(a + ' × (' + fmt(x) + ' + ' + y + ')') + 'Without working it out: how does this compare with ' + fmt(x) + ' + ' + y + '?', uniq3(r, [a + ' more than it', 'exactly the same', a + ' less than it']), r, 'bx4:' + a,
@@ -68,6 +68,9 @@ function linePlot(vals, counts, den, unit){
     for(let c = 0; c < counts[i]; c++) s += '<text x="' + X + '" y="' + (base - 8 - c * 18) + '" text-anchor="middle" class="x">✕</text>'; });
   return s + '<text x="' + (W / 2) + '" y="' + (base + 38) + '" text-anchor="middle" class="u">' + unit + '</text></svg>';
 }
+/* units after fraction answers: "3/4 inch", "1 1/2 inches" */
+const SING = {inches:'inch', liters:'liter', pounds:'pound'};
+function unitize(it, u){ it.opts = it.opts.map(o => { const mixed = /v99mx/.test(o), whole = /^\d+$/.test(o) ? +o : null; const many = mixed || (whole !== null && whole > 1); return o + ' ' + (many ? u : (SING[u] || u)); }); return it; }
 function plotQ(){
   const den = pick([4, 8]), start = den === 4 ? 1 : 2, vals = [...Array(den === 4 ? 4 : 5)].map((_, i) => start + i * (den === 4 ? 1 : 1)).map(v => den === 8 ? v + 1 : v);
   const counts = vals.map(() => 1 + rnd(4)), k = rnd(3), ctx = pick([['Lengths of ribbons', 'inches', 'ribbons'], ['Water in each beaker', 'liters', 'beakers'], ['Weights of apples', 'pounds', 'apples']]);
@@ -78,13 +81,13 @@ function plotQ(){
     return ch(pic + 'How many ' + ctx[2] + ' are <b>' + lab + ' ' + ctx[1] + ' or more</b>?', uniq3(right, [String(counts[i]), String(tot), String(+right + 1), String(Math.max(0, right - 1))]), right, 'lp1:' + counts.join('') + ':' + i,
       'How many ' + ctx[2] + ' are at least this much?', {why:'Count the X marks at that number and to its right.'}); }
   if(k === 1){ const i = rnd(vals.length), n = counts[i] * vals[i];
-    return fq(pic + 'What is the total of all the ' + ctx[2] + ' marked at ' + show(vals[i], den) + ' ' + ctx[1] + '?', [n, den], [[vals[i] + counts[i], den], [vals[i], den], [n, den * counts[i]]], 'lp2:' + counts.join('') + ':' + i + ':' + vals[i] + '/' + den,
-      'What is the total of the ' + ctx[2] + ' at this mark?', counts[i] + ' X marks × ' + vals[i] + '/' + den + ' = ' + n + '/' + den + '.');
+    return unitize(fq(pic + 'What is the total of all the ' + ctx[2] + ' marked at ' + show(vals[i], den) + ' ' + ctx[1] + '?', [n, den], [[vals[i] + counts[i], den], [vals[i], den], [n, den * counts[i]]], 'lp2:' + counts.join('') + ':' + i + ':' + vals[i] + '/' + den,
+      'What is the total of the ' + ctx[2] + ' at this mark?', counts[i] + ' X marks × ' + vals[i] + '/' + den + ' = ' + n + '/' + den + '.'), ctx[1]);
   }
   /* equal share (the 5.MD.2 classic): pour everything together and share it equally */
   const sum = vals.reduce((a, v, i) => a + v * counts[i], 0);
-  return fq(pic + 'If all of it were put together and shared equally among the ' + tot + ' ' + ctx[2] + ', how much would each get?', [sum, den * tot], [[sum, den], [sum, den * tot * 2], [tot, den]], 'lp3:' + counts.join('') + ':' + sum + '/' + den * tot,
-    'If it were all shared equally, how much would each get?', 'Add all the amounts: ' + sum + '/' + den + '. Divide by ' + tot + ': ' + sum + '/' + den * tot + '.');
+  return unitize(fq(pic + 'If all of it were put together and shared equally among the ' + tot + ' ' + ctx[2] + ', how much would each get?', [sum, den * tot], [[sum, den], [sum, den * tot * 2], [tot, den]], 'lp3:' + counts.join('') + ':' + sum + '/' + den * tot,
+    'If it were all shared equally, how much would each get?', 'Add all the amounts: ' + sum + '/' + den + '. Divide by ' + tot + ': ' + sum + '/' + den * tot + '.'), ctx[1]);
 }
 /* ---------- G5-t composite volume ---------- */
 function prism(l, w, h, ox){
@@ -113,16 +116,26 @@ function mapGrid(pts){
   for(let i = 0; i <= N; i++){ s += '<line x1="' + i * u + '" y1="0" x2="' + i * u + '" y2="' + N * u + '" class="gl"/><line x1="0" y1="' + i * u + '" x2="' + N * u + '" y2="' + i * u + '" class="gl"/>';
     s += '<text x="' + i * u + '" y="' + (N * u + 16) + '" text-anchor="middle">' + i + '</text>' + (i ? '<text x="-8" y="' + (N * u - i * u + 4) + '" text-anchor="end">' + i + '</text>' : ''); }
   s += '<line x1="0" y1="' + N * u + '" x2="' + N * u + '" y2="' + N * u + '" class="ax"/><line x1="0" y1="0" x2="0" y2="' + N * u + '" class="ax"/>';
-  pts.forEach(p => { s += '<circle cx="' + p[0] * u + '" cy="' + (N * u - p[1] * u) + '" r="6" class="pt"/><text x="' + (p[0] * u + (p[0] > 7 ? -9 : 9)) + '" y="' + (N * u - p[1] * u - 7) + '" class="lb" text-anchor="' + (p[0] > 7 ? 'end' : 'start') + '">' + p[2] + '</text>'; });
+  /* each label goes in the first corner (NE, NW, SE, SW) that misses every dot, every placed label and the edges */
+  const boxes = [], dots = pts.map(p => ({x:p[0] * u - 7, y:N * u - p[1] * u - 7, w:14, h:14}));
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  pts.forEach((p, i) => {
+    const cx = p[0] * u, cy = N * u - p[1] * u, w = p[2].length * 9 + 4, h = 17;
+    const opts = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({sx, sy, b:{x:sx > 0 ? cx + 8 : cx - 8 - w, y:sy < 0 ? cy - 8 - h : cy + 6, w, h}}));
+    const ok = o => o.b.x >= -20 && o.b.x + o.b.w <= N * u + 10 && o.b.y >= -8 && o.b.y + o.b.h <= N * u - 2 && !dots.some((d, j) => j !== i && hit(o.b, d)) && !boxes.some(b => hit(o.b, b));
+    const o = opts.find(ok) || (mapGrid.bad = true, opts[0]); boxes.push(o.b);
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="6" class="pt"/><text x="' + (o.sx > 0 ? o.b.x + 2 : o.b.x + o.b.w - 2) + '" y="' + (o.b.y + 13) + '" class="lb" text-anchor="' + (o.sx > 0 ? 'start' : 'end') + '">' + p[2] + '</text>';
+  });
   return s + '</svg>';
 }
 const PLACES = ['School', 'Park', 'Library', 'Pool', 'Store', 'Zoo'];
 function mapQ(){
   const names = shuffle(PLACES.slice()).slice(0, 3), used = new Set(), pts = [];
-  const y0 = 1 + rnd(8), xa = 1 + rnd(4), xb = xa + 2 + rnd(4);
+  const y0 = 1 + rnd(8), xa = 1 + rnd(3), xb = xa + 3 + rnd(3);
   pts.push([xa, y0, names[0]], [xb, y0, names[1]]); used.add(xa + ',' + y0); used.add(xb + ',' + y0);
-  let c; do{ c = [1 + rnd(9), 1 + rnd(9)]; } while(c[1] === y0 || c[0] === c[1] || used.has(c.join(',')) || pts.some(p => p[0] === c[1] && p[1] === c[0])); pts.push([c[0], c[1], names[2]]);
-  const k = rnd(3), g = mapGrid(pts), legend = '<div class="cap">Each square is 1 block.</div>';
+  let c; do{ c = [1 + rnd(9), 1 + rnd(9)]; } while(c[1] === y0 || c[0] === c[1] || used.has(c.join(',')) || pts.some(p => p[0] === c[1] && p[1] === c[0]) || pts.some(p => Math.max(Math.abs(p[0] - c[0]), Math.abs(p[1] - c[1])) < 3)); pts.push([c[0], c[1], names[2]]);
+  mapGrid.bad = false; const g0 = mapGrid(pts); if(mapGrid.bad) return mapQ();
+  const k = rnd(3), g = g0, legend = '<div class="cap">Each square is 1 block.</div>';
   if(k === 0){ const r = names[2];
     return ch(g + 'Which place is at (' + c[0] + ', ' + c[1] + ')?', uniq3(r, [names[0], names[1]]), r, 'mp1:' + c.join(','), 'Which place is at ' + c[0] + ', ' + c[1] + '?', {why:'Go ' + c[0] + ' across, then ' + c[1] + ' up.'}); }
   if(k === 1){ const d = xb - xa, r = d + ' blocks';
@@ -144,7 +157,15 @@ const SH = [
   ['A triangle has one right angle and two equal sides. What kind is it?', 'right and isosceles', 'right and equilateral', 'obtuse and isosceles'],
   ['Can a triangle be both right and equilateral?', 'No, its angles would all be 60°.', 'Yes, if its sides are long enough.', 'Yes, if it is turned on its side.'],
   ['A triangle has three sides of different lengths. What is it called?', 'scalene', 'isosceles', 'equilateral'],
-  ['Which statement is true?', 'Every equilateral triangle is isosceles.', 'Every isosceles triangle is equilateral.', 'No triangle can be isosceles and acute.']
+  ['A triangle has all three sides equal. What is it called?', 'equilateral', 'scalene', 'obtuse'],
+  ['True or false: every rectangle is a parallelogram.', 'True: it has two pairs of parallel sides.', 'False: parallelograms have no right angles.', 'False: only squares are parallelograms.'],
+  ['True or false: every rhombus is a square.', 'False: its angles do not have to be right angles.', 'True: all four of its sides are always equal.', 'True: it has two pairs of parallel sides.'],
+  ['True or false: a square is a special kind of rectangle.', 'True: it has four right angles.', 'False: its sides are all the same length.', 'False: rectangles must be long and thin.'],
+  ['Which shape is <b>not</b> always a parallelogram?', 'trapezoid', 'rhombus', 'rectangle'],
+  ['A parallelogram has one right angle. What must its other angles be?', 'all right angles', 'all smaller than right angles', 'all larger than right angles'],
+  ['What do a rectangle and a rhombus <b>always</b> have in common?', 'opposite sides that are parallel', 'four right angles in the corners', 'four sides all of equal length'],
+  ['A triangle has one angle bigger than a right angle. What kind is it?', 'obtuse', 'acute', 'right'],
+  ['Which group is listed from the biggest family to the smallest?', 'parallelograms, rectangles, squares', 'squares, rectangles, parallelograms', 'rectangles, parallelograms, squares']
 ];
 function shapes(){
   const i = rnd(SH.length), s = SH[i];
@@ -175,8 +196,8 @@ window.initStages = initStages = function(){
     MATH_STAGES.forEach(st => { st.ids = st.ids.filter(id => !IDS.includes(id)); });
     for(let k = MATH_STAGES.length - 1; k >= 0; k--) if(!MATH_STAGES[k].ids.length) MATH_STAGES.splice(k, 1);
     const k = MATH_STAGES.findIndex(st => st.ids.includes('G5-o'));
-    if(!MATH_STAGES.some(st => st.name === '5th grade: expressions, data and shapes'))
-      MATH_STAGES.splice(k >= 0 ? k + 1 : MATH_STAGES.length, 0, {name:'5th grade: expressions, data and shapes', ids:IDS.slice()});
+    if(!MATH_STAGES.some(st => st.name === 'More 5th grade: expressions, data and shapes'))
+      MATH_STAGES.splice(k >= 0 ? k + 1 : MATH_STAGES.length, 0, {name:'More 5th grade: expressions, data and shapes', ids:IDS.slice()});
   }catch(e){}
 };
 try{ initStages(); }catch(e){}
