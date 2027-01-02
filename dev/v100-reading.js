@@ -39,7 +39,10 @@ const SPEC = {
   'G-2':{gr:4, genres:['story','info'], plan:['u','m','d','v']},
   'G-2b':{gr:4, genres:['story'], plan:['th','cp','u','i','d','v','fl','m']},
   'H-1':{gr:5, genres:['info','info'], plan:['ts','ap','m','d']},
-  'H-2':{gr:5, genres:['story'], plan:['fd','th','v','cp','d','m','i','u']}
+  'H-2':{gr:5, genres:['story'], plan:['fd','th','v','cp','d','m','i','u']},
+  /* V11.4: grades 7–8, one longer passage and eight questions, drawn only from the grade 7–8 bank */
+  'I-1':{gr:8, min:7, genres:['story'], plan:['th','cp','u','i','fl','fd','v','m']},
+  'I-2':{gr:8, min:7, genres:['info'], plan:['m','u','ip','ts','ap','d','v']}
 };
 function pickPassage(pool, own){
   const used = (me && (me.v98used = me.v98used || {})) || {}, now = Date.now();
@@ -55,8 +58,8 @@ function sheetFor(id, n){
   sp.genres.forEach(g => {
     /* her grade first, then the grade below, so there are always fresh passages */
     /* her grade and every grade below it (from 3), so a passage does not come back for well over a week */
-    let pool = P.filter(p => p.g === g && p.lv <= sp.gr && !got.includes(p) && (id !== 'H-2' || p.fd));
-    const own = pool.filter(p => p.lv === sp.gr);
+    let pool = P.filter(p => p.g === g && p.lv <= sp.gr && p.lv >= (sp.min || 0) && !got.includes(p) && (id !== 'H-2' || p.fd));
+    const own = sp.min ? pool : pool.filter(p => p.lv === sp.gr);
     const p = pickPassage(pool, own); got.push(p);
     const usedK = new Set(sp.plan.filter(k => Q[k](p)));
     let qs = sp.plan.map(k => Q[k](p)).filter(Boolean);
@@ -83,10 +86,14 @@ const LESSON = {
   'H-1':['Text structure and author’s purpose','How is it built, and why was it written?','describe · sequence · compare · cause and effect · problem and solution · opinion',
     ['Look at how the ideas are connected.','Signal words help: because, first, unlike, however.','Ask why the author wrote it: to inform, persuade, or entertain.'],'Knowing the structure helps a reader find information fast in textbooks.'],
   'H-2':['Figurative language','Meaning beyond the literal words','like/as → simile · is → metaphor · human actions → personification · huge exaggeration → hyperbole',
-    ['Find the phrase.','Name the kind: simile, metaphor, personification, or hyperbole.','Explain what the author really means.'],'Naming the device matters less than explaining the meaning. Ask "what is the author telling us?"']
+    ['Find the phrase.','Name the kind: simile, metaphor, personification, or hyperbole.','Explain what the author really means.'],'Naming the device matters less than explaining the meaning. Ask "what is the author telling us?"'],
+  'I-1':['Theme and character development','How a character changes, and what it means','conflict → choices → change → theme',
+    ['Notice what the main character wants and what gets in the way.','Track how their feelings and choices change, and find the sentences that show it.','The theme is what that change teaches about life, said for anyone.'],'Ask: “What does the character understand at the end that they did not at the start?”'],
+  'I-2':['Central idea of an informational text','The big idea and how the details build it','central idea + key details = summary',
+    ['Read the whole passage before deciding the central idea.','Check that every paragraph supports it.','A summary gives the central idea and key details, with no opinions.'],'Cover the title and ask: what would I title this? That is often the central idea.']
 };
 const SKILL = {'F-3':'Main idea and supporting details','F-4':'Inference and evidence','F-4b':'Character traits and theme','G-1':'Vocabulary and figurative phrases in context',
-  'G-2':'Summarizing a passage','G-2b':'Theme and character development','H-1':'Text structure and author purpose','H-2':'Figurative language'};
+  'G-2':'Summarizing a passage','G-2b':'Theme and character development','H-1':'Text structure and author purpose','H-2':'Figurative language','I-1':'Theme and character development','I-2':'Central idea of an informational text'};
 function lessonOf(id){ const x = LESSON[id]; return {title:x[0], sub:x[1], demo:'<div class="say">' + x[2] + '</div>', steps:x[3], tip:x[4]}; }
 function install(){
   if(!P.length) return;
