@@ -3,8 +3,9 @@
    1. Progress sync: every finished sheet (and a daily level snapshot) is queued on the device and sent to a private
       Google Sheet in the parent's account through a small Apps Script web app (dev/sync/Code.gs). Nothing is sent until
       a parent pastes the web-app link in Parent → Progress sync. The queue survives offline days.
-   2. Level notes from the weekly review: window.V116_OVERRIDES (dev/v116-overrides.js) can move one named child to a
-      named level once, with a note the parent can see. Each note applies only once.
+   2. Level notes from the weekly review live in the PRIVATE Google Drive (file "daily-practice-overrides.json",
+      read by the same Apps Script), never in this public repo. Each child gets a random id on the device (me.uid);
+      notes are matched by that id, apply once, and move the child the same way the Parent "Set level" button does.
    3. Placement check: a short two-round check (about 14 + up to 12 questions) that finds where a child really is.
       It only RECOMMENDS a level; a parent applies it.
    4. Progress map: per subject, which steps are done, which look shaky, what is next, and a one-week summary.
@@ -20,13 +21,24 @@ const keep = s => { try{ localStorage.setItem(LS, JSON.stringify(s)); }catch(e){
 const today = () => dayKey();
 const subName = s => s === 'math' ? 'Math' : 'Reading';
 const lvl = (sub, id) => ladder(sub).find(l => l.id === id);
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function uidOf(){ if(!me) return ''; if(!me.uid){ me.uid = 'k' + Math.random().toString(36).slice(2, 10); try{ save(); }catch(e){} } return me.uid; }
+/* the same clean move the Parent "Set level" button makes: no stale stage test, lesson shown again, detours cleared */
+function moveTo(sub, lv){
+  me[sub] = lv;
+  if(me.testDue) delete me.testDue[sub];
+  const t = (sub === 'math' ? 'm:' : 'e:') + lv; me.seen = (me.seen || []).filter(x => x !== t);
+  if(sub === 'math') ['v87return','v96return','v96needE','v96skip','v99return'].forEach(k => delete me[k]);
+  save();
+}
 
 /* ---------------- 1. progress sync ---------------- */
 function missedOf(){
   try{ return live().filter(it => it.firstWrong).slice(0, 6).map(it => (it.key || '').slice(0, 40)).join(' | '); }catch(e){ return ''; }
 }
 function queue(rec){
-  const s = store(); s.queue = (s.queue || []).concat([rec]).slice(-500); keep(s);
+  rec.uid = rec.uid || rid(); rec.child = uidOf();
+  const s = store(); const q = (s.queue || []).concat([rec]); if(q.length > 500){ s.dropped = (s.dropped || 0) + q.length - 500; } s.queue = q.slice(-500); keep(s);
 }
 function snapshotLevels(){
   if(!me) return;
@@ -46,9 +58,11 @@ async function flush(){
   sending = true;
   const batch = s.queue.slice(0, 100);
   try{
-    /* Apps Script answers with a redirect, so this is sent without reading the reply; a network error keeps the queue */
-    await fetch(s.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
-    const s2 = store(); s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
+    /* a plain-text POST follows Apps Script's redirect and the reply can be read; the queue is cleared only on "ok" */
+    const res = await fetch(s.url, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
+    const txt = (await res.text()).trim();
+    if(txt !== 'ok') throw new Error('the Google script answered: ' + txt.slice(0, 60));
+    const s2 = store(); delete s2.err; s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
   }catch(e){ const s2 = store(); s2.err = String(e && e.message || e); keep(s2); }
   sending = false;
   try{ paintSyncPanel(); }catch(e){}
@@ -76,25 +90,41 @@ window.addEventListener('online', () => flush());
 setTimeout(() => { try{ snapshotLevels(); flush(); }catch(e){} }, 4000);
 setInterval(() => { try{ flush(); }catch(e){} }, 5 * 60000);
 
-/* ---------------- 2. level notes from the weekly review ---------------- */
+/* ---------------- 2. level notes from the weekly review (private, via the Apps Script) ---------------- */
+let notesFetched = {};
+async function fetchNotes(){
+  const s = store(); if(!me || !s.url || !navigator.onLine) return;
+  const u = uidOf(); if(notesFetched[u] === today()) return; notesFetched[u] = today();
+  try{
+    const res = await fetch(s.url + '?child=' + encodeURIComponent(u), {redirect:'follow'});
+    const list = JSON.parse(await res.text());
+    if(Array.isArray(list)){ const s3 = store(); s3.notes = s3.notes || {}; s3.notes[u] = list.slice(0, 20); keep(s3); applyOverrides(); }
+  }catch(e){}
+}
 function applyOverrides(){
   if(!me) return;
-  const list = window.V116_OVERRIDES || []; me.ovDone = me.ovDone || [];
+  const s = store(), list = (s.notes && s.notes[uidOf()]) || []; me.ovDone = me.ovDone || [];
+  let changed = false;
   list.forEach(o => {
-    if(!o || o.kid !== me.name || me.ovDone.includes(o.id) || !lvl(o.sub, o.level)) return;
-    if(o.onlyIf && me[o.sub] !== o.onlyIf) { me.ovDone.push(o.id); return; }
-    me[o.sub] = o.level; me.ovDone.push(o.id);
-    me.notes116 = (me.notes116 || []).concat([{d:today(), text:o.note || ('Moved ' + subName(o.sub) + ' to ' + o.level + '.')}]).slice(-20);
+    if(!o || !o.id || me.ovDone.includes(o.id) || !lvl(o.sub, o.level)) return;
+    me.ovDone.push(o.id); changed = true;
+    if(o.onlyIf && me[o.sub] !== o.onlyIf) return;
+    moveTo(o.sub, o.level);
+    me.notes116 = (me.notes116 || []).concat([{d:today(), text:String(o.note || ('Moved ' + subName(o.sub) + ' to ' + o.level + '.')).slice(0, 200)}]).slice(-20);
   });
-  save();
+  if(changed) save();
 }
-try{ const sw = window.startSubject; if(typeof sw === 'function'){ window.startSubject = startSubject = function(){ try{ applyOverrides(); }catch(e){} return sw.apply(this, arguments); }; } }catch(e){}
-setTimeout(() => { try{ applyOverrides(); }catch(e){} }, 3000);
+try{ const sw = window.startSubject; if(typeof sw === 'function'){ window.startSubject = startSubject = function(){ try{ applyOverrides(); fetchNotes(); }catch(e){} return sw.apply(this, arguments); }; } }catch(e){}
+setTimeout(() => { try{ uidOf(); applyOverrides(); fetchNotes(); }catch(e){} }, 3000);
 
 /* ---------------- 3. placement check ---------------- */
 const GRADE_MAX = {math:'K-1', english:'K-1'};   /* the ladder past grade 8 is not placed into */
-function stagesOf(sub){
-  const list = ladder(sub), stop = list.findIndex(l => l.id === GRADE_MAX[sub]), ids = new Set(list.slice(0, stop < 0 ? list.length : stop).map(l => l.id));
+function stagesOf(sub, capped){
+  let list = ladder(sub);
+  if(capped && typeof v94cap === 'function'){ const c = v94cap(sub, list, me[sub]); if(c.length < list.length){ /* under the grade cap: the cap plus one stage */
+    const st0 = (sub === 'math' ? MATH_STAGES : ENG_STAGES), capLast = c[c.length - 1].id, si = st0.findIndex(x => x.ids.includes(capLast)), nxt = st0[si + 1];
+    const endId = nxt ? nxt.ids[nxt.ids.length - 1] : capLast; list = list.slice(0, list.findIndex(l => l.id === endId) + 1); } }
+  const stop = list.findIndex(l => l.id === GRADE_MAX[sub]), ids = new Set(list.slice(0, stop < 0 ? list.length : stop).map(l => l.id));
   return (sub === 'math' ? MATH_STAGES : ENG_STAGES).map(st => ({name:st.name, ids:st.ids.filter(id => ids.has(id))})).filter(st => st.ids.length);
 }
 function unitFrom(sub, id){
@@ -117,16 +147,21 @@ function unitFrom(sub, id){
   unit.forEach(it => { it.lv = id; if(it.kind !== 'passage'){ it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; } });
   return unit;
 }
+function curStage(sub, st){
+  let cur = st.findIndex(s => s.ids.includes(me[sub]));
+  if(cur < 0){ const L = ladder(sub); cur = L.findIndex(l => l.id === me[sub]) > L.findIndex(l => l.id === GRADE_MAX[sub]) ? st.length - 1 : 0; }
+  return cur;
+}
 function round1(sub){
-  const st = stagesOf(sub), cur = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  const st = stagesOf(sub, true), cur = curStage(sub, st);
   const lo = Math.max(0, Math.min(cur - 4, st.length - 8)), pickSt = st.slice(lo, lo + 8);
   const items = []; const plan = [];
-  pickSt.forEach(s => { const ids = [s.ids[Math.floor((s.ids.length - 1) / 2)], s.ids[s.ids.length - 1]].filter((x, i, a) => a.indexOf(x) === i);
+  pickSt.forEach(s => { const n = s.ids.length, k = n > 10 ? 4 : 2, ids = [...Array(k)].map((_, j) => s.ids[Math.min(n - 1, Math.round((j + 1) * n / k) - 1)]).filter((x, i, a) => a.indexOf(x) === i);
     ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); }); plan.push({name:s.name, ids}); });
   return {items, plan};
 }
 function round2(sub, stName){
-  const s = stagesOf(sub).find(x => x.name === stName); const items = [];
+  const s = stagesOf(sub, true).find(x => x.name === stName); const items = [];
   if(!s) return {items};
   const ids = s.ids.length > 12 ? s.ids.filter((_, i) => i % Math.ceil(s.ids.length / 12) === 0) : s.ids;
   ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); });
@@ -135,11 +170,12 @@ function round2(sub, stName){
 function startPlacement(sub, round, stName){
   const r = round === 2 ? round2(sub, stName) : round1(sub);
   if(!r.items.filter(i => i.kind !== 'passage').length){ alert('The placement check could not be built for this level range.'); return; }
-  sheet = {subject:sub, level:me[sub], skill:'Placement check · part ' + round, isPlacement:true, round, stName, plan:r.plan, ids:r.ids,
+  const carry = round > 1 && sheet && sheet.isPlacement ? sheet : null;
+  sheet = {subject:sub, level:me[sub], skill:'Placement check · part ' + round, isPlacement:true, round, stName, plan:r.plan || (carry && carry.plan), ids:r.ids, checked:(carry && carry.checked) || [],
     sct:Math.max(600, r.items.length * 60), single:true, items:r.items, assignedFor:today(), firstScore:undefined, firstTime:undefined};
   workAheadDay = null; phase = 'work'; sel = sheet.items.findIndex(i => i.kind !== 'passage');
   gid('sheetId').textContent = subName(sub) + ' placement check';
-  gid('sheetSkill').textContent = 'Part ' + round + (round === 1 ? ' of 2' : ' of 2 · almost done');
+  gid('sheetSkill').textContent = 'Part ' + round + (round === 1 ? ' · finding the right place' : ' · looking closely');
   gid('clock').textContent = '0:00'; gid('clock').style.color = ''; gid('bar').style.width = '0%';
   show('work'); render(); startClock(false);
   try{ say('Placement check. Some questions are easy and some are hard. Just do your best.', 0.86); }catch(e){}
@@ -154,21 +190,37 @@ window.finish = finish = function(){
   const secs = Math.round(sheet.firstTime || elapsed), score = sheet.firstScore, total = sheet.total;
   me.placement = me.placement || {};
   let msg, rec = null;
+  const L0 = ladder(sub), at = id => L0.findIndex(l => l.id === id), curI = at(me[sub]);
+  const missedIn = (p, r) => p.ids.some(id => r[id] && r[id].ok < r[id].n);
+  let nextStage = null;
   if(sheet.round === 1){
-    /* the first stage in the range where something was missed is where part 2 looks closely */
-    const order = sheet.plan;
-    let boundary = order.find(p => p.ids.some(id => res[id] && res[id].ok < res[id].n));
-    if(!boundary){ const lastI = st.findIndex(s => s.name === order[order.length - 1].name); boundary = st[Math.min(st.length - 1, lastI + 1)]; }
-    me.placement[sub] = {d:today(), part1:res, stage:boundary.name};
-    save();
-    msg = 'Part 1 done! One more short part to find exactly the right place.';
-    showResult(score, total, secs, msg, 'Start part 2', () => startPlacement(sub, 2, boundary.name));
+    /* part 2 looks closely at the first stage with a miss — or, if nothing was missed, the highest stage checked */
+    const order = sheet.plan, b0 = order.find(p => missedIn(p, res)) || order[order.length - 1];
+    me.placement[sub] = {d:today(), part1:res, stage:b0.name, plan:order.map(p => p.name)};
+    nextStage = b0.name;
   } else {
-    const ids = sheet.ids || [];
-    const firstMiss = ids.find(id => res[id] && res[id].ok < res[id].n);
+    const ids = sheet.ids || [], firstMiss = ids.find(id => res[id] && res[id].ok < res[id].n);
+    sheet.checked.push(sheet.stName);
     if(firstMiss) rec = firstMiss;
-    else { const s = st.find(x => x.name === sheet.stName), next = st[st.indexOf(s) + 1]; rec = next ? next.ids[0] : ids[ids.length - 1]; }
-    const p = me.placement[sub] = Object.assign(me.placement[sub] || {}, {d:today(), part2:res, rec, was:me[sub], applied:false});
+    else {
+      /* clean: go on to the next part-1 stage that had a miss; if none, start the stage after this one */
+      const p1 = (me.placement[sub] || {}).part1 || {}, order = sheet.plan || [], i = order.findIndex(p => p.name === sheet.stName);
+      const later = order.slice(i + 1).find(p => missedIn(p, p1) && !sheet.checked.includes(p.name));
+      if(later && sheet.round < 4) nextStage = later.name;
+      else { const s2 = st.find(x => x.name === sheet.stName), nx = st[st.indexOf(s2) + 1]; rec = nx ? nx.ids[0] : ids[ids.length - 1];
+        /* a clean check never places a child below where they already are */
+        if(at(rec) < curI) rec = me[sub]; }
+    }
+  }
+  if(nextStage){
+    save();
+    msg = sheet.round === 1 ? 'Part 1 done! One more short part to find exactly the right place.' : 'Great! One more short part.';
+    const nr = sheet.round + 1, keepSheet = sheet;
+    showResult(score, total, secs, msg, 'Keep going', () => { sheet = keepSheet; startPlacement(sub, nr, nextStage); });
+  } else {
+    /* under the grade cap, never recommend past the cap */
+    try{ if(typeof v94cap === 'function'){ const c = v94cap(sub, L0, me[sub]); if(c.length < L0.length && at(rec) > at(c[c.length - 1].id)) rec = c[c.length - 1].id; } }catch(e){}
+    me.placement[sub] = Object.assign(me.placement[sub] || {}, {d:today(), rec, was:me[sub], applied:false, checked:sheet.checked.slice()});
     save();
     msg = 'Placement check finished. Thank you! A grown-up will look at the result.';
     showResult(score, total, secs, msg, 'Back to today', () => { workAheadDay = null; show('home'); });
@@ -214,7 +266,7 @@ function notesFor(sub){
 }
 function mapHTML(sub){
   const st = stagesOf(sub), list = ladder(sub), curI = list.findIndex(l => l.id === me[sub]), shaky = shakySet(sub);
-  const si = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  const si = curStage(sub, st);
   let html = '';
   st.forEach((s, i) => {
     const doneN = s.ids.filter(id => list.findIndex(l => l.id === id) < curI).length, all = s.ids.length;
@@ -229,7 +281,8 @@ function mapHTML(sub){
     '<p class="hint" style="text-align:left;margin:2px 0 8px"><b>Now:</b> ' + H(me[sub]) + ' · ' + H(L.skill || '') + '</p>' +
     '<p class="hint" style="text-align:left;margin:0 0 8px"><b>This week:</b> ' + (w.n ? w.n + ' sheets on ' + w.days + ' day' + (w.days === 1 ? '' : 's') + ', ' + w.acc + '% first-try, ' + w.mins + ' min' : 'no sheets yet') + '</p>' +
     html +
-    (shaky.size ? '<p class="hint" style="text-align:left;margin:8px 0 0">⚠ Shaky: ' + [...shaky].slice(0, 8).map(H).join(', ') + ' — these come back in practice.</p>' : '') +
+    (list[curI + 1] ? '<p class="hint" style="text-align:left;margin:8px 0 0"><b>Next:</b> ' + H(list[curI + 1].id) + ' · ' + H(list[curI + 1].skill || '') + '</p>' : '') +
+    (shaky.size ? '<p class="hint" style="text-align:left;margin:6px 0 0">⚠ <b>Shaky:</b> ' + [...shaky].slice(0, 6).map(id => H(id) + ' (' + H((lvl(sub, id) || {}).skill || '') + ')').join(', ') + ' — these come back in practice.</p>' : '') +
     (notes.length ? '<ul class="v116notes">' + notes.map(n => '<li>' + H(n) + '</li>').join('') + '</ul>' : '') +
     (p && p.rec && !p.applied && p.rec !== me[sub] ? '<div class="rowbtns"><button data-apply116="' + sub + '">Use placement result: ' + H(p.rec) + '</button></div>' : '') +
     '<div class="rowbtns"><button data-place116="' + sub + '">Run ' + subName(sub).toLowerCase() + ' placement check</button></div></div>';
@@ -237,8 +290,8 @@ function mapHTML(sub){
 function paintSyncPanel(){
   const box = gid('v116sync'); if(!box) return;
   const s = store();
-  box.querySelector('.v116stat').textContent = s.url ? ('Connected. ' + (s.sent || 0) + ' records sent' + (s.last ? ', last ' + new Date(s.last).toLocaleString() : '') + '. Waiting to send: ' + (s.queue || []).length + '.')
-    : ('Not connected yet. ' + (s.queue || []).length + ' records are saved on this device and will be sent once connected.');
+  box.querySelector('.v116stat').textContent = (s.url ? ('Connected. ' + (s.sent || 0) + ' records sent' + (s.last ? ', last ' + new Date(s.last).toLocaleString() : '') + '. Waiting to send: ' + (s.queue || []).length + '.' + (s.err ? ' Last try failed (' + s.err + '); it will retry.' : ''))
+    : ('Not connected yet. ' + (s.queue || []).length + ' records are saved on this device and will be sent once connected.')) + (s.dropped ? ' ' + s.dropped + ' older records were dropped while waiting.' : '') + ' ' + me.name + '’s sync id: ' + uidOf() + '.';
 }
 function paint116(){
   const par = gid('parent'); if(!par || !me) return;
@@ -258,8 +311,8 @@ function paint116(){
     gid('v116send').onclick = () => { flush(); setTimeout(paintSyncPanel, 1500); };
     wrap.addEventListener('click', e => {
       const a = e.target.closest('[data-apply116]'), pl = e.target.closest('[data-place116]');
-      if(a){ const sub = a.dataset.apply116, p = me.placement[sub]; if(confirm('Move ' + subName(sub) + ' from ' + me[sub] + ' to ' + p.rec + '?')){ p.applied = true; me[sub] = p.rec; save(); paintParent(); } }
-      if(pl){ const sub = pl.dataset.place116; if(confirm('Start a ' + subName(sub).toLowerCase() + ' placement check for ' + me.name + ' now? It takes about 10–15 minutes and only recommends a level.')) startPlacement(sub, 1); }
+      if(a){ const sub = a.dataset.apply116, p = me.placement[sub]; if(confirm('Move ' + subName(sub) + ' from ' + me[sub] + ' to ' + p.rec + ' (' + ((lvl(sub, p.rec) || {}).skill || '') + ')?')){ p.applied = true; moveTo(sub, p.rec); paintParent(); } }
+      if(pl){ const sub = pl.dataset.place116; if(confirm('Start a ' + subName(sub).toLowerCase() + ' placement check for ' + me.name + ' now?\n\nIt takes about 10–20 minutes in 2–3 short parts and only recommends a level. If she writes answers by hand, you will be asked to mark those before each part finishes.')) startPlacement(sub, 1); }
     });
   }
   const notes = (me.notes116 || []).slice(-3).reverse();
@@ -268,5 +321,5 @@ function paint116(){
 }
 const pp116 = paintParent;
 window.paintParent = paintParent = function(){ const r = pp116.apply(this, arguments); try{ paint116(); }catch(e){ console.error('v116 parent', e); } return r; };
-window.V116 = {store, queue, flush, stagesOf, unitFrom, round1, round2, mapHTML, applyOverrides};
+window.V116 = {store, queue, flush, stagesOf, unitFrom, round1, round2, mapHTML, applyOverrides, uidOf, moveTo};
 })();

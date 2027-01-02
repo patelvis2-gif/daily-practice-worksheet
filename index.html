@@ -13904,6 +13904,308 @@ window.V114_SRC = SRC.map(o => {
 });
 })();
 
+/* V11.5 — more reading passages, so the reading steps repeat less often (original text).
+   1) Twenty-four grade-2 passages for V98_PASSAGES (D-3..D-9): ten stories, nine information texts, five how-to texts.
+      Same fields as v98-passages.js; proofs (last item of i) are sentence numbers from 0 over V98_SPLIT(x).
+   2) Sixteen passages for V100_PASSAGES: eight at lv 4 and eight at lv 5 (five stories and three information texts each).
+      Same fields as v109-passages.js; proofs are phrases from the text, turned into sentence numbers below. */
+(function(){
+const MORE2 = [
+{t:'The New Glasses', g:'story', x:'Ines could not see the board at school very well. The letters looked fuzzy, as if they were under water. After a visit to the eye doctor, she got her first pair of glasses with round red frames. The next morning, Ines worried the whole way to school. What if the other kids laughed at her? She kept the glasses hidden in her pocket. Then her teacher wrote a riddle on the board, and Ines could not read a single word. She took a deep breath and slipped on her glasses. Every letter was sharp and clear! Ines read the riddle out loud and gave the answer first. Her friend Pilar whispered, “I like your glasses.” Ines kept them on all day.',
+ d:['What did Ines’s teacher write on the board?','a riddle','a spelling list','a math problem'], s:['Ines got her first pair of glasses.','Ines hid her glasses in her pocket.','Ines read the riddle out loud.'],
+ m:['Ines finds the courage to wear her new glasses.','Ines gets new glasses with round red frames.','Ines loses her new glasses on the way to school.'],
+ i:['Why did Ines keep her glasses in her pocket?','she was afraid kids would laugh at her','she forgot that she had them with her','the new glasses hurt her nose',[3,4]], v:['sharp','easy to see clearly','able to cut things','soft and blurry'],
+ u:['Ines was afraid to wear her new glasses, but she put them on to read a riddle and kept them on.','Ines could not see the board well, so she went to the eye doctor and got glasses with red frames.','Ines was afraid to wear her new glasses, so she kept them hidden in her pocket for the whole day.']},
+{t:'Facts About Sloths', g:'info', x:'Sloths live high in the rain forest trees of Central and South America. They spend most of their lives hanging upside down from branches. Their long, curved claws work like hooks, so they can hang on even while they sleep. Sloths move very, very slowly. Going slowly saves energy, because the leaves they eat do not give them much. A sloth climbs down to the ground only about once a week to go to the bathroom. Sloths are slow in the trees, but they are good swimmers. Tiny green plants called algae grow in their fur and give it a greenish color.',
+ d:['How often does a sloth climb down to the ground?','about once a week','every single morning','only once a year'], s:null,
+ m:['Sloths have special ways to live slowly in the trees.','Sloths climb down to the ground about once a week.','Sloths are fast animals that live on the forest floor.'],
+ i:['Why might a greenish color help a sloth?','it blends in with the leaves','it keeps the sloth cool on hot days','it helps the sloth swim faster',[0,7]], v:['curved','bent like a hook','very long and straight','soft and fuzzy'],
+ u:['Sloths hang from trees with hooked claws, move slowly to save energy, and have greenish fur from algae.','Sloths live in rain forest trees in Central and South America and hang upside down from the branches.','Sloths hang from trees and move slowly, but they climb down every day to find leaves on the ground.']},
+{t:'The Stubborn Piñata', g:'story', x:'For his seventh birthday, Pablo’s family hung a star piñata from the big tree in the yard. It had five pointy arms covered in shiny paper. Pablo put on the blindfold, swung the stick, and hit it hard. The piñata spun around, but it did not break. His cousins took turns next. Whack! Whack! Still nothing. That piñata was made of very thick cardboard. At last, it was little Rocío’s turn. She was only three, and she could barely lift the stick. Pablo ran over and wrapped his hands around the stick with hers. Together they gave one big swing. The star cracked open, and candy rained down on everyone. Rocío squealed, and Pablo laughed the loudest of all.',
+ d:['What shape was the piñata?','a star','a donkey','a heart'], s:['Pablo hit the piñata, but it did not break.','His cousins each took a turn hitting it.','Pablo and Rocío swung the stick together.'],
+ m:['Pablo helps his little cousin break a very strong piñata.','Pablo’s cousins take turns hitting the star piñata.','Pablo breaks the piñata all by himself on his first try.'],
+ i:['Why did the piñata break on Rocío’s turn?','Pablo helped her swing hard','Rocío was the strongest cousin','the cardboard had gotten wet',[11,12]], v:['barely','almost not','very easily','with a loud noise'],
+ u:['No one could break the thick piñata until Pablo helped little Rocío swing, and candy fell on everyone.','Pablo’s family hung a star piñata for his birthday, and he and his cousins hit it but could not break it.','No one could break the thick piñata, so Pablo’s dad cut it open with scissors and handed out the candy.']},
+{t:'Making Play Dough', g:'how', x:'You can make soft play dough at home with a grown-up. First, put one cup of flour and half a cup of salt in a big bowl. Stir them together with a spoon. Next, add one spoonful of oil and a few drops of food coloring to half a cup of water. Pour the water into the bowl a little at a time, stirring as you go. Then dust your hands with flour and knead the dough. Push it, fold it, and squeeze it until it feels smooth and soft. If it is too sticky, add a bit more flour. Finally, keep your dough in a bag with the air squeezed out so it stays soft.',
+ d:['How much salt goes in the bowl?','half a cup','one whole cup','one spoonful'], s:['Stir the flour and salt in a bowl.','Pour in the water a little at a time.','Store the dough in a closed bag.'],
+ m:['You can follow steps to make soft play dough at home.','You add a few drops of food coloring to the water.','You must bake play dough in the oven until it gets hard.'],
+ i:['Why do you pour in the water a little at a time?','so the dough does not get too wet','so the salt and the color can mix','so the flour stays in a neat pile',[4,7]], v:['knead','press and fold with your hands','leave it to sit for a long time','cut into small pieces'],
+ u:['Mix flour and salt, add colored water bit by bit, knead until smooth, and keep the dough in a closed bag.','Put flour and salt in a bowl, stir them together, and add oil and food coloring to some water.','Mix flour and salt, pour in all the water at once, and leave the dough out in the air so it stays soft.']},
+{t:'The Quiet Pier', g:'story', x:'Joon went fishing with his uncle for the first time. They sat at the end of a wooden pier with two poles and a bucket of bait. Joon wanted to catch a fish right away. He reeled in his line and cast it out again and again. “Fish do not like a busy hook,” Uncle Dae-sung said softly. So Joon held his pole still and watched the water. Gulls called overhead. Small waves slapped against the posts. After a long time, the tip of his pole began to bend. Joon reeled slowly, just as his uncle had shown him. A little silver fish flipped on the end of the line. It was too small to keep, so they gently let it go. Joon smiled and cast his line again.',
+ d:['Where did Joon and his uncle sit?','at the end of a wooden pier','on a big rock by the river','in a small rowboat'], s:['Joon cast his line again and again.','Joon held his pole still and waited.','They let the little fish go.'],
+ m:['Joon learns to be patient and catches his first fish.','Joon hears gulls and waves while he sits on the pier.','Joon catches a big fish and takes it home for dinner.'],
+ i:['What did Uncle Dae-sung mean by “a busy hook”?','Joon was moving his line too much','the hook had too much bait on it','too many fish were near the hook',[3,5]], v:['slapped','hit with a smacking sound','drifted away without a sound','splashed up high into the air'],
+ u:['Joon kept moving his line until his uncle told him to wait, and then he caught a small fish and let it go.','Joon went fishing with his uncle and kept reeling in his line and casting it out again and again.','Joon kept moving his line, so no fish bit, and he and his uncle went home with an empty bucket of bait.']},
+{t:'Owls at Night', g:'info', x:'Owls are birds that hunt mostly at night. Their eyes are very large, which helps them see in dim light. But an owl cannot move its eyes from side to side like you can. Instead, it turns its whole head. Some owls can turn their heads about three-quarters of the way around! Owls also have amazing hearing. They can hear a mouse moving under leaves or even under snow. An owl’s wing feathers have soft, fluffy edges. These edges make its flight almost silent. After eating, an owl coughs up a little ball of fur and bones that it could not digest. This ball is called a pellet.',
+ d:['How far can some owls turn their heads?','about three-quarters of the way around','all the way around two times in a row','only a little bit to each side'], s:null,
+ m:['Owls have special eyes, ears, and feathers for hunting at night.','Owls cough up little balls of fur and bones called pellets.','Owls hunt in the daytime and use their sharp beaks to see.'],
+ i:['Why does it help an owl to fly so quietly?','the animals it hunts cannot hear it coming','it will not wake up the other owls nearby','it can fly faster than other birds',[0,6,8]], v:['dim','not very bright','very loud','warm and sunny'],
+ u:['Owls hunt at night with big eyes, turning heads, sharp ears, and silent wings, and they cough up pellets.','Owls have big eyes that cannot move from side to side, so they turn their whole heads to look around.','Owls hunt at night with big eyes and silent wings, and they chew their food into a little ball to eat later.']},
+{t:'The Extra Dollar', g:'story', x:'Bilal walked to the corner market with his mom to buy milk and a bag of oranges. Mom let him pay all by himself. He handed Mr. Haddad, the store owner, a ten-dollar bill. Mr. Haddad counted the change into Bilal’s hand and said, “Have a good day.” Outside, Bilal counted the money again. There was one dollar too many! He thought about the stickers he could buy with it. Then he thought about Mr. Haddad, who worked hard in the store every day. Bilal turned around and went back inside. He set the extra dollar on the counter. Mr. Haddad smiled and handed him a shiny red apple. “Honest helpers get the best fruit,” he said.',
+ d:['What did Bilal give Mr. Haddad to pay?','a ten-dollar bill','a five-dollar bill','a handful of coins'], s:['Mom let Bilal pay by himself.','Bilal counted the change outside.','Bilal returned the extra dollar.'],
+ m:['Bilal gives back money that was not his.','Bilal buys milk and oranges at the corner market.','Bilal spends an extra dollar on a pack of stickers.'],
+ i:['Why did Bilal go back into the store?','he knew the dollar belonged to Mr. Haddad','he wanted to buy stickers with the dollar','he had forgotten to get the oranges',[5,7]], v:['change','money you get back','a new coat','a trip to a store'],
+ u:['Bilal got one dollar too much in change, thought about keeping it, and then gave it back to Mr. Haddad.','Bilal paid for milk and oranges all by himself and counted his change again when he got outside.','Bilal got one dollar too much in change, so he kept it and bought some stickers on the way home.']},
+{t:'How a Chick Hatches', g:'how', x:'A baby chicken grows inside an egg for about three weeks. During that time, the mother hen sits on her eggs to keep them warm. She gets up only for short times to eat and drink. Inside the egg, the chick eats the yellow yolk and grows bigger each day. When it is ready, the chick uses a tiny, hard bump on its beak, called an egg tooth, to peck a small hole in the shell. It rests, then turns and pecks in a circle around the egg. At last, the chick pushes the top of the shell off and wiggles out. It is wet and tired, but in a few hours it dries into a fluffy ball.',
+ d:['What does a chick use to peck the shell?','its egg tooth','its sharp claws','its tiny wings'], s:['The hen sits on the eggs to keep them warm.','The chick pecks a hole with its egg tooth.','The chick pushes off the shell and wiggles out.'],
+ m:['A chick grows in its egg and then pecks its way out.','A hen gets up only for short times to eat and drink.','A mother hen cracks the egg open to help her chick.'],
+ i:['Why does the hen get up only for short times?','so the eggs do not get cold','so the chick can peck its way out','because she is not very hungry',[1,2]], v:['wiggles','twists back and forth','sleeps for a long time','sings a quiet little song'],
+ u:['A hen keeps her eggs warm for three weeks, and then each chick pecks a hole, pecks around, and wiggles out.','A chick grows inside an egg for about three weeks while the mother hen sits on it to keep it warm.','A hen keeps her eggs warm for three weeks, and then she pecks the shells open to let her chicks out.']},
+{t:'The First Sleepover', g:'story', x:'Anya was excited to sleep over at her cousin Dora’s house for the first time. She packed her pajamas, her toothbrush, and her stuffed owl, Hoot. The girls ate popcorn and played cards until their eyes felt heavy. But when the lights went off, Dora’s house sounded strange. The heater rattled, and a clock ticked loudly in the hall. Anya pulled Hoot close and blinked back tears. She tiptoed to find Aunt Vera, who let her call home. Mom hummed the same song she sang every night. Anya went back to bed and hummed it to herself. The next thing she knew, the sun was up and Dora was shaking her awake for waffles.',
+ d:['What was the name of Anya’s stuffed owl?','Hoot','Dora','Vera'], s:['Anya packed her bag and her owl.','Anya called home and heard Mom hum.','Dora woke Anya up for waffles.'],
+ m:['Anya feels homesick at her first sleepover but gets through it.','Anya and Dora eat popcorn and play cards before bed.','Anya gets scared, and her mom drives her home in the middle of the night.'],
+ i:['Why did Anya blink back tears?','she missed being at home','she had lost her stuffed owl','the popcorn made her feel sick',[3,5]], v:['tiptoed','walked quietly on her toes','ran fast down the long hall','jumped up and down'],
+ u:['At her first sleepover, Anya felt homesick in the dark, called home to hear Mom’s song, and slept until morning.','Anya packed her pajamas and her owl, and she and Dora ate popcorn and played cards until late at night.','At her first sleepover, Anya felt homesick in the dark, so Mom came over and drove her home to her own bed.']},
+{t:'Seahorses', g:'info', x:'A seahorse does not look like a fish, but it is one. It has a head shaped a bit like a horse’s and a long tail that curls. Seahorses swim standing up, and they are slow swimmers. To keep from drifting away, a seahorse wraps its tail around seagrass and holds on. Seahorses have no teeth. They suck up tiny shrimp through their long snouts, the way you sip through a straw. Seahorses are special in another way, too. The father seahorse carries the eggs in a pouch on his belly. After a few weeks, tiny baby seahorses swim out of the pouch, ready to live on their own.',
+ d:['Which seahorse parent carries the eggs?','the father','the mother','both parents'], s:null,
+ m:['Seahorses are unusual fish in many ways.','Seahorses suck up shrimp through their snouts.','Seahorses are fast fish that chase their food.'],
+ i:['Why would a strong wave be a problem for a seahorse?','it could push the slow seahorse away','it could knock out the seahorse’s teeth','it could break the father’s pouch open',[2,3]], v:['drifting','carried slowly by moving water','swimming quickly toward some food','sinking all the way to the bottom'],
+ u:['Seahorses are slow fish that hold on to seagrass, sip food through snouts, and have fathers that carry the eggs.','Seahorses look a little like horses, but they are fish that swim standing up and have long, curly tails.','Seahorses are slow fish that hold on to seagrass, and the mother carries all of the eggs in a pouch on her belly.']},
+{t:'Freya’s Sand Castle', g:'story', x:'Freya spent all morning building a sand castle at the beach. It had four towers, a wall, and a shell on every tower. She built it right next to the water, where the sand was wet and easy to shape. Then a big wave rushed up the beach. When it slid back, one tower was gone. Another wave took the wall. Freya stomped her foot. Her grandpa pointed up the beach, past the line of seaweed. “The water comes up that far later in the day,” he said. So Freya carried buckets of wet sand up high and built again. This time she dug a deep ditch around the castle. When the sun went down, her castle was still standing.',
+ d:['What did Freya put on every tower?','a shell','a flag','a stick'], s:['Freya built a castle by the water.','Waves washed away a tower and the wall.','Freya built again up high with a ditch.'],
+ m:['Freya learns where to build a sand castle that will last.','Freya puts a shell on top of every tower she builds.','Freya gives up on castles after a wave knocks hers down.'],
+ i:['Why did Grandpa point past the line of seaweed?','to show her a spot the waves would not reach','to show her where to find more pretty shells','to tell her it was time to pack up and go',[8,9]], v:['stomped','hit the ground hard with a foot','danced around in a little circle','slipped and fell on the wet sand'],
+ u:['Waves washed away Freya’s castle by the water, so she rebuilt it up high with a ditch, and it lasted all day.','Freya built a sand castle with four towers right next to the water, and then a big wave took one tower.','Waves washed away Freya’s castle by the water, so she rebuilt it in the same spot, and the waves took it again.']},
+{t:'Making a Pinwheel', g:'how', x:'A pinwheel is a fun toy that spins in the wind. To make one, start with a square piece of stiff paper. First, draw two lines from corner to corner so they make a big X. Next, cut along each line from the corner toward the middle. Stop cutting before you reach the center, or the paper will fall apart. Now you have four flaps, each with two points. Then bend every other point into the middle, one at a time, without creasing it. Ask a grown-up to push a pin through all four points and the center, and then into the eraser of a pencil. Finally, hold it up and blow. Watch it whirl!',
+ d:['What should the pin go into at the end?','the eraser of a pencil','the middle of a paper cup','a small ball of clay'], s:['Draw an X from corner to corner.','Cut each line toward the middle.','Blow and watch the pinwheel spin.'],
+ m:['You can follow steps to make a pinwheel that spins.','You cut along each line toward the middle of the paper.','You can buy a pinwheel at a toy store for a few coins.'],
+ i:['Why should a grown-up push the pin through?','a pin is sharp and could hurt you','the pin is too heavy for kids to lift','grown-ups can blow the hardest',[7]], v:['whirl','spin around fast','fall down flat on the ground','fold in half'],
+ u:['Cut an X into square paper, bend every other point to the middle, pin it to a pencil, and blow to spin it.','Start with square paper, draw an X from corner to corner, and cut along the lines toward the middle.','Cut an X all the way across square paper, tape the four pieces to a straw, and wave it to make it spin.']},
+{t:'The Boat Song', g:'story', x:'Laila’s baby brother, Sami, was crying in his crib. Mom was on an important phone call for work. She held up one finger, which meant, “Please wait a minute.” Laila peeked into the crib. Sami’s face was red, and his tiny fists were waving. Laila tried making a silly face. Sami cried louder. She shook his rattle. He cried even louder. Then Laila remembered the song Mom sang every night, the one about the little boat on the river. She leaned over the crib and sang it very softly. Sami’s cries turned into little hiccups. His eyes grew heavy, and soon he was asleep. When Mom came in, she gave Laila the biggest hug.',
+ d:['What was Mom doing when Sami cried?','talking on a phone call for work','cooking dinner for the family in the kitchen','taking a nap in her room'], s:['Laila made a silly face at Sami.','Laila sang Mom’s song very softly.','Sami fell asleep in his crib.'],
+ m:['Laila finds a way to calm her crying baby brother.','Laila shakes Sami’s rattle, but he cries even louder.','Laila helps Mom finish an important work call.'],
+ i:['Why did Laila sing the song Mom sang every night?','she knew it could help Sami calm down','she wanted to practice it for music class','Mom had asked her to sing it to him',[9,11]], v:['peeked','looked quickly','shouted loudly','climbed inside'],
+ u:['While Mom was on a call, Laila tried to calm crying Sami, and Mom’s song finally put him to sleep.','While Mom was on a call, baby Sami cried, and Laila tried a silly face and then his rattle.','While Mom was on a call, Laila tried to calm crying Sami, but nothing worked until Mom came in.']},
+{t:'Kangaroos and Joeys', g:'info', x:'Kangaroos live in Australia. They cannot walk the way people do. Instead, they hop on their big, strong back legs. A large kangaroo can go farther than the length of a car in a single hop. Its thick tail helps it balance, almost like a third leg when it stands still. A baby kangaroo is called a joey. When a joey is born, it is only about the size of a jelly bean. It has no fur, and it cannot see. The tiny joey crawls into its mother’s pouch, where it drinks milk and grows. After about six months, it peeks out. Soon it hops around, but it jumps back into the pouch when it is scared.',
+ d:['What is a baby kangaroo called?','a joey','a calf','a kitten'], s:null,
+ m:['Kangaroos hop to move, and their babies grow in a pouch.','A kangaroo uses its long, thick tail to help it balance when it stands.','Kangaroos carry their babies on their backs as they walk.'],
+ i:['Why does a newborn joey need its mother’s pouch?','it is too tiny and weak to live outside','it needs a safe place to practice hopping','it likes to ride far and fast',[6,7]], v:['balance','stay steady without falling','jump up very high into the air','hide from danger'],
+ u:['Kangaroos hop on strong legs and balance with their tails, and tiny joeys grow in their mothers’ pouches.','Kangaroos live in Australia, and they hop on their big back legs instead of walking the way people do.','Kangaroos hop on strong legs, and joeys are born big and furry and hop away from their mothers right after they are born.']},
+{t:'The Big Puzzle', g:'story', x:'Ngozi and her grandmother dumped a new puzzle onto the kitchen table. It had three hundred pieces and a picture of a busy market full of fruit. Ngozi grabbed pieces and tried to jam them together. Nothing fit. After ten minutes, she wanted to give up. “Let’s start with the edges,” Grandma said. She showed Ngozi how to find pieces with one flat side. They fit all the flat pieces together into a big frame. After that, they sorted the rest by color: red for the tomatoes, yellow for the bananas, and green for the limes. Each night they did a little more. By Sunday, only one hole was left, and Grandma let Ngozi snap in the last piece.',
+ d:['What was the picture on the puzzle?','a busy market full of fruit','a farm with two big red barns','a beach with big waves'], s:['Ngozi tried to jam pieces together.','They built a frame from flat edges.','Ngozi snapped in the last piece.'],
+ m:['Ngozi and Grandma use a smart plan to finish a puzzle.','Ngozi and Grandma sort out all of the red tomato pieces first.','Ngozi quits the puzzle after ten hard minutes.'],
+ i:['Why did the puzzle get easier for Ngozi?','she had a plan for sorting the pieces','the puzzle had fewer pieces than before','Grandma did most of it by herself',[5,8]], v:['jam','push hard into a space','a sweet fruit spread for toast','play music together'],
+ u:['Ngozi got frustrated with a big puzzle until Grandma showed her how to start with the edges, and they finished it.','Ngozi and Grandma dumped out a puzzle with three hundred pieces, and Ngozi could not make any of them fit.','Ngozi got frustrated with a big puzzle, so Grandma finished the whole thing by herself while Ngozi went outside to play.']},
+{t:'Earthworms', g:'info', x:'Earthworms may be small, but they are big helpers for plants. Earthworms have no eyes, no ears, and no legs. They feel light and shaking through their skin. An earthworm also breathes through its skin, so its skin must stay damp. That is why worms stay underground on hot, sunny days. As an earthworm wiggles through the dirt, it makes tunnels. The tunnels let air and rainwater reach the roots of plants. Worms also eat dead leaves and bits of soil. What comes out the other end is called castings. Castings are full of food that helps plants grow strong. Farmers are happy to find lots of worms in their soil.',
+ d:['How does an earthworm breathe?','through its skin','through its mouth','through its tunnels'], s:null,
+ m:['Earthworms have special bodies and help plants grow.','Earthworms have no eyes, no ears, and no legs.','Earthworms eat the roots of plants in the ground.'],
+ i:['What might happen to a worm left on a hot, dry sidewalk?','its skin would dry out','it would make more castings','it could breathe more easily',[3,4]], v:['damp','a little wet','very hot','dry and dusty'],
+ u:['Earthworms breathe through damp skin, and their tunnels and castings help plants grow.','Earthworms have no eyes, ears, or legs, and they feel light and shaking through their skin.','Earthworms breathe through damp skin, and they dig tunnels so they can eat plant roots.']},
+{t:'The Barbershop', g:'story', x:'Tayo was going to a barbershop for the first time. Before, Dad had always cut his hair at home in the kitchen. The shop was loud, with buzzing clippers and music playing. Tayo climbed into the tall chair and gripped its arms tight. The barber, Mr. Balogun, turned the chair so Tayo could see the mirror. “You tell me if you need a break,” he said. He held up the clippers and let Tayo feel them buzz against his hand. It tickled! Mr. Balogun worked slowly and talked about soccer the whole time. When he turned the chair back, Tayo rubbed his head and grinned at the boy in the mirror. He asked Dad if they could come back next month.',
+ d:['Where did Dad cut Tayo’s hair before?','at home in the kitchen','at a shop near school','out on the back porch'], s:['Tayo gripped the arms of the chair.','Tayo felt the clippers buzz on his hand.','Tayo grinned at himself in the mirror.'],
+ m:['Tayo gets over his worry at his first barbershop visit.','Mr. Balogun talks about soccer the whole time.','Tayo is too scared to get his hair cut at the shop.'],
+ i:['Why did Mr. Balogun let Tayo feel the clippers?','so Tayo would not be afraid of them','so Tayo could cut his own hair','to check that the clippers worked',[3,7]], v:['gripped','held on tightly','let go of quickly','pushed away hard'],
+ u:['Tayo was nervous at his first barbershop, but Mr. Balogun was gentle, and Tayo loved his new haircut.','Tayo went to a loud barbershop for the first time and climbed up into a tall chair in front of the mirror.','Tayo was nervous at his first barbershop, so he asked Dad to take him home for a kitchen haircut.']},
+{t:'How Maple Syrup Is Made', g:'how', x:'Maple syrup comes from the sap of maple trees. Sap is a thin, watery juice that moves inside a tree. In late winter, when days are warm but nights are still freezing, the sap begins to flow. First, farmers drill a small hole into the trunk of a sugar maple tree. Next, they tap a little spout into the hole. Clear sap drips out of the spout into a bucket or through a tube. The sap tastes only a tiny bit sweet. Then the farmers boil the sap for many hours. The water turns to steam and floats away, and the sap becomes thick, golden syrup. It takes about forty buckets of sap to make just one bucket of syrup.',
+ d:['When does the sap begin to flow?','in late winter','in the middle of summer','in the fall, when leaves drop'], s:['Drill a small hole in the tree.','Collect the sap in a bucket.','Boil the sap until it is thick.'],
+ m:['Farmers collect sap from maple trees and boil it into syrup.','Sap is a thin, watery juice that moves inside a tree.','Farmers squeeze maple leaves to get sweet, thick syrup.'],
+ i:['Why does it take so much sap to make a little syrup?','most of the sap is water that boils away','some of the sap spills out of the buckets','the farmers drink some of the sap',[1,8]], v:['flow','move along like a liquid','freeze into hard, cold ice','stay in one place'],
+ u:['In late winter, farmers tap maple trees, collect the watery sap, and boil it for hours until it is thick syrup.','Sap is a thin, watery juice inside a tree, and it starts to flow in late winter when the nights are still freezing.','In late winter, farmers tap maple trees and collect sap that is already thick, sweet syrup, ready to pour.']},
+{t:'The Bread That Had to Wait', g:'story', x:'Ilse and her dad were baking bread on Saturday morning. They mixed flour, water, salt, and yeast in a big bowl. Ilse pushed and folded the sticky dough until her arms were tired. Then Dad covered the bowl with a towel. “Now we wait two hours,” he said. Two hours! Ilse lifted the towel to peek every few minutes. The dough looked just the same. So Dad gave her a job. She put a strip of tape on the bowl to mark how high the dough was. Then they went outside to rake leaves. When they came back, the dough had puffed up far above the tape. That afternoon, the whole house smelled warm and delicious.',
+ d:['What did Ilse use to mark the dough?','a strip of tape','a pencil line','a wooden spoon'], s:['Ilse pushed and folded the dough.','Ilse marked the bowl with tape.','The dough puffed up above the tape.'],
+ m:['Ilse learns to wait while her bread dough rises.','Ilse and her dad rake leaves outside on Saturday.','Ilse bakes a loaf of bread all by herself.'],
+ i:['Why did Dad give Ilse a job?','to help her wait without peeking','because the dough needed more salt','so the bread would bake faster',[6,8]], v:['puffed','grew bigger and rounder','fell flat and got thin','turned dark brown'],
+ u:['Ilse and Dad made bread dough, Ilse learned to wait while it rose, and that afternoon the house smelled of bread.','Ilse and Dad mixed flour, water, salt, and yeast, and Ilse folded the sticky dough until her arms were tired.','Ilse and Dad made bread dough, but Ilse kept peeking under the towel, so the dough did not rise and they had no bread.']},
+{t:'Fireflies', g:'info', x:'On summer evenings, you may see tiny lights blinking over the grass. These are fireflies. Even though they are called flies, fireflies are really a kind of beetle. A firefly makes light in the back part of its body. The light comes from special chemicals mixing inside it. It is a cool light, so it does not burn the firefly. Fireflies flash to find each other. Each kind of firefly has its own pattern, such as two quick blinks and then a pause. A firefly watches for flashes that match its own kind. Then it flashes back. Even young fireflies living in the soil can glow.',
+ d:['What kind of insect is a firefly?','a beetle','a true fly','a moth'], s:null,
+ m:['Fireflies make their own light and use it to find each other.','Young fireflies live in the soil, and they can glow too.','Fireflies use their hot lights to keep warm at night.'],
+ i:['A firefly sees a flash pattern that is not like its own. What will it most likely do?','not flash back','flash back right away','fly down into the soil',[7,8,9]], v:['pattern','a way that repeats','a bright color of light','a kind of bug'],
+ u:['Fireflies are beetles that make cool light and flash special patterns to find their own kind.','Fireflies blink over the grass on summer evenings, but they are really a kind of beetle.','Fireflies are flies that make hot light, and they flash it at night to scare away hungry birds and bats.']},
+{t:'How a Letter Travels', g:'how', x:'Have you ever wondered how a letter gets from your home to a friend far away? First, you write your letter and put it in an envelope. On the front, you write your friend’s name and address. In the corner, you stick a stamp, which pays for the trip. Next, you drop the letter into a mailbox. A mail carrier picks it up and brings it to a big building full of machines. The machines read the address and sort the letter with others going to the same place. Then trucks or airplanes carry the letter across the country. Finally, a mail carrier in your friend’s town puts it in your friend’s mailbox.',
+ d:['What does a stamp do?','pays for the letter’s trip','tells where the letter goes','keeps the envelope closed'], s:['Put a stamp on the envelope.','Machines sort the letter.','A mail carrier delivers it.'],
+ m:['A letter goes through many steps to reach a friend.','Machines read addresses and sort the letters.','People drive their own letters to their friends’ homes.'],
+ i:['What might happen to a letter with no address on it?','no one would know where to send it','it would travel faster on an airplane','it would need two stamps instead of one',[6]], v:['sort','put into groups','write down neatly','throw away'],
+ u:['You address and stamp a letter, mail it, machines sort it, trucks or planes carry it, and a carrier delivers it.','You write a letter, put it in an envelope, write the address on the front, and stick a stamp in the corner.','You address and stamp a letter, and then one mail carrier drives it all the way across the country to your friend.']},
+{t:'Thunder and Lightning', g:'info', x:'Lightning is a giant spark of electricity. It can jump inside a storm cloud or between a cloud and the ground. A bolt of lightning heats the air around it in less than a second. The air gets even hotter than the outside of the sun! The hot air spreads out so fast that it makes a loud boom. That boom is thunder. Light travels much faster than sound. That is why you see the flash first and hear the thunder after it. The farther away a storm is, the longer you wait to hear the thunder. If you can hear thunder, lightning is close enough to be dangerous, so go inside.',
+ d:['What makes the boom of thunder?','hot air spreading out fast','clouds crashing together','rain hitting the ground'], s:null,
+ m:['Lightning heats the air, and that makes thunder.','The air near lightning gets hotter than the sun.','Thunder happens first, and then lightning follows.'],
+ i:['You see a flash and hear thunder at the same moment. What does that tell you?','the lightning is very close','the storm is very far away','the storm is almost over now',[6,8]], v:['bolt','a flash of lightning','a kind of loud boom','a dark storm cloud'],
+ u:['Lightning heats the air so fast that it booms as thunder, which you hear after the flash, and thunder means go inside.','Lightning is a giant spark of electricity that can jump inside a storm cloud or between a cloud and the ground.','Thunder makes lightning by shaking the clouds so hard that they spark and flash across the sky.']},
+{t:'How Magnets Work', g:'info', x:'A magnet can pull some things toward it without even touching them. Magnets pull on things made of iron or steel, like paper clips and nails. They do not pull on paper, wood, plastic, or glass. Every magnet has two ends, called the north pole and the south pole. If you hold the north pole of one magnet near the south pole of another, they snap together. But if you push two north poles toward each other, they push apart! A magnet’s pull can even pass through some things. That is why a magnet can hold a drawing on the fridge. Earth acts like a giant magnet, too. That is how a compass works.',
+ d:['What happens when you push two north poles toward each other?','they push apart','they snap together','nothing happens'], s:null,
+ m:['Magnets pull on some metals and have two poles.','A magnet can hold a drawing on the fridge.','Magnets pull on everything, even paper and wood.'],
+ i:['Will a magnet pull on a paper clip that is under a sheet of paper?','yes, its pull passes through paper','no, magnets do not pull paper clips','no, the paper pushes the magnet away',[1,6,7]], v:['poles','the two ends of a magnet','tall sticks in the ground','pieces of iron or steel'],
+ u:['Magnets pull on iron and steel, have poles that snap together or push apart, and can pull through some things.','Magnets pull on things made of iron or steel, like paper clips and nails, but they do not pull on paper or wood.','Magnets pull on all kinds of things, even wood and glass, and two north poles snap tightly together.']},
+{t:'Cactus Plants', g:'info', x:'A cactus is a plant that can live in the desert, where it may not rain for months. Its thick stem works like a water tank. When rain finally comes, the stem swells up as it fills with water. A cactus has roots that spread out wide, close to the top of the ground. That way they can soak up rain quickly before the hot sun dries it. Most plants have flat, green leaves, but a cactus has sharp spines instead. Spines lose much less water than leaves do. They also keep thirsty animals from taking a bite. A giant saguaro cactus can grow taller than a house and live for more than one hundred years.',
+ d:['What does a cactus have instead of flat, green leaves?','sharp spines','thick roots','big flowers'], s:null,
+ m:['A cactus has special parts that help it live in the desert.','A saguaro cactus can grow taller than a house and live a long time.','A cactus needs lots of rain every day to stay alive.'],
+ i:['Why would a thirsty desert animal try to bite a cactus?','its stem is full of stored water','its spines taste sweet and juicy','its roots are close to the ground',[1,7]], v:['swells','gets bigger and rounder','dries up and gets smaller','turns bright green'],
+ u:['A cactus stores water in its stem, catches rain with wide roots, and has spines that save water and keep it safe.','A cactus lives in the desert, where it may not rain for months, and its thick stem works like a water tank.','A cactus stores water in its flat, green leaves and sends its long roots deep down under the ground to find water.']}
+];
+window.V98_PASSAGES = window.V98_PASSAGES || [];
+const have2 = new Set(window.V98_PASSAGES.map(p => p.t));
+MORE2.forEach(p => { if(!have2.has(p.t)) window.V98_PASSAGES.push(p); });
+})();
+(function(){
+const S = window.V98_SPLIT;
+if(!window.V100_PASSAGES || typeof S !== 'function') return;
+const MORE = [
+{t:'Signs for Greta', g:'story', lv:4, x:'Every July, Tobias’s family gathered at his grandparents’ farm for a reunion. Tobias always looked forward to seeing his cousin Greta, who was nine, just like him. Greta was deaf, and she talked with her hands in American Sign Language. Last summer, Tobias had only been able to wave and smile. They had spent most of the reunion sitting side by side, and the silence between them felt as wide as the cornfield. This year, Tobias wanted things to be different. In March, he found free video lessons online and practiced signs every night after dinner. He learned the alphabet, then words like friend, swim, and hungry. His fingers felt stiff and clumsy at first, and he mixed up the signs for mother and father more than once. His little sister giggled whenever he practiced. But he kept at it. When the car pulled up to the farmhouse, Greta was waiting on the porch. Tobias took a breath and slowly signed, “Hi, Greta. Do you want to swim?” Greta’s eyes went wide. Then she laughed and signed back so quickly that Tobias had to ask her to slow down. She did, spelling out each word. They spent the afternoon at the pond, and by dinner Greta was teaching him new signs, including one for slowpoke. Tobias decided it was his favorite sign of all.',
+ m:['Tobias learns sign language so he can talk with his cousin.','Tobias mixes up the signs for mother and father more than once.','Greta teaches Tobias how to swim in the farm pond.'],
+ d:['Where did Tobias find lessons to learn signs?','in free videos online','from his little sister','in a class at his school'],
+ i:['Why did Greta’s eyes go wide when Tobias signed to her?','she was surprised that he had learned to sign','she could not understand any of his signs','she was afraid of swimming in the deep pond',['Last summer, Tobias had only been able to wave and smile.','Greta’s eyes went wide.']],
+ v:['clumsy','moving in an awkward way','very strong and fast','cold and wet from the pond'],
+ u:['Tobias practiced sign language for months, surprised his deaf cousin Greta at the reunion, and spent the day signing and learning with her.','Tobias could only wave and smile at Greta last summer, so in March he found free videos online and practiced signing every night after dinner.','Tobias practiced sign language for months, but at the reunion Greta signed too fast for him, so they spent the whole day apart.'],
+ th:['Making an effort to reach others builds friendship.','Learning something new is easy if you really try.','It is best to wait for others to make the first move.'],
+ ct:['Which word best describes Tobias?','determined','unfriendly','careless',['practiced signs every night after dinner','But he kept at it.']],
+ fl:['the silence between them felt as wide as the cornfield','there was a big, lonely gap between them','they sat far apart from each other in the cornfield','the cornfield was very quiet that day'],
+ fd:['felt as wide as the cornfield','simile',['hyperbole']]},
+{t:'The Copied Poster', g:'story', lv:4, x:'The town library was holding a contest to choose its summer reading poster, and Idris had an idea he loved. He drew a huge blue whale swimming through an ocean of books, with pages spraying out of its blowhole. At lunch, he showed the sketch to his best friend, Benji. Two days later, the entries went up on the library wall. Right next to Idris’s whale was Benji’s poster: a gray shark swimming through an ocean of books. Seeing it felt like stepping on a tack. He wanted to rip the shark off the wall and tell everyone that Benji was a copycat. Instead, he went home and stewed about it all evening. His older sister, Salma, listened and then asked one question: had he talked to Benji yet? The next morning, Idris found Benji by the bike rack and told him how it had felt to see the shark. Benji stared at his shoes. He admitted that Idris’s idea had been stuck in his head. He said he was sorry and asked the librarian to take his poster down. That weekend, Benji made a new one, a rocket built from library cards blasting toward the moon. Neither boy won the contest. Still, Idris thought the rocket was the best poster on the wall, and he told Benji so.',
+ m:['Idris handles a friend copying his idea by talking it out.','Idris draws a whale swimming through an ocean of books.','Idris and Benji work together to win the poster contest.'],
+ d:['What did Benji make for his second poster?','a rocket built from library cards','a whale swimming through books','a shark made of shiny paper'],
+ i:['Why did Benji stare at his shoes?','he felt ashamed of what he had done','he was looking for his bike lock','he did not hear what Idris had said',['Benji stared at his shoes.','He said he was sorry']],
+ v:['stewed','kept thinking angry thoughts','cooked a big pot of dinner','slept very deeply all night long'],
+ u:['Benji copied Idris’s poster idea, but Idris talked to him honestly, Benji apologized and made his own poster, and they stayed friends.','Idris drew a whale for the library contest and showed it to Benji, and then Benji hung up a shark poster that looked just like it.','Benji copied Idris’s poster idea, so Idris told the librarian, and Benji was not allowed to enter the library’s summer poster contest at all.'],
+ th:['Talking honestly can mend a hurt friendship.','Winning a contest matters more than anything.','Keep your best ideas a secret from friends.'],
+ ct:['How does Idris handle his anger?','he talks to Benji instead of yelling','he rips the shark poster off the wall','he tells everyone that Benji copied him',['Instead, he went home and stewed','told him how it had felt to see the shark']],
+ fl:['felt like stepping on a tack','gave him a sharp, sudden hurt','made him trip and fall down','made his foot start to bleed a little'],
+ fd:['felt like stepping on a tack','simile']},
+{t:'The Climbing Wall', g:'story', lv:4, x:'All summer, Anjali had watched other kids scramble up the climbing wall at the recreation center and ring the bell at the top. She always stopped at the third handhold. From below, the top of the wall looked as far away as the moon. To join the center’s adventure camp in August, every camper had to climb up and ring the bell once. Anjali’s coach, Ms. Ferreira, did not tell her to stop being scared. Instead, she made a plan. First, Anjali practiced leaning back in her harness while standing on the mat, so she could feel the rope hold her weight. Next, she learned to rest by straightening her arms and hanging like a coat on a hook instead of clinging to the wall. Each week they clipped a small red flag to a handhold, a little higher than the last. Some days Anjali’s legs shook so hard that she asked to come down right away. One day she cried and went home early. On the last Friday in July, Anjali clipped into the rope and looked up. She passed the first red flag, then the second, then the highest one. Then Anjali reached up and slapped the bell, and the whole gym clapped as the clang rang out over everyone’s heads.',
+ m:['Anjali slowly overcomes her fear of climbing high.','Anjali practices leaning back in her harness on the mat.','Anjali gives up on the climb and stays near the bottom.'],
+ d:['What did every camper have to do to join the camp?','climb up and ring the bell once','climb the wall without a harness','race another camper to the very top'],
+ i:['Why did Ms. Ferreira move Anjali’s goal up only a little each week?','so Anjali could build her courage step by step','because the wall was too short to climb quickly','so the other campers could use the top of the wall',['did not tell her to stop being scared','Each week they clipped a small red flag']],
+ v:['clinging','holding on very tightly','letting go all at once','climbing up very fast'],
+ u:['Afraid of heights, Anjali practiced step by step with her coach all summer and finally climbed up to ring the bell.','Anjali stopped at the third handhold all summer while the other kids climbed the wall and rang the bell at the top.','Afraid of heights, Anjali practiced with her coach, but she cried, went home, and did not try the climb for camp.'],
+ th:['Big fears can be faced one small step at a time.','The best way to learn something is to jump right in.','Good climbers are born, not made.'],
+ ct:['Which word best describes Anjali?','persistent','careless','overconfident',['Each week they clipped a small red flag','One day she cried and went home early.','Anjali clipped into the rope and looked up.']],
+ fl:['as far away as the moon','it seemed very, very high','it was up in outer space','it was hard to see in the dark'],
+ fd:['like a coat on a hook','simile']},
+{t:'The Yard Sale Rabbit', g:'story', lv:4, x:'Callum’s family was moving to a smaller apartment across town, so they held a yard sale to get rid of things they did not need. Callum’s job was to sell his old toys. He lined them up on a blanket: trucks, board games, and a stuffed rabbit named Pickles with one floppy ear. He had not played with Pickles in years. Still, when he set the rabbit down, his throat felt tight. Most of the morning, people bought the trucks and the games. Callum counted his coins and felt proud. Then a little girl in a yellow raincoat walked up with her grandfather. She spotted Pickles, and her eyes lit up like birthday candles. She hugged the rabbit and asked how much it cost. Callum almost said it was not for sale. He looked at the floppy ear, worn thin from years of being carried, and remembered how the rabbit had gone everywhere with him when he was small. Then he looked at the girl’s face. Callum told her grandfather it was free. The girl skipped away, whispering to Pickles the whole time. That night, in his half-empty room, Callum missed the rabbit a little. But he kept picturing the yellow raincoat bouncing down the street, and he found that he was smiling.',
+ m:['Callum gives his old stuffed rabbit to a girl who loves it.','Callum sells his trucks and board games at the yard sale.','Callum decides to keep his old rabbit for the new apartment.'],
+ d:['Why did Callum’s family hold a yard sale?','they were moving to a smaller apartment','they wanted money to buy a brand-new car','his grandfather asked them to'],
+ i:['Why did Callum almost say the rabbit was not for sale?','he still had special memories of the rabbit','he hoped the girl would offer more money','the rabbit’s ear was too worn out to sell',['remembered how the rabbit had gone everywhere with him']],
+ v:['worn','thin from being used a lot','brand-new and very shiny','wet from the rain'],
+ u:['At his family’s moving sale, Callum gave his old rabbit to a delighted girl, and though he missed it, he felt happy.','Callum’s family was moving, so he lined up his old toys on a blanket and sold trucks and games all morning.','At his family’s moving sale, Callum sold his old rabbit to a girl for a lot of money and bought a new toy.'],
+ th:['Giving something away can bring its own joy.','Old toys are worth keeping for the memories.','Selling things is a good way to earn money.'],
+ ct:['How do Callum’s feelings about giving away Pickles change?','he is sad at first, then glad he gave it away','he is excited at first, then angry about it','he does not care at first, then cries all night',['his throat felt tight','he found that he was smiling']],
+ fl:['his throat felt tight','he felt sad, as if he might cry','he had caught a bad cold','his shirt collar was too small'],
+ fd:['her eyes lit up like birthday candles','simile',['metaphor']]},
+{t:'The Cafeteria Interview', g:'story', lv:4, x:'For the school newspaper, each student in Beatriz’s class had to interview someone at school. Her friends chose the principal and the soccer coach. Beatriz chose Mrs. Adeyemi, the head cook in the cafeteria, mostly because no one else had. She expected the interview to take five minutes. What could anyone say about lunch? Mrs. Adeyemi met her at a table after the lunch rush, still wearing her hairnet. Beatriz asked the first question in her notebook: how long had she worked at the school? Twenty-two years, Mrs. Adeyemi said. Then she began to talk. She had grown up in Lagos, Nigeria, where she cooked for her seven younger brothers and sisters. She arrived at school at six each morning to make four hundred lunches. She remembered which students could not eat peanuts, which ones hated peas, and which ones needed an extra roll because they had skipped breakfast. Beatriz’s pencil flew across the page. The five-minute interview lasted forty minutes. Beatriz titled her article “The Woman Who Knows Us All.” After it was printed, students began thanking Mrs. Adeyemi in the lunch line. Beatriz noticed that the cook seemed to stand a little taller.',
+ m:['Beatriz discovers that the school cook has a surprising story.','Mrs. Adeyemi grew up in Lagos, Nigeria, cooking for her family.','Beatriz interviews the principal for the school newspaper.'],
+ d:['How many lunches did Mrs. Adeyemi make each day?','four hundred','twenty-two','seven hundred'],
+ i:['Why did Mrs. Adeyemi seem to stand a little taller?','she felt proud that students noticed her work','she had taken off her hairnet after lunch','she had just been chosen as the new principal',['students began thanking Mrs. Adeyemi in the lunch line']],
+ v:['rush','a busy time when people hurry','a long, quiet break in the day','a kind of hot school lunch'],
+ u:['Beatriz interviewed the school cook, learned how much she knew and did for students, and her article led students to thank the cook.','Beatriz chose to interview the school cook mostly because no one else had, and she expected the interview to take only five minutes.','Beatriz interviewed the school cook, but the cook said very little, so Beatriz wrote her article about the soccer coach instead.'],
+ th:['The people who help us every day deserve thanks.','The best interviews are short and to the point.','School newspapers should write about the leaders.'],
+ ct:['How do Beatriz’s feelings about the interview change?','she expects it to be dull, then she is fascinated','she is excited at first, then she gets bored','she is nervous at first, then she feels angry',['She expected the interview to take five minutes.','Beatriz’s pencil flew across the page.']],
+ fl:['Beatriz’s pencil flew across the page','Beatriz wrote very quickly','Beatriz threw her pencil','Beatriz’s pencil broke in half']},
+{t:'How Glaciers Shape the Land', g:'info', lv:4, x:'A glacier is a huge mass of ice that moves slowly over land. Glaciers form in places where more snow falls in winter than melts in summer. Year after year, the snow piles up and presses down on the layers below until they turn into solid ice. When the ice becomes thick and heavy enough, gravity pulls it downhill, or it spreads outward under its own weight. Most glaciers move less than a few feet a day. As a glacier creeps along, it works like a giant bulldozer and a sheet of sandpaper at the same time. It scrapes up soil, rocks, and even boulders as big as houses and carries them along. Rocks frozen into the bottom of the glacier grind against the ground, carving long scratches into the solid rock below. Over thousands of years, a glacier moving through a river valley can carve it from a narrow V shape into a wide U shape. When a glacier melts back, it drops everything it carried. Long ridges of rock and gravel are left behind, and giant boulders may sit alone in a field far from where they started. Many lakes, including the Great Lakes, lie in basins that glaciers helped carve.',
+ m:['Glaciers form from snow and slowly reshape the land.','Some boulders carried by glaciers are as big as houses.','Glaciers melt quickly and flood the valleys below them.'],
+ d:['What shape does a glacier carve a river valley into?','a wide U shape','a narrow V shape','a deep, round bowl'],
+ i:['A huge boulder sits alone in a flat field with no cliffs nearby. What most likely put it there?','a glacier that carried it and then melted','a river that rolled it there during a flood','a farmer who dragged it there long ago',['scrapes up soil, rocks, and even boulders','giant boulders may sit alone in a field far from where they started']],
+ v:['grind','rub hard against something','melt slowly into water','float along on top of the water'],
+ u:['Glaciers form from piled-up snow, creep along scraping up rock, carve valleys, and leave rocks and lakes behind when they melt.','A glacier forms in places where more snow falls than melts, and the snow presses down on the lower layers until they turn to ice.','Glaciers form from piled-up snow and slide quickly into the ocean, where they melt and make the sea rise higher every year.'],
+ ts:['cause and effect','compare and contrast','problem and solution'],
+ ap:['to explain how glaciers form and change the land','to persuade readers to go and visit a glacier','to tell about a scientist who studies ice']},
+{t:'The Pony Express', g:'info', lv:4, x:'In 1860, a letter from the eastern United States could take weeks or even months to reach California by ship or stagecoach. A company decided to try something faster. It created the Pony Express, a relay of riders on horseback who carried mail nearly 2,000 miles between St. Joseph, Missouri, and Sacramento, California. The company set up more than 150 stations along the route, often about ten to fifteen miles apart. At each station, a rider swapped his tired horse for a fresh one in about two minutes and galloped on. After riding around 75 to 100 miles, he handed the mail pouch to the next rider. The riders were mostly young, lightweight men, because a lighter load let the horses run faster. They rode through deserts, over mountains, in snowstorms, and in the dark of night. Working day and night, the relay could carry a letter across the West in about ten days. The Pony Express became famous, but it did not last long. In October 1861, the first telegraph line across the country was finished. A telegraph could send a message in minutes along an electric wire. Just two days later, the Pony Express announced that it would close. It had run for only about eighteen months.',
+ m:['The Pony Express carried mail fast but was soon replaced.','Pony Express riders swapped horses in about two minutes.','The Pony Express carried mail by ship all the way to California.'],
+ d:['About how far apart were many of the stations?','ten to fifteen miles','about seventy-five miles','two thousand miles'],
+ i:['Why did the Pony Express close so soon after the telegraph was finished?','the telegraph sent messages much faster','the riders had grown too old to keep riding','the horses were needed to build more wires',['A telegraph could send a message in minutes','Just two days later, the Pony Express announced']],
+ v:['relay','a team that passes something along','a very long, dangerous trip on horseback','a kind of small, fast horse from the West'],
+ u:['The Pony Express used relay riders and fresh horses to carry mail west in about ten days, but the telegraph ended it after eighteen months.','In 1860, mail to California took weeks or months, so a company started the Pony Express and set up more than 150 stations.','The Pony Express used relay riders to carry mail west in about ten days, and it kept running for many years until trains replaced it.'],
+ ts:['sequence (time order)','compare and contrast','opinion and reasons'],
+ ap:['to tell how the Pony Express worked and ended','to persuade readers to learn how to ride horses','to describe what life was like in Sacramento']},
+{t:'Beavers at Work', g:'info', lv:4, x:'Few animals change the land around them as much as beavers do. A beaver’s front teeth are orange because they contain iron, which makes them extra strong. The teeth never stop growing, so beavers must gnaw often to keep them from getting too long. With those teeth, a beaver can cut down a small tree in a single night. Beavers use the trees to build dams across streams. They weave branches together and pack the gaps with mud and stones. Water backs up behind the dam and forms a pond. In the middle of the pond, beavers build a home called a lodge, a dome of sticks and mud with entrances under the water. Because the doorways are below the surface, foxes, coyotes, and other predators cannot easily follow the beavers inside. Beaver ponds help many other living things, too. Fish, frogs, ducks, and insects make their homes in the still water. The ponds slow down floods and hold water during dry seasons, keeping nearby land green. Dams can also cause problems when they flood roads or farm fields. Still, many scientists call beavers “ecosystem engineers” because their work shapes whole neighborhoods of plants and animals.',
+ m:['Beavers build dams and lodges that reshape the land for others.','A beaver’s front teeth are orange because they contain iron.','Beavers cause floods that drive other animals away from streams.'],
+ d:['Why are a beaver’s front teeth orange?','they contain iron','they are stained by mud','they are very old'],
+ i:['Why do beavers build a dam before they build a lodge?','the lodge needs a deep pond around it','the dam gives them wood to eat all winter','the lodge is made from pieces of the dam',['Water backs up behind the dam and forms a pond.','In the middle of the pond, beavers build a home','Because the doorways are below the surface']],
+ v:['gnaw','chew on something again and again','swim deep down under the water','build a home of sticks and mud'],
+ u:['Beavers cut trees with strong teeth to build dams and lodges, and their ponds help many living things, though they can flood land.','Beavers have strong orange teeth that keep growing, so they must gnaw on wood again and again to keep their front teeth from getting too long.','Beavers cut trees with strong teeth to build dams, and their ponds dry out the streams, so fish and frogs must move away.'],
+ ts:['description','sequence (time order)','compare and contrast'],
+ ap:['to explain how beavers build and why their work matters','to persuade people to trap the beavers that flood roads','to tell the story of one beaver family’s year']},
+{t:'Frost Night', g:'story', lv:5, x:'Henrik had always thought of his grandmother’s apple orchard as a sleepy place. Then, one April evening, the radio warned that the temperature would drop below freezing before dawn. The trees had just burst into blossom, and Grandma Liv said a hard frost could kill the flowers, which would mean no apples in the fall. To Henrik’s astonishment, her plan was to spray the trees with water all night. He argued that the water would turn to ice and make things worse. Grandma Liv only handed him work gloves. “Watch and see,” she said. As they worked, she explained that freezing water gives off a little heat. As long as the sprinklers kept running, the thin coat of ice would hold each blossom close to the freezing point instead of letting it grow colder. All night they checked the sprinklers, clearing clogged nozzles with stiff fingers. By three in the morning, the orchard glittered under their flashlights like a forest made of glass. Henrik was certain the blossoms inside the ice were ruined. At sunrise, after the air warmed and the ice melted away, Grandma Liv cut open a flower. Its center was still green, not the brown of a frozen blossom. Henrik stared at it for a long moment. Then he asked her to teach him the rest of what she knew.',
+ m:['Henrik learns how his grandmother saves the blossoms from frost.','Henrik clears clogged sprinkler nozzles with stiff fingers.','Henrik and his grandmother pick apples on a cold April night.'],
+ d:['What did the radio warn about?','temperatures dropping below freezing','strong winds that could knock down trees','a heavy rainstorm before dawn'],
+ i:['Why did Henrik stare at the flower for a long moment?','he was surprised that the plan had worked','he was sad that the flower had been cut','he was too tired to think of anything to say',['Henrik was certain the blossoms inside the ice were ruined.','Its center was still green']],
+ v:['astonishment','great surprise','deep sadness','calm agreement'],
+ u:['When frost threatened the blossoms, Henrik doubted Grandma Liv’s plan to spray them, but the ice kept them alive and he wanted to learn more.','The radio warned of freezing weather, and Grandma Liv said a hard frost could kill the new blossoms, so there would be no apples in the fall.','When frost threatened the blossoms, Grandma Liv sprayed them with water all night, but the ice froze them and the whole apple crop was lost.'],
+ th:['What seems wrong at first may turn out to be right.','It is wise to avoid risky plans on a farm.','Young people often know more than their elders do.'],
+ ct:['How does Henrik change by the end?','he goes from doubting his grandmother to respecting her','he goes from curious about the orchard to bored by it','he goes from cheerful to angry with his grandmother',['He argued that the water would turn to ice','asked her to teach him the rest of what she knew']],
+ fl:['The trees had just burst into blossom','the trees had suddenly opened many flowers','the trees had broken apart in a storm','the trees had dropped all their flowers'],
+ fd:['like a forest made of glass','simile']},
+{t:'The Debate Partner', g:'story', lv:5, x:'Kenji groaned when Ms. Achebe read the debate pairs aloud. He had been matched with Dahlia, who talked more than anyone in the fifth grade and, in Kenji’s opinion, listened less. They had to argue for a new dog park in town. At their first meeting, Dahlia’s ideas poured out like water from a broken faucet, and she filled three pages before Kenji finished one sentence. Each time he started to speak, she jumped in. By the end of the week, Kenji had stopped trying. He sat with his arms folded while she practiced, and he privately hoped they would lose so she would learn a lesson. Then, two days before the debate, Dahlia showed up at his house with her notes. Her brother had pointed out that every argument was about why dogs deserved a park. None of them answered the obvious question: who would pay for it? Dahlia admitted that she did not know how to fix it. Kenji did. He had read the town budget online and found money set aside for unused park land. He had not mentioned it because no one had asked. This time, Dahlia listened. On debate day, she opened with the dogs, and Kenji closed with the money. They won by one vote. Afterward, Dahlia said she had learned something, and Kenji realized, a little uncomfortably, that he had too.',
+ m:['Two mismatched debate partners learn to listen to each other.','Dahlia fills three pages with ideas at the first meeting.','Kenji asks Ms. Achebe to give him a different debate partner.'],
+ d:['What did Kenji find in the town budget?','money set aside for unused park land','a plan to build a new parking lot','a rule against dogs in the town parks'],
+ i:['Why did Dahlia come to Kenji’s house with her notes?','she needed help with a weak spot in their argument','she wanted to practice her opening speech for him','she had decided to argue for the other side instead',['None of them answered the obvious question','Dahlia admitted that she did not know how to fix it.']],
+ v:['privately','secretly, without telling anyone','loudly, so everyone could hear','kindly, to help someone else'],
+ u:['Kenji gave up on his pushy partner, Dahlia, until she needed his budget research; once they listened to each other, they won the debate.','Kenji was paired with Dahlia for a debate about a dog park, and she talked so much that he had stopped trying by the end of the first week.','Kenji gave up on his pushy partner, Dahlia, so she argued about the dog park all by herself, and they lost the debate by one vote.'],
+ th:['A team works best when partners listen and speak up.','The loudest person usually has the best ideas.','It is often better to work alone than in a pair.'],
+ ct:['What does Kenji realize at the end?','his own silence had hurt the team too','Dahlia had done all of the real work','he should have asked for a new partner',['He had not mentioned it because no one had asked.','that he had too']],
+ fl:['Dahlia’s ideas poured out like water from a broken faucet','her ideas came out fast and without stopping','her ideas were wet, messy, and very hard to read','her ideas were all about how to fix pipes'],
+ fd:['like water from a broken faucet','simile',['hyperbole']]},
+{t:'The Back Door', g:'story', lv:5, x:'Every Saturday morning, Aurelio and his best friend, Tovah, bought cinnamon rolls at Mendoza’s Bakery. Tovah used a wheelchair, and the bakery had two steep steps at the front door. So Aurelio always went inside alone, and the two of them ate on the curb. He had never given it much thought. It was just how things were. Then one drizzly Saturday, as they huddled under the awning, Tovah said quietly that she had never once seen the inside. She had only heard him describe the glass case full of cakes. The words stuck in Aurelio’s mind like a splinter. That afternoon, he measured the steps with his father’s tape measure. Together they were fourteen inches high. He read online that a safe ramp should rise only one inch for every foot of length, which meant the bakery would need a ramp fourteen feet long. It would stretch halfway across the sidewalk. For two days, Aurelio felt stuck. Finally, he went to Mr. Mendoza and explained the problem. The baker rubbed his chin. The back door, he said, opened onto the alley, and the ground there was completely level. It had been blocked by flour sacks for years. By the next Saturday, the hallway was cleared, and a bell hung by the back door. Tovah rolled inside, stopped in front of the glass case, and took a long time choosing.',
+ m:['Aurelio finds a way for his friend to get into the bakery.','Aurelio measures the bakery steps with a tape measure.','Aurelio asks the town to build a long ramp at the front of the bakery.'],
+ d:['How high were the two steps together?','fourteen inches','fourteen feet','about two and a half feet'],
+ i:['Why did Tovah take a long time choosing?','she was finally seeing the cakes for herself','she did not like any of the cinnamon rolls','she was waiting for Aurelio to pay for her rolls',['she had never once seen the inside','stopped in front of the glass case']],
+ v:['huddled','crowded close together','ran away from each other quickly','sat far apart'],
+ u:['After Tovah said she had never seen inside the bakery, Aurelio researched ramps and talked to the baker, who opened the back door for her.','Aurelio bought the rolls alone each week while Tovah waited outside, and one rainy day she said she had not once seen inside the bakery.','After Tovah said she had not seen inside the bakery, Aurelio got the town to build a fourteen-foot ramp across the front sidewalk for her.'],
+ th:['Noticing a problem is the first step to fixing it.','It is best to accept things just the way they are.','Only experts can solve problems for a town.'],
+ ct:['Which word best describes Aurelio?','resourceful','careless','self-centered',['he measured the steps with his father’s tape measure','he went to Mr. Mendoza and explained the problem']],
+ fl:['The words stuck in Aurelio’s mind like a splinter','the words kept bothering him','the words hurt his hand','he forgot the words right away'],
+ fd:['like a splinter','simile']},
+{t:'The Umpire’s Call', g:'story', lv:5, x:'When the league needed a volunteer umpire for the eight-year-olds’ baseball games, Esperanza raised her hand. She was twelve, she knew every rule, and she liked the idea of being in charge. What she had not thought about was that her cousin Nico played for the Hornets. For five innings, the job was easy. Then, in the last inning, with the score tied, Nico raced toward home plate like a runaway train. The throw came in, and he slid in a cloud of dust just as the catcher swung his glove down. Esperanza saw the glove touch Nico’s leg a split second before his foot touched the plate. Her heart was pounding, but she made the call. “Out!” The Hornets’ side of the field exploded. Parents groaned, and Esperanza’s own aunt shouted from the bleachers that she needed glasses. Nico stayed on the ground with his face buried in his arm. The Hornets’ coach jogged over and asked if she was sure. Esperanza’s mouth was dry. It would have been so easy to change her mind. She said yes. The game ended in a tie, and the ride home was the quietest of her life. But that night, Nico knocked on her door. He said he had felt the tag and knew he was out. Then he asked if she would umpire his game next week too.',
+ m:['Esperanza makes a fair call against her cousin under pressure.','Esperanza is twelve and knows every rule of baseball.','Esperanza changes her call so that her cousin’s team can win the game.'],
+ d:['What did Esperanza’s aunt shout from the bleachers?','that Esperanza needed glasses','that Nico had been safe at home plate','that the game should end'],
+ i:['Why did Nico ask Esperanza to umpire next week too?','he trusted her to make honest calls','he hoped she would help his team win','he wanted to practice sliding with her',['He said he had felt the tag and knew he was out.']],
+ v:['bleachers','seats for people watching a game','the lines painted on a field','the bench where the players sit'],
+ u:['Esperanza called her cousin out at home despite angry fans and family, and that night Nico admitted he was out and asked her to umpire again.','Esperanza volunteered to umpire the eight-year-olds’ games, and the first five innings of her cousin’s game were easy for her.','Esperanza called her cousin out at home, and after the angry crowd yelled at her, she quit being an umpire for the rest of the baseball season.'],
+ th:['Being fair matters even when it makes people angry.','Family should come first when choosing sides.','Volunteering turns out to be harder than it looks.'],
+ ct:['Which word best describes Esperanza?','fair','sneaky','bossy',['Her heart was pounding, but she made the call.','She said yes.']],
+ fl:['The Hornets’ side of the field exploded','the Hornets’ fans got loud and upset','a firework went off behind the bleachers','the Hornets’ players ran off the field'],
+ fd:['like a runaway train','simile',['hyperbole']]},
+{t:'The Weather Notebook', g:'story', lv:5, x:'For his tenth birthday, Oskar got a small weather station: a thermometer, a rain gauge, and a barometer, which measures air pressure. He hung it on the fence, and every morning before school he wrote the readings in a notebook. His older sister teased him about his weather diary, but he did not stop. After a few months, he began to notice patterns. When the barometer dropped fast, rain or strong wind usually came within a day. In June, Uncle Jakob was planning the family reunion in the park, with a huge white tent, long tables, and balloons. The forecast on his phone showed sunshine all weekend. But on Friday evening, Oskar saw the barometer falling faster than he had ever recorded. He ran to show his uncle. Uncle Jakob chuckled and said his phone knew more than a gadget on a fence. Oskar did not argue. Instead, he opened the notebook to three pages where the same kind of drop had come before storms. Uncle Jakob stopped chuckling. He read the pages twice, then quietly reserved the park’s picnic shelter, just in case. On Saturday afternoon, clouds piled up like dark mountains, and a thunderstorm swept across town, flattening tents in the open field. The family ate dry under the shelter roof. Uncle Jakob raised his cup toward Oskar and called him the family forecaster.',
+ m:['Oskar’s weather records help his family avoid a storm.','Oskar’s sister teases him about his weather diary.','Oskar’s family reunion is ruined by a surprise storm.'],
+ d:['What does a barometer measure?','air pressure','rainfall','temperature'],
+ i:['Why did Uncle Jakob stop chuckling?','the notebook showed real evidence of storms','his phone forecast suddenly changed to rain','he saw dark clouds piling up over the park',['he opened the notebook to three pages','Uncle Jakob stopped chuckling.']],
+ v:['gauge','a tool that measures something','a kind of garden fence post','a tall white tent for parties'],
+ u:['Oskar kept careful weather records, used them to convince his uncle a storm was coming, and the family stayed dry at the reunion.','Oskar got a weather station for his tenth birthday and wrote the readings in a notebook every single morning before school.','Oskar kept weather records, but his uncle trusted the phone instead, so the storm flattened the tent and soaked the whole family.'],
+ th:['Careful observations can be worth trusting.','Adults usually know more about the weather.','It is rude to disagree with a grown-up.'],
+ ct:['Which word best describes Oskar?','observant','impatient','rude',['he began to notice patterns','he opened the notebook to three pages']],
+ fl:['clouds piled up like dark mountains','big, dark clouds gathered in the sky','mountains appeared behind the park','the clouds fell onto the ground'],
+ fd:['like dark mountains','simile']},
+{t:'Mangrove Forests', g:'info', lv:5, x:'Along warm, muddy coastlines near the equator grow forests unlike any others. Mangroves are trees that live where the land meets the sea, and their roots are flooded by salty water as the tide rises and falls. Most trees would die in such conditions, but mangroves have clever adaptations. Some filter salt out at their roots, while others push extra salt out through their leaves. Because the mud holds very little oxygen, many mangroves grow roots that arch above the water like stilts, or send up pencil-shaped roots that poke out of the mud to take in air. These tangled roots do much more than hold up the trees. They slow down waves and trap mud, which helps protect the shore from storms and erosion. Studies suggest that a wide belt of mangroves can greatly reduce the height of storm waves before they reach coastal towns. The roots also form a sheltered nursery where young fish, crabs, and shrimp can hide from predators until they are big enough for open water. Sadly, large areas of mangroves have been cleared over the past century for shrimp farms, buildings, and farmland. Many countries are now replanting them, and local people often help, because they have seen how much the forests protect their homes and their fishing.',
+ m:['Mangroves are special trees that protect coasts and sea life.','Some mangroves push extra salt out through their leaves.','Mangroves grow best in cold rivers that are far from the sea.'],
+ d:['Why do some mangrove roots poke up out of the mud?','to take in air','to catch fish','to store salt'],
+ i:['Why might a fishing village help replant mangroves?','more young fish would grow up to be caught later','the trees could be sold to nearby shrimp farms','the villagers need lots of wood to build boats',['form a sheltered nursery where young fish','protect their homes and their fishing']],
+ v:['erosion','the slow wearing away of land','a large storm out at sea','a kind of root that takes in air'],
+ u:['Mangroves survive salty, flooded coasts with special roots that protect shores and shelter young sea life, and many are being replanted.','Mangroves grow along warm, muddy coastlines near the equator, where salty water floods their roots each time the tide rises and falls.','Mangroves survive salty coasts with special roots, but they cause erosion, so many countries are now clearing them for shrimp farms.'],
+ ts:['description','sequence (time order)','compare and contrast'],
+ ap:['to explain how mangroves survive and why they matter','to persuade readers to start shrimp farms along the coast','to tell the history of one small coastal town']},
+{t:'The Invention of Braille', g:'info', lv:5, x:'In 1812, a three-year-old French boy named Louis Braille was playing in his father’s leather workshop when a sharp tool slipped and injured his eye. An infection spread to his other eye, and by age five he was completely blind. At ten, Louis won a place at the Royal Institute for Blind Youth in Paris. The school had a few books printed with large raised letters, but they were huge, heavy, and slow to read, because each curved letter took a long time to feel. When Louis was twelve, a former army captain named Charles Barbier visited the school. Barbier had invented a system of raised dots, sometimes called night writing, meant to be read by touch in the dark. Louis was excited, but he saw problems. Barbier’s symbols used up to twelve dots and stood for sounds, not letters, so they were too big to feel with one fingertip and could not show spelling or punctuation. Louis spent the next three years working on a better system. By age fifteen, he had created a code using cells of just six dots, arranged in two columns of three. Each cell was small enough to be read with a single touch. Blind students loved it, but France did not officially adopt it until 1854, two years after Louis died. Today, braille is used in many languages around the world.',
+ m:['Louis Braille turned an idea into a code blind people could read.','Barbier’s night writing used up to twelve dots for each sound.','Louis Braille learned to read the large raised letters very quickly.'],
+ d:['How many dots are in each braille cell?','six','twelve','three'],
+ i:['Why did it matter that a braille cell fit under one fingertip?','a reader could feel a whole symbol at once','the dots would not wear down so quickly','the books could be printed in many colors',['too big to feel with one fingertip','small enough to be read with a single touch']],
+ v:['adopt','officially accept for use','invent for the first time','sell to other countries'],
+ u:['After going blind as a child, Louis Braille improved Barbier’s dot system into a six-dot code that is now used around the world.','Louis Braille was hurt in his father’s workshop at age three, went blind, and started school in Paris when he was ten.','After going blind as a child, Louis Braille invented large raised letters that schools all across France adopted right away in 1824.'],
+ ts:['sequence (time order)','compare and contrast','opinion and reasons'],
+ ap:['to tell how Louis Braille created a code for blind readers','to persuade readers to learn to speak and read French','to explain how soldiers sent secret messages at night']},
+{t:'The Silk Road', g:'info', lv:5, x:'The Silk Road was not a single road, and it did not carry only silk. It was a huge network of trade routes that, for more than a thousand years, linked China with Central Asia, the Middle East, and the lands around the Mediterranean Sea. Its name comes from Chinese silk, a smooth, shimmering cloth so prized in Rome that only the wealthy could afford it. For centuries, the Chinese kept the method of making silk from silkworms a closely guarded secret. Few traders ever traveled the whole route. Instead, goods passed from merchant to merchant and city to city. Camel caravans crossed deserts such as the Taklamakan, where travelers faced sandstorms and searing heat, and they climbed high mountain passes. Oasis cities grew rich by offering water, food, and markets. Westward went silk, paper, tea, and porcelain. Eastward came glassware, horses, wool, and silver. Perhaps the most important cargo was invisible. Along with goods, travelers carried ideas, religions, languages, and inventions. Buddhism spread from India into China along these routes, and the art of papermaking spread west from China. Sadly, diseases traveled too, and many historians believe the plague known as the Black Death spread along trade routes in the 1300s. The Silk Road shows how trade can connect distant people in ways no one planned.',
+ m:['The Silk Road linked distant lands through trade in goods and ideas.','Oasis cities grew rich by selling water, food, and goods to traders.','The Silk Road was one long paved road that carried only Chinese silk.'],
+ d:['What did oasis cities offer travelers?','water, food, and markets','silk, paper, tea, and porcelain','horses and camels'],
+ i:['Why might the author call ideas the most important cargo?','ideas and beliefs changed lives long after trade','ideas were much easier to carry than heavy silk','traders sold ideas for more money than silk',['Buddhism spread from India into China','the art of papermaking spread west from China']],
+ v:['prized','valued very highly','given away as a prize','kept hidden from view'],
+ u:['The Silk Road was a network of routes where goods passed from trader to trader, spreading silk, ideas, religions, and even disease.','The Silk Road was named for Chinese silk, a smooth, shimmering cloth so prized in Rome that only the wealthy could afford to buy it.','The Silk Road was a single road where each trader carried silk all the way from China to Rome on the backs of camels.'],
+ ts:['description','sequence (steps in a process)','opinion and reasons'],
+ ap:['to explain what the Silk Road was and what it carried','to persuade readers to buy clothing made of Chinese silk','to tell the life story of one famous trader']}
+];
+/* later corrections go here, keyed by title, in the same shape as v109-passages.js */
+const FIX = {};
+MORE.forEach(p => { const f = FIX[p.t]; if(!f) return;
+  ['m','u','th','ap','ts'].forEach(k => { if(f[k]) p[k] = f[k]; });
+  ['v','fl'].forEach(k => { if(f[k]) p[k] = [p[k][0]].concat(f[k]); });
+  ['d','i','ct'].forEach(k => { if(f[k]) p[k] = [p[k][0]].concat(f[k], p[k].length > 4 ? [p[k][4]] : []); });
+});
+const have = new Set(window.V100_PASSAGES.map(p => p.t));
+MORE.forEach(p => {
+  if(have.has(p.t)) return;
+  const ss = S(p.x), k = Math.ceil(ss.length / 3);
+  p.x = [ss.slice(0, k), ss.slice(k, 2 * k), ss.slice(2 * k)].filter(a => a.length).map(a => a.join(' ')).join('\n\n');
+  const s2 = S(p.x);
+  ['i','ct'].forEach(f => { if(!p[f]) return; p[f][4] = [...new Set(p[f][4].map(x => typeof x === 'number' ? x : s2.findIndex(t => t.includes(x))))].filter(k => k >= 0).sort((a, b) => a - b); });
+  window.V100_PASSAGES.push(p);
+});
+})();
+
 /* =====================================================================
    V10.0 — reading for grades 3–5, rebuilt in the same style as 2nd grade (D-3..D-9):
    longer passages (165–210 words), two per sheet, questions on each, proof for inferences.
@@ -16742,18 +17044,14 @@ try{ initStages(); }catch(e){}
 window.V113_MATH = Object.values(A).concat(Object.values(B));
 })();
 
-/* Level notes from the weekly review (see v116-care.js). Each entry moves one named child once:
-   {id:'2027-01-08-arya-math', kid:'Arya', sub:'math', level:'D-5a', onlyIf:'D-5', note:'Weekly review: ...'}
-   onlyIf (optional) means: only if the child is still on that level. Leave the list empty when nothing needs moving. */
-window.V116_OVERRIDES = [];
-
 /* =====================================================================
    V11.6 — running the app for the family, not just the child:
    1. Progress sync: every finished sheet (and a daily level snapshot) is queued on the device and sent to a private
       Google Sheet in the parent's account through a small Apps Script web app (dev/sync/Code.gs). Nothing is sent until
       a parent pastes the web-app link in Parent → Progress sync. The queue survives offline days.
-   2. Level notes from the weekly review: window.V116_OVERRIDES (dev/v116-overrides.js) can move one named child to a
-      named level once, with a note the parent can see. Each note applies only once.
+   2. Level notes from the weekly review live in the PRIVATE Google Drive (file "daily-practice-overrides.json",
+      read by the same Apps Script), never in this public repo. Each child gets a random id on the device (me.uid);
+      notes are matched by that id, apply once, and move the child the same way the Parent "Set level" button does.
    3. Placement check: a short two-round check (about 14 + up to 12 questions) that finds where a child really is.
       It only RECOMMENDS a level; a parent applies it.
    4. Progress map: per subject, which steps are done, which look shaky, what is next, and a one-week summary.
@@ -16769,13 +17067,24 @@ const keep = s => { try{ localStorage.setItem(LS, JSON.stringify(s)); }catch(e){
 const today = () => dayKey();
 const subName = s => s === 'math' ? 'Math' : 'Reading';
 const lvl = (sub, id) => ladder(sub).find(l => l.id === id);
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function uidOf(){ if(!me) return ''; if(!me.uid){ me.uid = 'k' + Math.random().toString(36).slice(2, 10); try{ save(); }catch(e){} } return me.uid; }
+/* the same clean move the Parent "Set level" button makes: no stale stage test, lesson shown again, detours cleared */
+function moveTo(sub, lv){
+  me[sub] = lv;
+  if(me.testDue) delete me.testDue[sub];
+  const t = (sub === 'math' ? 'm:' : 'e:') + lv; me.seen = (me.seen || []).filter(x => x !== t);
+  if(sub === 'math') ['v87return','v96return','v96needE','v96skip','v99return'].forEach(k => delete me[k]);
+  save();
+}
 
 /* ---------------- 1. progress sync ---------------- */
 function missedOf(){
   try{ return live().filter(it => it.firstWrong).slice(0, 6).map(it => (it.key || '').slice(0, 40)).join(' | '); }catch(e){ return ''; }
 }
 function queue(rec){
-  const s = store(); s.queue = (s.queue || []).concat([rec]).slice(-500); keep(s);
+  rec.uid = rec.uid || rid(); rec.child = uidOf();
+  const s = store(); const q = (s.queue || []).concat([rec]); if(q.length > 500){ s.dropped = (s.dropped || 0) + q.length - 500; } s.queue = q.slice(-500); keep(s);
 }
 function snapshotLevels(){
   if(!me) return;
@@ -16795,9 +17104,11 @@ async function flush(){
   sending = true;
   const batch = s.queue.slice(0, 100);
   try{
-    /* Apps Script answers with a redirect, so this is sent without reading the reply; a network error keeps the queue */
-    await fetch(s.url, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
-    const s2 = store(); s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
+    /* a plain-text POST follows Apps Script's redirect and the reply can be read; the queue is cleared only on "ok" */
+    const res = await fetch(s.url, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
+    const txt = (await res.text()).trim();
+    if(txt !== 'ok') throw new Error('the Google script answered: ' + txt.slice(0, 60));
+    const s2 = store(); delete s2.err; s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
   }catch(e){ const s2 = store(); s2.err = String(e && e.message || e); keep(s2); }
   sending = false;
   try{ paintSyncPanel(); }catch(e){}
@@ -16825,25 +17136,41 @@ window.addEventListener('online', () => flush());
 setTimeout(() => { try{ snapshotLevels(); flush(); }catch(e){} }, 4000);
 setInterval(() => { try{ flush(); }catch(e){} }, 5 * 60000);
 
-/* ---------------- 2. level notes from the weekly review ---------------- */
+/* ---------------- 2. level notes from the weekly review (private, via the Apps Script) ---------------- */
+let notesFetched = {};
+async function fetchNotes(){
+  const s = store(); if(!me || !s.url || !navigator.onLine) return;
+  const u = uidOf(); if(notesFetched[u] === today()) return; notesFetched[u] = today();
+  try{
+    const res = await fetch(s.url + '?child=' + encodeURIComponent(u), {redirect:'follow'});
+    const list = JSON.parse(await res.text());
+    if(Array.isArray(list)){ const s3 = store(); s3.notes = s3.notes || {}; s3.notes[u] = list.slice(0, 20); keep(s3); applyOverrides(); }
+  }catch(e){}
+}
 function applyOverrides(){
   if(!me) return;
-  const list = window.V116_OVERRIDES || []; me.ovDone = me.ovDone || [];
+  const s = store(), list = (s.notes && s.notes[uidOf()]) || []; me.ovDone = me.ovDone || [];
+  let changed = false;
   list.forEach(o => {
-    if(!o || o.kid !== me.name || me.ovDone.includes(o.id) || !lvl(o.sub, o.level)) return;
-    if(o.onlyIf && me[o.sub] !== o.onlyIf) { me.ovDone.push(o.id); return; }
-    me[o.sub] = o.level; me.ovDone.push(o.id);
-    me.notes116 = (me.notes116 || []).concat([{d:today(), text:o.note || ('Moved ' + subName(o.sub) + ' to ' + o.level + '.')}]).slice(-20);
+    if(!o || !o.id || me.ovDone.includes(o.id) || !lvl(o.sub, o.level)) return;
+    me.ovDone.push(o.id); changed = true;
+    if(o.onlyIf && me[o.sub] !== o.onlyIf) return;
+    moveTo(o.sub, o.level);
+    me.notes116 = (me.notes116 || []).concat([{d:today(), text:String(o.note || ('Moved ' + subName(o.sub) + ' to ' + o.level + '.')).slice(0, 200)}]).slice(-20);
   });
-  save();
+  if(changed) save();
 }
-try{ const sw = window.startSubject; if(typeof sw === 'function'){ window.startSubject = startSubject = function(){ try{ applyOverrides(); }catch(e){} return sw.apply(this, arguments); }; } }catch(e){}
-setTimeout(() => { try{ applyOverrides(); }catch(e){} }, 3000);
+try{ const sw = window.startSubject; if(typeof sw === 'function'){ window.startSubject = startSubject = function(){ try{ applyOverrides(); fetchNotes(); }catch(e){} return sw.apply(this, arguments); }; } }catch(e){}
+setTimeout(() => { try{ uidOf(); applyOverrides(); fetchNotes(); }catch(e){} }, 3000);
 
 /* ---------------- 3. placement check ---------------- */
 const GRADE_MAX = {math:'K-1', english:'K-1'};   /* the ladder past grade 8 is not placed into */
-function stagesOf(sub){
-  const list = ladder(sub), stop = list.findIndex(l => l.id === GRADE_MAX[sub]), ids = new Set(list.slice(0, stop < 0 ? list.length : stop).map(l => l.id));
+function stagesOf(sub, capped){
+  let list = ladder(sub);
+  if(capped && typeof v94cap === 'function'){ const c = v94cap(sub, list, me[sub]); if(c.length < list.length){ /* under the grade cap: the cap plus one stage */
+    const st0 = (sub === 'math' ? MATH_STAGES : ENG_STAGES), capLast = c[c.length - 1].id, si = st0.findIndex(x => x.ids.includes(capLast)), nxt = st0[si + 1];
+    const endId = nxt ? nxt.ids[nxt.ids.length - 1] : capLast; list = list.slice(0, list.findIndex(l => l.id === endId) + 1); } }
+  const stop = list.findIndex(l => l.id === GRADE_MAX[sub]), ids = new Set(list.slice(0, stop < 0 ? list.length : stop).map(l => l.id));
   return (sub === 'math' ? MATH_STAGES : ENG_STAGES).map(st => ({name:st.name, ids:st.ids.filter(id => ids.has(id))})).filter(st => st.ids.length);
 }
 function unitFrom(sub, id){
@@ -16866,16 +17193,21 @@ function unitFrom(sub, id){
   unit.forEach(it => { it.lv = id; if(it.kind !== 'passage'){ it.given = (it.kind === 'choice' || it.kind === 'pic') ? null : ''; try{ seqSafe(it); }catch(e){} if(writeMode() && it.kind === 'math') it.penMath = true; } });
   return unit;
 }
+function curStage(sub, st){
+  let cur = st.findIndex(s => s.ids.includes(me[sub]));
+  if(cur < 0){ const L = ladder(sub); cur = L.findIndex(l => l.id === me[sub]) > L.findIndex(l => l.id === GRADE_MAX[sub]) ? st.length - 1 : 0; }
+  return cur;
+}
 function round1(sub){
-  const st = stagesOf(sub), cur = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  const st = stagesOf(sub, true), cur = curStage(sub, st);
   const lo = Math.max(0, Math.min(cur - 4, st.length - 8)), pickSt = st.slice(lo, lo + 8);
   const items = []; const plan = [];
-  pickSt.forEach(s => { const ids = [s.ids[Math.floor((s.ids.length - 1) / 2)], s.ids[s.ids.length - 1]].filter((x, i, a) => a.indexOf(x) === i);
+  pickSt.forEach(s => { const n = s.ids.length, k = n > 10 ? 4 : 2, ids = [...Array(k)].map((_, j) => s.ids[Math.min(n - 1, Math.round((j + 1) * n / k) - 1)]).filter((x, i, a) => a.indexOf(x) === i);
     ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); }); plan.push({name:s.name, ids}); });
   return {items, plan};
 }
 function round2(sub, stName){
-  const s = stagesOf(sub).find(x => x.name === stName); const items = [];
+  const s = stagesOf(sub, true).find(x => x.name === stName); const items = [];
   if(!s) return {items};
   const ids = s.ids.length > 12 ? s.ids.filter((_, i) => i % Math.ceil(s.ids.length / 12) === 0) : s.ids;
   ids.forEach(id => { const u = unitFrom(sub, id); if(u.length) items.push(...u); });
@@ -16884,11 +17216,12 @@ function round2(sub, stName){
 function startPlacement(sub, round, stName){
   const r = round === 2 ? round2(sub, stName) : round1(sub);
   if(!r.items.filter(i => i.kind !== 'passage').length){ alert('The placement check could not be built for this level range.'); return; }
-  sheet = {subject:sub, level:me[sub], skill:'Placement check · part ' + round, isPlacement:true, round, stName, plan:r.plan, ids:r.ids,
+  const carry = round > 1 && sheet && sheet.isPlacement ? sheet : null;
+  sheet = {subject:sub, level:me[sub], skill:'Placement check · part ' + round, isPlacement:true, round, stName, plan:r.plan || (carry && carry.plan), ids:r.ids, checked:(carry && carry.checked) || [],
     sct:Math.max(600, r.items.length * 60), single:true, items:r.items, assignedFor:today(), firstScore:undefined, firstTime:undefined};
   workAheadDay = null; phase = 'work'; sel = sheet.items.findIndex(i => i.kind !== 'passage');
   gid('sheetId').textContent = subName(sub) + ' placement check';
-  gid('sheetSkill').textContent = 'Part ' + round + (round === 1 ? ' of 2' : ' of 2 · almost done');
+  gid('sheetSkill').textContent = 'Part ' + round + (round === 1 ? ' · finding the right place' : ' · looking closely');
   gid('clock').textContent = '0:00'; gid('clock').style.color = ''; gid('bar').style.width = '0%';
   show('work'); render(); startClock(false);
   try{ say('Placement check. Some questions are easy and some are hard. Just do your best.', 0.86); }catch(e){}
@@ -16903,21 +17236,37 @@ window.finish = finish = function(){
   const secs = Math.round(sheet.firstTime || elapsed), score = sheet.firstScore, total = sheet.total;
   me.placement = me.placement || {};
   let msg, rec = null;
+  const L0 = ladder(sub), at = id => L0.findIndex(l => l.id === id), curI = at(me[sub]);
+  const missedIn = (p, r) => p.ids.some(id => r[id] && r[id].ok < r[id].n);
+  let nextStage = null;
   if(sheet.round === 1){
-    /* the first stage in the range where something was missed is where part 2 looks closely */
-    const order = sheet.plan;
-    let boundary = order.find(p => p.ids.some(id => res[id] && res[id].ok < res[id].n));
-    if(!boundary){ const lastI = st.findIndex(s => s.name === order[order.length - 1].name); boundary = st[Math.min(st.length - 1, lastI + 1)]; }
-    me.placement[sub] = {d:today(), part1:res, stage:boundary.name};
-    save();
-    msg = 'Part 1 done! One more short part to find exactly the right place.';
-    showResult(score, total, secs, msg, 'Start part 2', () => startPlacement(sub, 2, boundary.name));
+    /* part 2 looks closely at the first stage with a miss — or, if nothing was missed, the highest stage checked */
+    const order = sheet.plan, b0 = order.find(p => missedIn(p, res)) || order[order.length - 1];
+    me.placement[sub] = {d:today(), part1:res, stage:b0.name, plan:order.map(p => p.name)};
+    nextStage = b0.name;
   } else {
-    const ids = sheet.ids || [];
-    const firstMiss = ids.find(id => res[id] && res[id].ok < res[id].n);
+    const ids = sheet.ids || [], firstMiss = ids.find(id => res[id] && res[id].ok < res[id].n);
+    sheet.checked.push(sheet.stName);
     if(firstMiss) rec = firstMiss;
-    else { const s = st.find(x => x.name === sheet.stName), next = st[st.indexOf(s) + 1]; rec = next ? next.ids[0] : ids[ids.length - 1]; }
-    const p = me.placement[sub] = Object.assign(me.placement[sub] || {}, {d:today(), part2:res, rec, was:me[sub], applied:false});
+    else {
+      /* clean: go on to the next part-1 stage that had a miss; if none, start the stage after this one */
+      const p1 = (me.placement[sub] || {}).part1 || {}, order = sheet.plan || [], i = order.findIndex(p => p.name === sheet.stName);
+      const later = order.slice(i + 1).find(p => missedIn(p, p1) && !sheet.checked.includes(p.name));
+      if(later && sheet.round < 4) nextStage = later.name;
+      else { const s2 = st.find(x => x.name === sheet.stName), nx = st[st.indexOf(s2) + 1]; rec = nx ? nx.ids[0] : ids[ids.length - 1];
+        /* a clean check never places a child below where they already are */
+        if(at(rec) < curI) rec = me[sub]; }
+    }
+  }
+  if(nextStage){
+    save();
+    msg = sheet.round === 1 ? 'Part 1 done! One more short part to find exactly the right place.' : 'Great! One more short part.';
+    const nr = sheet.round + 1, keepSheet = sheet;
+    showResult(score, total, secs, msg, 'Keep going', () => { sheet = keepSheet; startPlacement(sub, nr, nextStage); });
+  } else {
+    /* under the grade cap, never recommend past the cap */
+    try{ if(typeof v94cap === 'function'){ const c = v94cap(sub, L0, me[sub]); if(c.length < L0.length && at(rec) > at(c[c.length - 1].id)) rec = c[c.length - 1].id; } }catch(e){}
+    me.placement[sub] = Object.assign(me.placement[sub] || {}, {d:today(), rec, was:me[sub], applied:false, checked:sheet.checked.slice()});
     save();
     msg = 'Placement check finished. Thank you! A grown-up will look at the result.';
     showResult(score, total, secs, msg, 'Back to today', () => { workAheadDay = null; show('home'); });
@@ -16963,7 +17312,7 @@ function notesFor(sub){
 }
 function mapHTML(sub){
   const st = stagesOf(sub), list = ladder(sub), curI = list.findIndex(l => l.id === me[sub]), shaky = shakySet(sub);
-  const si = Math.max(0, st.findIndex(s => s.ids.includes(me[sub])));
+  const si = curStage(sub, st);
   let html = '';
   st.forEach((s, i) => {
     const doneN = s.ids.filter(id => list.findIndex(l => l.id === id) < curI).length, all = s.ids.length;
@@ -16978,7 +17327,8 @@ function mapHTML(sub){
     '<p class="hint" style="text-align:left;margin:2px 0 8px"><b>Now:</b> ' + H(me[sub]) + ' · ' + H(L.skill || '') + '</p>' +
     '<p class="hint" style="text-align:left;margin:0 0 8px"><b>This week:</b> ' + (w.n ? w.n + ' sheets on ' + w.days + ' day' + (w.days === 1 ? '' : 's') + ', ' + w.acc + '% first-try, ' + w.mins + ' min' : 'no sheets yet') + '</p>' +
     html +
-    (shaky.size ? '<p class="hint" style="text-align:left;margin:8px 0 0">⚠ Shaky: ' + [...shaky].slice(0, 8).map(H).join(', ') + ' — these come back in practice.</p>' : '') +
+    (list[curI + 1] ? '<p class="hint" style="text-align:left;margin:8px 0 0"><b>Next:</b> ' + H(list[curI + 1].id) + ' · ' + H(list[curI + 1].skill || '') + '</p>' : '') +
+    (shaky.size ? '<p class="hint" style="text-align:left;margin:6px 0 0">⚠ <b>Shaky:</b> ' + [...shaky].slice(0, 6).map(id => H(id) + ' (' + H((lvl(sub, id) || {}).skill || '') + ')').join(', ') + ' — these come back in practice.</p>' : '') +
     (notes.length ? '<ul class="v116notes">' + notes.map(n => '<li>' + H(n) + '</li>').join('') + '</ul>' : '') +
     (p && p.rec && !p.applied && p.rec !== me[sub] ? '<div class="rowbtns"><button data-apply116="' + sub + '">Use placement result: ' + H(p.rec) + '</button></div>' : '') +
     '<div class="rowbtns"><button data-place116="' + sub + '">Run ' + subName(sub).toLowerCase() + ' placement check</button></div></div>';
@@ -16986,8 +17336,8 @@ function mapHTML(sub){
 function paintSyncPanel(){
   const box = gid('v116sync'); if(!box) return;
   const s = store();
-  box.querySelector('.v116stat').textContent = s.url ? ('Connected. ' + (s.sent || 0) + ' records sent' + (s.last ? ', last ' + new Date(s.last).toLocaleString() : '') + '. Waiting to send: ' + (s.queue || []).length + '.')
-    : ('Not connected yet. ' + (s.queue || []).length + ' records are saved on this device and will be sent once connected.');
+  box.querySelector('.v116stat').textContent = (s.url ? ('Connected. ' + (s.sent || 0) + ' records sent' + (s.last ? ', last ' + new Date(s.last).toLocaleString() : '') + '. Waiting to send: ' + (s.queue || []).length + '.' + (s.err ? ' Last try failed (' + s.err + '); it will retry.' : ''))
+    : ('Not connected yet. ' + (s.queue || []).length + ' records are saved on this device and will be sent once connected.')) + (s.dropped ? ' ' + s.dropped + ' older records were dropped while waiting.' : '') + ' ' + me.name + '’s sync id: ' + uidOf() + '.';
 }
 function paint116(){
   const par = gid('parent'); if(!par || !me) return;
@@ -17007,8 +17357,8 @@ function paint116(){
     gid('v116send').onclick = () => { flush(); setTimeout(paintSyncPanel, 1500); };
     wrap.addEventListener('click', e => {
       const a = e.target.closest('[data-apply116]'), pl = e.target.closest('[data-place116]');
-      if(a){ const sub = a.dataset.apply116, p = me.placement[sub]; if(confirm('Move ' + subName(sub) + ' from ' + me[sub] + ' to ' + p.rec + '?')){ p.applied = true; me[sub] = p.rec; save(); paintParent(); } }
-      if(pl){ const sub = pl.dataset.place116; if(confirm('Start a ' + subName(sub).toLowerCase() + ' placement check for ' + me.name + ' now? It takes about 10–15 minutes and only recommends a level.')) startPlacement(sub, 1); }
+      if(a){ const sub = a.dataset.apply116, p = me.placement[sub]; if(confirm('Move ' + subName(sub) + ' from ' + me[sub] + ' to ' + p.rec + ' (' + ((lvl(sub, p.rec) || {}).skill || '') + ')?')){ p.applied = true; moveTo(sub, p.rec); paintParent(); } }
+      if(pl){ const sub = pl.dataset.place116; if(confirm('Start a ' + subName(sub).toLowerCase() + ' placement check for ' + me.name + ' now?\n\nIt takes about 10–20 minutes in 2–3 short parts and only recommends a level. If she writes answers by hand, you will be asked to mark those before each part finishes.')) startPlacement(sub, 1); }
     });
   }
   const notes = (me.notes116 || []).slice(-3).reverse();
@@ -17017,7 +17367,7 @@ function paint116(){
 }
 const pp116 = paintParent;
 window.paintParent = paintParent = function(){ const r = pp116.apply(this, arguments); try{ paint116(); }catch(e){ console.error('v116 parent', e); } return r; };
-window.V116 = {store, queue, flush, stagesOf, unitFrom, round1, round2, mapHTML, applyOverrides};
+window.V116 = {store, queue, flush, stagesOf, unitFrom, round1, round2, mapHTML, applyOverrides, uidOf, moveTo};
 })();
 
 </script>
