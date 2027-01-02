@@ -56,7 +56,7 @@ install();
 const pd106 = v87PerDay;
 window.v87PerDay = function(sub){
   const base = pd106(sub);
-  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, /^[GH]-3$/.test(L.id) ? 1 : 2); } }catch(e){}
+  try{ if(sub === 'english' && me && !me.perDayEngSet){ const L = ENG.find(l => l.id === me.english); if(L && L.v98) return Math.min(base, 2); } }catch(e){}
   return base;
 };
 /* short G-3 / H-3 sheets allow one slip, like longer sheets */
