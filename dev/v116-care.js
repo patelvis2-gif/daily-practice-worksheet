@@ -62,7 +62,7 @@ async function flush(){
     const res = await fetch(s.url, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({records:batch})});
     const txt = (await res.text()).trim();
     if(txt !== 'ok') throw new Error('the Google script answered: ' + txt.slice(0, 60));
-    const s2 = store(); delete s2.err; s2.queue = (s2.queue || []).slice(batch.length); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
+    const s2 = store(); delete s2.err; const gone = new Set(batch.map(r=>r.uid)); s2.queue = (s2.queue || []).filter(r=>!gone.has(r.uid)); s2.sent = (s2.sent || 0) + batch.length; s2.last = new Date().toISOString(); keep(s2);
   }catch(e){ const s2 = store(); s2.err = String(e && e.message || e); keep(s2); }
   sending = false;
   try{ paintSyncPanel(); }catch(e){}

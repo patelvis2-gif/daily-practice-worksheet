@@ -243,7 +243,7 @@ const MORE = [
  i:['Why did Nico ask Esperanza to umpire next week too?','he trusted her to make honest calls','he hoped she would help his team win','he wanted to practice sliding with her',['He said he had felt the tag and knew he was out.']],
  v:['bleachers','seats for people watching a game','the lines painted on a field','the bench where the players sit'],
  u:['Esperanza called her cousin out at home despite angry fans and family, and that night Nico admitted he was out and asked her to umpire again.','Esperanza volunteered to umpire the eight-year-olds’ games, and the first five innings of her cousin’s game were easy for her.','Esperanza called her cousin out at home, and after the angry crowd yelled at her, she quit being an umpire for the rest of the baseball season.'],
- th:['Being fair matters even when it makes people angry.','Family should come first when choosing sides.','Volunteering turns out to be harder than it looks.'],
+ th:['Being fair matters even when it makes people angry.','Family should come first when choosing sides.','Good players never argue with the umpire.'],
  ct:['Which word best describes Esperanza?','fair','sneaky','bossy',['Her heart was pounding, but she made the call.','She said yes.']],
  fl:['The Hornets’ side of the field exploded','the Hornets’ fans got loud and upset','a firework went off behind the bleachers','the Hornets’ players ran off the field'],
  fd:['like a runaway train','simile',['hyperbole']]},
