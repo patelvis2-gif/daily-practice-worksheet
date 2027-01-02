@@ -87,22 +87,25 @@ function multiStep(){
     const Q = neg(p) + '(' + side(1, q) + ') = ' + side(c, d);
     return ch(big(Q) + 'What is ' + v + '?', uniq3(neg(x), [neg(-x), neg(x + 1), neg(x - 2), (d - q) % (p - c) === 0 ? neg((d - q) / (p - c)) : neg(x + 4)]), neg(x), 'md2:' + p + ',' + q + ',' + c + ',' + d,
       'Solve for ' + v + '.', {why:'Distribute first: ' + side(p, p * q) + ' = ' + side(c, d) + '. Then collect the ' + v + ' terms and solve.'}); }
-  const t = rnd(3), a = ri(2, 6), b = nz(-9, 9); let L, R, ans;
-  if(t === 0){ L = neg(a) + '(' + side(1, b) + ')'; R = side(a, a * b); ans = 'infinitely many solutions'; }
-  else if(t === 1){ L = side(a, b); R = side(a, b + nz(-5, 5)); ans = 'no solution'; }
-  else { L = side(a, b); R = side(a + ri(1, 3), b + nz(-6, 6)); ans = 'exactly one solution'; }
-  return ch(big(L + ' = ' + R) + 'How many solutions does this equation have?', shuffle(['exactly one solution', 'no solution', 'infinitely many solutions']), ans, 'md3:' + t + ':' + L + '=' + R,
+  const t = rnd(3), a = ri(2, 6), b = nz(-9, 9), br = Math.random() < .5, kk = nz(-5, 5); let L, R, ans;
+  /* every case comes in both forms (with and without brackets), so the look of the equation gives nothing away */
+  if(t === 0){ if(br){ L = neg(a) + '(' + side(1, b) + ')'; R = side(a, a * b); } else { const c = ri(1, 4); L = side(a, b) + ' + ' + side(c, 0); R = side(a + c, b); } ans = 'infinitely many solutions'; }
+  else if(t === 1){ if(br){ L = neg(a) + '(' + side(1, b) + ')'; R = side(a, a * b + kk); } else { L = side(a, b); R = side(a, b + kk); } ans = 'no solution'; }
+  else { const c = a + ri(1, 3) * (Math.random() < .5 ? 1 : -1) || a + 4; if(br){ L = neg(a) + '(' + side(1, b) + ')'; R = side(c, nz(-9, 9)); } else { L = side(a, b); R = side(c, b + nz(-6, 6)); } ans = 'exactly one solution'; }
+  return ch(big(L + ' = ' + R) + 'How many solutions does this equation have?', shuffle(['exactly one solution', 'no solution', 'infinitely many solutions']), ans, 'md3:' + t + ':' + (br ? 'b' : 'f') + ':' + L + '=' + R,
     'How many solutions?', {why:{0:'Both sides are the same expression, so every number works.', 1:'The ' + v + ' terms cancel and leave a false statement like 5 = 2, so nothing works.', 2:'The ' + v + ' terms have different coefficients, so exactly one value works.'}[t]});
 }
 /* ---------- graphs of lines ---------- */
 function lineGraph(m, b, marks){
-  const u = 22, N = 5, W = 2 * N * u, X = x => (x + N) * u, Y = y => (N - y) * u; let s = '<svg class="v99cp" viewBox="-16 -16 ' + (W + 32) + ' ' + (W + 32) + '" width="100%" style="max-width:300px">';
+  const u = 22, N = 5, W = 2 * N * u, X = x => (x + N) * u, Y = y => (N - y) * u; let s = '<svg class="v99cp" viewBox="-16 -16 ' + (W + 32) + ' ' + (W + 32) + '" width="100%" style="max-width:300px;overflow:hidden">';
   for(let i = -N; i <= N; i++){ s += '<line x1="' + X(i) + '" y1="0" x2="' + X(i) + '" y2="' + W + '" class="gl"/><line x1="0" y1="' + X(i) + '" x2="' + W + '" y2="' + X(i) + '" class="gl"/>';
-    if(i && i % 1 === 0) s += '<text x="' + X(i) + '" y="' + (N * u + 14) + '" text-anchor="middle" font-size="10">' + neg(i) + '</text><text x="' + (N * u - 4) + '" y="' + (Y(i) + 4) + '" text-anchor="end" font-size="10">' + neg(i) + '</text>'; }
+    if(i){ s += '<text x="' + X(i) + '" y="' + (N * u + 14) + '" text-anchor="middle" font-size="10">' + neg(i) + '</text>'; if(!(marks || []).some(p => p[0] === 0 && p[1] === i)) s += '<text x="' + (N * u - 4) + '" y="' + (Y(i) + 4) + '" text-anchor="end" font-size="10">' + neg(i) + '</text>'; } }
   s += '<line x1="0" y1="' + N * u + '" x2="' + W + '" y2="' + N * u + '" class="ax"/><line x1="' + N * u + '" y1="0" x2="' + N * u + '" y2="' + W + '" class="ax"/>';
-  const x1 = -N, x2 = N; s += '<line x1="' + X(x1) + '" y1="' + Y(m * x1 + b) + '" x2="' + X(x2) + '" y2="' + Y(m * x2 + b) + '" style="stroke:#1c7ed6;stroke-width:3"/>';
+  /* clip the line to the grid square */
+  let xa = -N, xb = N; if(m){ const p1 = (N - b) / m, p2 = (-N - b) / m; xa = Math.max(xa, Math.min(p1, p2)); xb = Math.min(xb, Math.max(p1, p2)); }
+  s += '<line x1="' + X(xa) + '" y1="' + Y(m * xa + b) + '" x2="' + X(xb) + '" y2="' + Y(m * xb + b) + '" style="stroke:#1c7ed6;stroke-width:3"/>';
   (marks || []).forEach(p => { s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5" class="pt"/>'; });
-  return s.replace('<svg', '<svg style="overflow:hidden"') + '</svg>';
+  return s + '</svg>';
 }
 /* ---------- J-1 slope and proportional graphs (8.EE.5–6) ---------- */
 function slopeProp(){
@@ -129,7 +132,7 @@ function slopeInt(){
   if(k === 1){ const m = nz(-6, 6), b = nz(-9, 9), ask = Math.random() < .5 ? 'slope' : 'y-intercept', r = neg(ask === 'slope' ? m : b);
     return ch(big(lin(m, b)) + 'What is the <b>' + ask + '</b>?', uniq3(r, [neg(ask === 'slope' ? b : m), neg(ask === 'slope' ? -m : -b), neg((ask === 'slope' ? m : b) + 1)]), r, 'si2:' + m + ',' + b + ',' + ask,
       'What is the ' + ask + '?', {why:'In y = mx + b, m is the slope and b is the y-intercept (where the line crosses the y-axis).'}); }
-  let m, b; do{ m = pick([1, 2, 3, -1, -2, -3, 0.5, -0.5]); b = ri(-3, 3); } while(Math.abs(m * 5 + b) > 5 && Math.abs(-m * 5 + b) > 5 && Math.abs(m) > 1);
+  let m, b; do{ m = pick([1, 2, 3, -1, -2, -3, 0.5, -0.5]); b = ri(-3, 3); } while(Math.abs(m * 2 + b) > 5);
   const mm = m === 0.5 ? '½' : m === -0.5 ? '−½' : m, r = lin(mm, b);
   return ch('<div class="v99clkw">' + lineGraph(m, b, [[0, b], [2, m * 2 + b]]) + '</div>Which equation matches the line?', uniq3(r, [lin(mm, -b || 1), lin(typeof mm === 'string' ? (m > 0 ? 2 : -2) : -m, b), lin(b || 1, typeof mm === 'string' ? 1 : m), lin(typeof mm === 'string' ? (m > 0 ? '−½' : '½') : m + 1, b)]), r, 'si3:' + m + ',' + b,
     'Which equation matches the line?', {why:'It crosses the y-axis at ' + neg(b) + ' (b = ' + neg(b) + '). From (0, ' + neg(b) + ') to (2, ' + neg(m * 2 + b) + ') it rises ' + neg(m * 2) + ' over 2, so m = ' + mm + '.'});
@@ -184,9 +187,10 @@ function systems(){
       'How many adult tickets?', {why:'a + c = ' + n + ' and ' + pa + 'a + ' + pc + 'c = ' + tot + '. Substitute c = ' + n + ' − a and solve: a = ' + a + '.'}); }
   const m = nz(-4, 4), b1 = nz(-6, 6), t = rnd(3), b2 = t === 0 ? b1 + nz(-4, 4) : b1, m2 = t === 2 ? m + nz(-2, 2) || m + 3 : m;
   const ans = t === 0 ? 'no solution' : t === 1 ? 'infinitely many solutions' : 'exactly one solution';
-  const eq2 = t === 1 ? (2 * m) + 'x − 2y = ' + neg(-2 * b1) : lin(m2, b2);
-  return ch(big(lin(m, b1) + '<br>' + eq2) + 'How many solutions does the system have?', shuffle(['exactly one solution', 'no solution', 'infinitely many solutions']), ans, 'sy3:' + t,
-    'How many solutions?', {why:{0:'Same slope, different y-intercepts: parallel lines never meet.', 1:'The second equation is the first one rearranged, so they are the same line.', 2:'Different slopes: the lines cross exactly once.'}[t]});
+  const sc = ri(1, 2), cx = c => c === 1 ? 'x' : c === -1 ? '−x' : neg(c) + 'x', std = (mm, bb) => cx(sc * mm) + ' − ' + (sc === 1 ? '' : sc) + 'y = ' + neg(-sc * bb);
+  const eq2 = std(t === 2 ? m2 : m, t === 1 ? b1 : b2);
+  return ch(big(lin(m, b1) + '<br>' + eq2) + 'How many solutions does the system have?', shuffle(['exactly one solution', 'no solution', 'infinitely many solutions']), ans, 'sy3:' + t + ':' + m + ',' + b1 + ':' + eq2,
+    'How many solutions?', {why:'Rewrite the second equation as y = mx + b first. ' + {0:'Same slope, different y-intercepts: parallel lines never meet.', 1:'It is the first equation rearranged, so they are the same line.', 2:'Different slopes: the lines cross exactly once.'}[t]});
 }
 /* ---------- J8-g transformations (8.G.1–4) ---------- */
 function transforms(){
@@ -235,7 +239,7 @@ function pythag(){
   if(k === 1) return ch('<div class="v99clkw">' + rightTri(a, b, a, '?', c) + '</div>What is the missing leg?', uniq3(String(b), [String(c - a), String(Math.round(Math.sqrt(c * c + a * a))), String(b + 1), String(b - 1)]), String(b), 'py2:' + a + ',' + c,
     'What is the missing leg?', {why:'b² = c² − a² = ' + c * c + ' − ' + a * a + ' = ' + b * b + ', so b = ' + b + '.'});
   if(k === 2){ const right = Math.random() < .5, s3 = right ? [a, b, c] : [a, b, c + pick([1, 2, -1])], isR = s3[0] ** 2 + s3[1] ** 2 === s3[2] ** 2, R = isR ? 'Yes, because ' + s3[0] + '² + ' + s3[1] + '² = ' + s3[2] + '²' : 'No, because ' + s3[0] + '² + ' + s3[1] + '² ≠ ' + s3[2] + '²';
-    return ch('A triangle has sides ' + s3.join(', ') + '. Is it a right triangle?', shuffle([R, isR ? 'No, because ' + s3[0] + ' + ' + s3[1] + ' ≠ ' + s3[2] : 'Yes, because ' + s3[0] + ' + ' + s3[1] + ' > ' + s3[2], isR ? 'No, only 3, 4, 5 is a right triangle' : 'Yes, because the sides are all different']), R, 'py3:' + s3.join(','),
+    return ch('A triangle has sides ' + s3.join(', ') + '. Is it a right triangle?', shuffle([R, isR ? 'No, because ' + s3[0] + '² + ' + s3[1] + '² ≠ ' + s3[2] + '²' : 'Yes, because ' + s3[0] + '² + ' + s3[1] + '² = ' + s3[2] + '²', isR ? 'No, because ' + s3[0] + ' + ' + s3[1] + ' ≠ ' + s3[2] : 'Yes, because ' + s3[0] + ' + ' + s3[1] + ' > ' + s3[2]]), R, 'py3:' + s3.join(','),
       'Is it a right triangle?', {why:'Check whether the two shorter sides squared add to the longest side squared: ' + s3[0] ** 2 + ' + ' + s3[1] ** 2 + ' = ' + (s3[0] ** 2 + s3[1] ** 2) + ' vs ' + s3[2] ** 2 + '.'}); }
   const [p, q, h] = pick(TRIPLES.slice(0, 5)), x1 = ri(-4, 1), y1 = ri(-4, 1), sx = Math.random() < .5 ? 1 : -1;
   const x2 = x1 + sx * p, y2 = y1 + q;
@@ -256,16 +260,21 @@ function volumes(){
     'What is the volume of the sphere?', {why:'V = ⁴⁄₃πr³ = ⁴⁄₃ × ' + r ** 3 + ' = ' + V + 'π.'});
 }
 /* ---------- J8-k scatter plots and two-way tables (8.SP.1–4) ---------- */
-function scatterSVG(kind){
-  const W = 240, u = 22; let s = '<svg class="v108lp" viewBox="0 0 ' + (W + 20) + ' ' + (W + 20) + '" width="260"><line x1="20" y1="' + W + '" x2="' + (W + 10) + '" y2="' + W + '" class="ax"/><line x1="20" y1="10" x2="20" y2="' + W + '" class="ax"/>';
-  for(let i = 0; i < 14; i++){ const x = 1 + Math.random() * 9, base = kind === 'pos' ? x : kind === 'neg' ? 10 - x : 5, y = kind === 'none' ? 1 + Math.random() * 8.5 : Math.max(.5, Math.min(9.5, base + (Math.random() - .5) * 2.2));
-    s += '<circle cx="' + (20 + x * u) + '" cy="' + (W - y * u) + '" r="5" fill="#f08c00"/>'; }
-  return s + '</svg>';
+const corr = P => { const n = P.length, mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n; let sxy = 0, sx = 0, sy = 0; P.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sx += (p[0] - mx) ** 2; sy += (p[1] - my) ** 2; }); return sxy / Math.sqrt(sx * sy); };
+const SCAT = {pos:[['hours studied', 'test score'], ['height', 'shoe size'], ['outdoor temperature', 'ice creams sold']], neg:[['hours of TV', 'test score'], ['car’s age', 'car’s value'], ['outdoor temperature', 'hot drinks sold']], none:[['shoe size', 'test score'], ['birthday month', 'height'], ['number of pets', 'math grade']]};
+function scatterSVG(kind, lab){
+  const W = 240, u = 22; let P;
+  do{ P = []; for(let i = 0; i < 14; i++){ const x = 1 + Math.random() * 9, base = kind === 'pos' ? x : kind === 'neg' ? 10 - x : 5, y = kind === 'none' ? 1 + Math.random() * 8.5 : Math.max(.5, Math.min(9.5, base + (Math.random() - .5) * 2.2)); P.push([x, y]); } }
+  while(kind === 'none' ? Math.abs(corr(P)) > .3 : Math.abs(corr(P)) < .7);
+  let s = '<svg class="v108lp" viewBox="0 0 ' + (W + 30) + ' ' + (W + 40) + '" width="270"><line x1="30" y1="' + W + '" x2="' + (W + 20) + '" y2="' + W + '" class="ax"/><line x1="30" y1="10" x2="30" y2="' + W + '" class="ax"/>';
+  P.forEach(p => { s += '<circle cx="' + (30 + p[0] * u) + '" cy="' + (W - p[1] * u) + '" r="5" fill="#f08c00"/>'; });
+  return s + '<text x="' + (30 + W / 2) + '" y="' + (W + 24) + '" text-anchor="middle" class="u">' + lab[0] + ' →</text><text x="14" y="' + (W / 2) + '" text-anchor="middle" class="u" transform="rotate(-90 14 ' + (W / 2) + ')">' + lab[1] + ' →</text></svg>';
 }
 function scatter(){
   const k = rnd(3);
   if(k === 0){ const kind = pick(['pos', 'neg', 'none']), r = {pos:'positive association', neg:'negative association', none:'no association'}[kind];
-    return ch('<div class="v99clkw">' + scatterSVG(kind) + '</div>What kind of association does the scatter plot show?', shuffle(['positive association', 'negative association', 'no association']), r, 'sp4:' + kind + ':' + rnd(1e6),
+    const lab = pick(SCAT[kind]);
+    return ch('<div class="v99clkw">' + scatterSVG(kind, lab) + '</div>What kind of association is there between ' + lab[0] + ' and ' + lab[1] + '?', shuffle(['positive association', 'negative association', 'no association']), r, 'sp4:' + kind + ':' + rnd(1e6),
       'What kind of association does it show?', {why:'Positive: as x increases, y tends to increase. Negative: y tends to decrease. None: no clear pattern.'}); }
   if(k === 1){ const m = pick([1.5, 2, 2.5, 3, 4]), b = pick([5, 8, 10, 12, 20]), ask = Math.random() < .5, thing = pick([['plant height in cm', 'weeks', 'the plant grows about ' + dec(m, 1) + ' cm each week', 'the plant was about ' + b + ' cm tall at the start'], ['savings in dollars', 'months', 'savings grow by about $' + dec(m, 1) + ' each month', 'there was about $' + b + ' saved at the start']]);
     const r = ask ? thing[2] : thing[3];
@@ -304,6 +313,9 @@ function install(){
   const i3 = MATH.findIndex(l => l.id === 'J-1'); if(i3 >= 0) MATH.splice(i3, 0, ...Object.values(A));
   const j3 = MATH.findIndex(l => l.id === 'J-3'); if(j3 >= 0) MATH.splice(j3 + 1, 0, ...Object.values(B));
   MATH_BAND.J8 = 8;
+  /* the old K-1 and K-2 banks repeated grade-8 topics with thin questions: they become mixed grade-8 reviews */
+  set('K-1', 'Grade 8 review: exponents, roots and equations', () => pick([expRules, roots, scientific, multiStep, slopeInt, writeLinear])(), les('Grade 8 review, part 1', 'Mixed practice', 'exponents · roots · scientific notation · equations · slope', ['Read each problem and decide which skill it needs.','Use the same steps you learned in each lesson.','Check every answer.'], 'Mixed review is what makes skills last.'));
+  set('K-2', 'Grade 8 review: functions, geometry and data', () => pick([functions, systems, transforms, angles8, pythag, volumes, scatter])(), les('Grade 8 review, part 2', 'Mixed practice', 'functions · systems · transformations · angles · Pythagoras · volume · data', ['Read each problem and decide which skill it needs.','Use the same steps you learned in each lesson.','Check every answer.'], 'Mixed review is what makes skills last.'));
 }
 install();
 const S1 = Object.keys(A).concat(['J-1','J-2','J-3']), S2 = Object.keys(B);
